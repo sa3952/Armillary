@@ -123,6 +123,10 @@ function holdPrintView() {
   const node = document.elementFromPoint?.((window.innerWidth || 0) / 2, (window.innerHeight || 0) / 2);
   if (node) pageState.printView = { node, top: node.getBoundingClientRect().top };
 }
+// iOS Safari 在產生預覽時就送 afterprint，頁面仍是紙本版面；使用者關掉列印面板、畫面版面真正回來是幾秒後的事。所以
+// afterprint 時若已是畫面版面就立刻放回（桌面行為不變），否則留著記下的位置，等 print 媒體查詢轉為不符合，或安全逾時，
+// 先到的那個放回，且每次列印只放回一次。
+const PRINT_VIEW_TIMEOUT_MS = 4000;
 function returnToPrintView() {
   const held = pageState.printView;
   pageState.printView = null;
@@ -131,6 +135,25 @@ function returnToPrintView() {
   put();
   // 有的瀏覽器在 afterprint 之後才換回畫面版面。
   window.requestAnimationFrame(put);
+}
+function returnToPrintViewOnce() {
+  if (!pageState.printView) return;
+  window.clearTimeout(pageState.printViewTimer);
+  pageState.printViewTimer = null;
+  returnToPrintView();
+}
+function returnAfterPrint() {
+  if (!pageState.printView) return;
+  const query = window.matchMedia?.("print");
+  if (!query || !query.matches) { returnToPrintViewOnce(); return; }
+  if (!pageState.printViewWatching) {
+    pageState.printViewWatching = true;
+    query.addEventListener?.("change", (event) => { if (!event.matches) returnToPrintViewOnce(); });
+  }
+  // 逾時只是 change 沒送時的後備：面板還開著（仍是紙本版面）就再等一輪，不在紙本版面上放回。
+  const fallback = () => { if (query.matches) pageState.printViewTimer = window.setTimeout(fallback, PRINT_VIEW_TIMEOUT_MS); else returnToPrintViewOnce(); };
+  window.clearTimeout(pageState.printViewTimer);
+  pageState.printViewTimer = window.setTimeout(fallback, PRINT_VIEW_TIMEOUT_MS);
 }
 window.addEventListener("beforeprint", () => {
   holdPrintView();
@@ -150,7 +173,7 @@ window.addEventListener("beforeprint", () => {
   // 「第一次看星盤？」的導覽不印（calculate.css），也不展開。
   pageState.restorePrintExpansion = window.ChartExport.printExpansion(results.querySelectorAll("details:not(.tl-decade):not(.first-time)"));
 });
-window.addEventListener("afterprint", () => { pageState.pendingPrintMode = null; endPrint(); returnToPrintView(); });
+window.addEventListener("afterprint", () => { pageState.pendingPrintMode = null; endPrint(); returnAfterPrint(); });
 
 // 列印的輸入摘要：列印藏起表單，紙上只剩結果，看不出是哪一組輸入算的。列印前把表單上「畫面看得到」的值抄成一張摘要：被
 // 精度收起的時分秒、收起的手動座標不印，只印使用者已經在畫面上看到的東西。結果與輸入一致才會走到這裡（上面的匯出守

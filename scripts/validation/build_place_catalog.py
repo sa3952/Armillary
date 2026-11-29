@@ -47,7 +47,7 @@ import re
 import sqlite3
 import stat
 import sys
-from typing import BinaryIO, TypedDict
+from typing import BinaryIO, Iterator, TypedDict
 import unicodedata
 import zipfile
 import zoneinfo
@@ -1555,8 +1555,8 @@ def _taiwan_reader(bounded: BoundedInput):
         wrapper.detach()
 
 
-def _moi_rows(sources: tuple[Path | BoundedInput, ...]):
-    """Every row of the MOI files, each file held to the bounded row limit."""
+def _moi_rows(sources: tuple[Path | BoundedInput, ...]) -> Iterator[dict]:
+    """Each row of the MOI files, every file held to the row cap."""
 
     for source in sources:
         bounded, owned = _as_bounded_input(source)
@@ -1580,60 +1580,53 @@ def import_taiwan(
     rejected: Counter | None = None,
 ) -> int:
     rejected = rejected if rejected is not None else Counter()
-    bounded, owned = _as_bounded_input(source)
     count = 0
-    try:
-        for line_number, row in enumerate(_taiwan_reader(bounded), start=2):
-            if line_number > MAX_SOURCE_ROWS + 1:
-                raise ValueError("Taiwan input exceeds bounded row limit")
-            if not row.get("Longitude") or not row.get("Latitude"):
-                rejected[REJECT_MISSING_COORDINATES] += 1
-                continue
-            if _is_upstream_test_row(row):
-                rejected[REJECT_UPSTREAM_TEST_ROW] += 1
-                continue
-            # The record id hashes the row as published, so trimming the
-            # labels below leaves every existing id unchanged.
-            name = _moi_name(row.get("PlaceName"))
-            rejection = _semantic_name_rejection(name)
-            if rejection is not None:
-                rejected[rejection] += 1
-                continue
-            aliases = " ".join(
-                str(row.get(key) or "") for key in ("ChinesePhonetic", "CommonPhonetic", "AnotherName")
-            )
-            county = str(row.get("County") or "").strip()
-            town = str(row.get("Town") or "").strip()
-            label = f"{name}{MISSING_GLYPH_MARK}" if _missing_glyph(name) else name
-            display_parts = [label, town, county]
-            inserted = _insert(
-                connection,
-                {
-                    "source": "taiwan_moi_place_names",
-                    "source_record_id": _taiwan_record_id(kind, row),
-                    "name": name,
-                    "display_name": ", ".join(item for item in display_parts if item),
-                    "aliases": aliases,
-                    # 「Kending」 for 墾丁: a romanised query is a name match, and
-                    # the spelling fallback knows the name (Kenting is one edit away).
-                    "match_names": _moi_phonetic_names(row),
-                    "country_code": "TW",
-                    "admin1": county or None,
-                    "admin1_name": county or None,
-                    "admin2": town or None,
-                    "admin3": (row.get("Village") or "").strip() or None,
-                    "latitude": float(row["Latitude"]),
-                    "longitude": float(row["Longitude"]),
-                    "timezone": "Asia/Taipei",
-                    "location_precision": precision,
-                    "population": 0,
-                    "source_priority": source_priority,
-                },
-            )
-            count += int(inserted)
-    finally:
-        if owned:
-            bounded.close()
+    for row in _moi_rows((source,)):
+        if not row.get("Longitude") or not row.get("Latitude"):
+            rejected[REJECT_MISSING_COORDINATES] += 1
+            continue
+        if _is_upstream_test_row(row):
+            rejected[REJECT_UPSTREAM_TEST_ROW] += 1
+            continue
+        # The record id hashes the row as published, so trimming the
+        # labels below leaves every existing id unchanged.
+        name = _moi_name(row.get("PlaceName"))
+        rejection = _semantic_name_rejection(name)
+        if rejection is not None:
+            rejected[rejection] += 1
+            continue
+        aliases = " ".join(
+            str(row.get(key) or "") for key in ("ChinesePhonetic", "CommonPhonetic", "AnotherName")
+        )
+        county = str(row.get("County") or "").strip()
+        town = str(row.get("Town") or "").strip()
+        label = f"{name}{MISSING_GLYPH_MARK}" if _missing_glyph(name) else name
+        display_parts = [label, town, county]
+        inserted = _insert(
+            connection,
+            {
+                "source": "taiwan_moi_place_names",
+                "source_record_id": _taiwan_record_id(kind, row),
+                "name": name,
+                "display_name": ", ".join(item for item in display_parts if item),
+                "aliases": aliases,
+                # 「Kending」 for 墾丁: a romanised query is a name match, and
+                # the spelling fallback knows the name (Kenting is one edit away).
+                "match_names": _moi_phonetic_names(row),
+                "country_code": "TW",
+                "admin1": county or None,
+                "admin1_name": county or None,
+                "admin2": town or None,
+                "admin3": (row.get("Village") or "").strip() or None,
+                "latitude": float(row["Latitude"]),
+                "longitude": float(row["Longitude"]),
+                "timezone": "Asia/Taipei",
+                "location_precision": precision,
+                "population": 0,
+                "source_priority": source_priority,
+            },
+        )
+        count += int(inserted)
     return count
 
 

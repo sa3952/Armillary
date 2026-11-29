@@ -3,8 +3,8 @@
 pytest==9.2.0
 # The ordinary check runs the suite once across processes (`pytest -n auto`).
 pytest-xdist==3.8.0
-httpx2==2.16.0
-hypothesis==6.170.14
+httpx2==2.16.2
+hypothesis==6.170.17
 # 型別檢查以基線模式執行（設定在 mypy.ini，由私有的型別檢查工具執行）。
 # mypy.ini 自 2026-07-27 就存在，但 mypy 從未被安裝或執行過。
 mypy==2.4.1

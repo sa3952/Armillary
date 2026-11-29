@@ -38,28 +38,20 @@ def _seconds(label: str) -> int:
     parts = [int(p) for p in label[1:].split(":")] + [0, 0]
     return sign * (parts[0] * 3600 + parts[1] * 60 + parts[2])
 
-def source_periods() -> list[dict]:
-    table = json.loads(SOURCES.read_text(encoding="utf-8"))
-    rows = [p for p in table["periods"] if p["zone"] == ZONE]
+def clock_periods(zone: str = ZONE) -> list[dict]:
+    """A zone's clock from the source table, held to the host's zoneinfo to the second, as periods of local clock
+    time (start inclusive, end exclusive, each boundary read on the clock that was running before it)."""
+    rows = [p for p in json.loads(SOURCES.read_text(encoding="utf-8"))["periods"] if p["zone"] == zone]
     if not rows or rows[0]["from_utc"] is not None or rows[0]["regime"] != "local_mean_time":
-        raise RuntimeError(f"the source table no longer opens {ZONE} with local mean time")
-    return rows
-
-def check_host_agrees(rows: list[dict]) -> None:
-    """The source table's changes are the host zoneinfo's changes, to the second."""
-    observed = [(r["utc"], r["to"]) for r in taiwan_time.derive_transitions(ZONE, AXIS[0], 2000)]
+        raise RuntimeError(f"the source table no longer opens {zone} with local mean time")
+    observed = [(r["utc"], r["to"]) for r in taiwan_time.derive_transitions(zone, AXIS[0], 2000)]
     listed = [(r["from_utc"], _seconds(r["utc_offset"])) for r in rows[1:]]
     if observed != listed:
-        raise RuntimeError(f"the host's zoneinfo disagrees with civil_time_sources.json on {ZONE}: "
+        raise RuntimeError(f"the host's zoneinfo disagrees with civil_time_sources.json on {zone}: "
                            f"{len(observed)} changes observed, {len(listed)} listed")
-
-def clock_periods(rows: list[dict]) -> list[dict]:
-    """Hong Kong's clock as periods of local clock time (start inclusive, end exclusive, each boundary read on the
-    clock that was running before it)."""
     periods = [{"start": datetime(1800, 1, 1), "offset": _seconds(rows[0]["utc_offset"]), "regime": rows[0]["regime"]}]
     for row in rows[1:]:
-        utc = datetime.strptime(row["from_utc"], "%Y-%m-%dT%H:%M:%SZ")
-        at = utc + timedelta(seconds=periods[-1]["offset"])
+        at = datetime.strptime(row["from_utc"], "%Y-%m-%dT%H:%M:%SZ") + timedelta(seconds=periods[-1]["offset"])
         periods[-1]["end"] = at
         periods.append({"start": at, "offset": _seconds(row["utc_offset"]), "regime": row["regime"]})
     periods[-1]["end"] = datetime(2100, 1, 1)
@@ -456,9 +448,7 @@ def convert(examples: tuple) -> list[dict]:
 # --- the page ------------------------------------------------------------------
 
 def build() -> tuple[dict[str, str], list[str]]:
-    rows = source_periods()
-    check_host_agrees(rows)
-    periods = clock_periods(rows)
+    periods = clock_periods()
     pin = load_hko()
     summer = hko_summer_days(pin)
     names = era_time.regime_names()

@@ -7,39 +7,19 @@ matched by name so that a renamed row fails here; the Ascendant from Swiss Ephem
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
-import json
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from . import _fx, taiwan_time
+from .hk_time import clock_periods
 from ._common import ROOT, backend_on_path, swiss
 
 FRAGMENT = "blog-macau-birth-time"
-SOURCES = ROOT / "backend" / "app" / "civil_time_sources.json"
 MO, HK = "Asia/Macau", "Asia/Hong_Kong"
 HK_POINT = (22.2783, 114.1747)
 AXIS = (1900, 1985)
 ZOOM = (1941, 1947)
 DISPUTE = (datetime(1942, 10, 17, 23), datetime(1942, 11, 17, 23))
-
-def sec(label: str) -> int:
-    parts = [int(p) for p in label[1:].split(":")] + [0, 0]
-    return (-1 if label[0] == "-" else 1) * (parts[0] * 3600 + parts[1] * 60 + parts[2])
-
-
-def periods(zone: str) -> list[dict]:
-    rows = [p for p in json.loads(SOURCES.read_text(encoding="utf-8"))["periods"] if p["zone"] == zone]
-    observed = [(r["utc"], r["to"]) for r in taiwan_time.derive_transitions(zone, 1900, 2000)]
-    if observed != [(r["from_utc"], sec(r["utc_offset"])) for r in rows[1:]]:
-        raise RuntimeError(f"zoneinfo disagrees with the source table on {zone}")
-    out = [{"start": datetime(1800, 1, 1), "offset": sec(rows[0]["utc_offset"]), "regime": rows[0]["regime"]}]
-    for row in rows[1:]:
-        at = datetime.strptime(row["from_utc"], "%Y-%m-%dT%H:%M:%SZ") + timedelta(seconds=out[-1]["offset"])
-        out[-1]["end"] = at
-        out.append({"start": at, "offset": sec(row["utc_offset"]), "regime": row["regime"]})
-    out[-1]["end"] = datetime(2100, 1, 1)
-    return out
-
 
 def frac(t) -> float:
     start = datetime(t.year, 1, 1)
@@ -318,7 +298,7 @@ def place_table(a: dict) -> str:
     return "\n".join("    " + line for line in out)
 
 def build() -> tuple[dict[str, str], list[str]]:
-    ps, runs = periods(MO), noon_runs()
+    ps, runs = clock_periods(MO), noon_runs()
     a = ascendant_numbers()
     figs = {}
 
@@ -332,9 +312,6 @@ def build() -> tuple[dict[str, str], list[str]]:
            f"{n(1942)}、{n(1943)} 年夏天 UTC+{n(10)}），實心細條是 {n(1946)}–{n(1979)} 年的 {n(32)} 段夏令時間（UTC+{n(9)}），"
            f"{n(1904)} 年以前的點是地方平時。朱紅框是 {n(1942)} 年那 {n(31)} 天：圖依時區資料庫畫，公報條文的自然讀法則是這段已撥回，見 §04。"
            "依本站出處表與時區資料庫。")
-    alt = (f"上圖：1904 年起澳門為 UTC+8；1941 年 12 月 21 日撥快到 UTC+9，1942 年 4 月 30 日到 UTC+10，資料庫記 1942 年 11 月 17 日回 UTC+9；"
-           "1943 年 4 月 30 日到 9 月 30 日再為 UTC+10，其後 UTC+9；1945 年 9 月 30 日回 UTC+8。1946 到 1979 年共 32 段夏令時間為 UTC+9，1977、1978 年沒有。"
-           "下圖放大 1941 到 1946 年，並框出 1942 年 10 月 17 日到 11 月 17 日尚未定論的 31 天。")
     rows = []
     for p in ps:
         if p["start"].year < 1946 and p["start"].year > 1800:
@@ -358,8 +335,6 @@ def build() -> tuple[dict[str, str], list[str]]:
     cap = (f"<b>{b.label('圖 2')}</b>逐日比對 {n(1941)} 到 {n(1979)} 年的中午鐘面，共 {n(f'{total:,}')} 天不同，全部落在 {n(1941)}–{n(1951)} 年。"
            f"右欄是當年不同的天數。朱紅框是 {n(1942)} 年尚未定論的 {n(31)} 天，圖依時區資料庫；若公報的 10 月讀法才對，這幾天兩地鐘面其實相同。"
            "切換當下的鐘點沒有比對。香港依時區資料庫，不含天文台表與資料庫不同之處。")
-    alt = "十一列年份，每列一條一到十二月的色帶，標出兩地不同的日子。" + "；".join(
-        f"{r['first']} 至 {r['last']} 澳門 UTC+{r['mo'].total_seconds()/3600:g}、香港 UTC+{r['hk'].total_seconds()/3600:g}" for r in runs) + "。1952 到 1979 年沒有不同。"
     run_rows = [(f"{r['first']}" + ("" if r["first"] == r["last"] else f" 至 {r['last']}"),
                  f"UTC+{r['mo'].total_seconds()/3600:g}", f"UTC+{r['hk'].total_seconds()/3600:g}",
                  str((r["last"] - r["first"]).days + 1)) for r in runs]
@@ -381,7 +356,6 @@ def build() -> tuple[dict[str, str], list[str]]:
     cap = (f"<b>{b.label('圖 3')}</b>相對目錄的澳門代表點，上升點差多少；{n(1970)} 年全年每 {n(5)} 天每小時共 {n(f'{a['n']:,}')} 個合成時刻。"
            f"澳門境內最遠的九澳最多差 {n(f'{jiu['max']:.1f}')}′，在這個比例尺下幾乎看不見；同一地點鐘面差一小時，平均差 {n(f'{a['one_mean']:.1f}')}°。"
            f"「本文例子」是 {n(1970)} 年 {n(7)} 月 {n(15)} 日 {n(15)}:{n('00')} 這一個時刻。其他年份未測。")
-    alt = "橫條圖，比例尺 0 到 20 度。" + "；".join(f"{r['name']} {fmt_value(r, b)}" for r in bars) + "。"
     bar_rows = [(r["name"], fmt_value(r, b)) for r in bars]
     figs["mo-asc"] = (_fx.figure(
         fid="fig-mo-asc", title=title, caption=cap,
@@ -392,7 +366,6 @@ def build() -> tuple[dict[str, str], list[str]]:
     zone, days = ZoneInfo(MO), (d1 - d0).days + 1
     noon = sum(datetime.combine(d0 + timedelta(days=i), datetime.min.time()).replace(hour=12, tzinfo=zone).utcoffset()
                == timedelta(hours=9) for i in range(days))
-    jiu = next(r for r in a["rows"] if r["name"] == "九澳")
     quoted = [f"{days:,} 天裡，有 {noon:,} 天（{noon / days:.0%}）", f"約一半的時刻（{a['sign_changed']:.0%}）",
               f"共 {total:,} 天不同", f"差 {a['example_diff']:.1f}°", f"{a['n']:,} 個合成時刻"]
     return {"fx-defs": _fx.defs(()), "mo-clock": figs["mo-clock"],

@@ -60,10 +60,10 @@ MAX_GRYPE_DB_AGE_HOURS = 72
 MAX_TRIVY_DB_AGE_HOURS = MAX_GRYPE_DB_AGE_HOURS
 # The Trivy release this gate was verified against, and the database schema
 # generation that release reads.
-TRIVY_VERSION = "0.76.1"
+TRIVY_VERSION = "0.76.2"
 # The other scanners Gate D runs, pinned so that every machine reads an image with the same tools.
-GRYPE_VERSION = "0.121.0"
-SYFT_VERSION = "1.55.0"
+GRYPE_VERSION = "0.122.1"
+SYFT_VERSION = "1.57.2"
 PIP_AUDIT_VERSION = "2.10.1"
 TRIVY_DB_SCHEMA = 2
 # Every Trivy run reads only the database already downloaded and checked;

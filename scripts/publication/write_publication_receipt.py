@@ -458,14 +458,8 @@ def public_remote_exclusion(checkout: Path, environment: dict[str, str] | None =
     repository refuses.
     """
 
-    with tempfile.TemporaryDirectory(prefix="remote-home-") as raw_home:
-        try:
-            completed = subprocess.run(
-                ["git", "remote", "get-url", "origin"], cwd=checkout, capture_output=True, text=True,
-                check=False, env=environment or _scrubbed_git_environment(Path(raw_home)),
-            )
-        except OSError as error:
-            raise ReceiptRefusal(f"cannot read the remotes of {checkout}: {error}") from None
+    completed = _git(["remote", "get-url", "origin"], f"cannot read the remotes of {checkout}",
+                     cwd=checkout, environment=environment, check=False)
     if completed.returncode:
         if "No such remote" in completed.stderr:
             return []
@@ -473,33 +467,31 @@ def public_remote_exclusion(checkout: Path, environment: dict[str, str] | None =
     clone_url = canonical_urls("")["clone_url"]
     if completed.stdout.strip() not in (clone_url, clone_url.removesuffix(".git")):
         raise ReceiptRefusal(f"origin of {checkout} is not {clone_url}: only the public repository counts as published")
-    with tempfile.TemporaryDirectory(prefix="ls-remote-home-") as raw_home:
-        try:
-            # Run outside the checkout: its local config (insteadOf) cannot redirect the listing.
-            listed = subprocess.run(
-                ["git", "-c", "credential.helper=", "-c", "core.askPass=", "ls-remote",
-                 _public_listing_transport(clone_url, checkout), "refs/heads/*", "refs/tags/*"],
-                cwd=raw_home, capture_output=True, text=True, check=True, timeout=300,
-                env=_scrubbed_git_environment(Path(raw_home)), stdin=subprocess.DEVNULL,
-            ).stdout
-        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
-            raise ReceiptRefusal(f"cannot list what {clone_url} publishes: {error}") from None
+    # Run outside the checkout (in the scrubbed home): its local config (insteadOf) cannot redirect the listing.
+    listed = _git(["-c", "credential.helper=", "-c", "core.askPass=", "ls-remote",
+                   _public_listing_transport(clone_url, checkout), "refs/heads/*", "refs/tags/*"],
+                  f"cannot list what {clone_url} publishes", timeout=300, stdin=subprocess.DEVNULL).stdout
     tips = sorted({line.split("\t", 1)[0] for line in listed.splitlines() if line.strip()})
     if any(not REVISION_RE.fullmatch(tip) for tip in tips):
         raise ReceiptRefusal(f"cannot parse what {clone_url} publishes")
     if not tips:
         return []
-    with tempfile.TemporaryDirectory(prefix="remote-home-") as raw_home:
-        try:
-            present = subprocess.run(
-                ["git", "cat-file", "--batch-check=%(objectname) %(objecttype)"], cwd=checkout,
-                input="".join(f"{tip}\n" for tip in tips), capture_output=True, text=True, check=True,
-                env=environment or _scrubbed_git_environment(Path(raw_home)),
-            ).stdout.splitlines()
-        except (OSError, subprocess.CalledProcessError) as error:
-            raise ReceiptRefusal(f"cannot read the objects of {checkout}: {error}") from None
+    present = _git(["cat-file", "--batch-check=%(objectname) %(objecttype)"], f"cannot read the objects of {checkout}",
+                   cwd=checkout, environment=environment, input="".join(f"{tip}\n" for tip in tips)).stdout.splitlines()
     held = [line.split()[0] for line in present if line.split()[-1] in ("commit", "tag")]
     return ["--not", *held] if held else []
+
+
+def _git(arguments: list[str], refusal: str, *, cwd: Path | None = None,
+         environment: dict[str, str] | None = None, check: bool = True, **options) -> subprocess.CompletedProcess:
+    """Git in a scrubbed throwaway home (the caller's environment when given); a failure to run is `refusal`.
+    Without `cwd` it runs in that home, outside any checkout."""
+    with tempfile.TemporaryDirectory(prefix="git-home-") as raw_home:
+        try:
+            return subprocess.run(["git", *arguments], cwd=cwd or raw_home, capture_output=True, text=True, check=check,
+                                  env=environment or _scrubbed_git_environment(Path(raw_home)), **options)
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+            raise ReceiptRefusal(f"{refusal}: {error}") from None
 
 
 def _public_listing_transport(clone_url: str, checkout: Path) -> str:
