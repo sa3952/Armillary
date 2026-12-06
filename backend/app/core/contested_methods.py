@@ -49,6 +49,15 @@ CONTESTED_METHODS: dict[str, dict[str, Any]] = {
                   "the Greek at CCAG V/4 p.202 ll.6-9, read at the printed page; Holden 2009 p.18 also consulted"),
             cited("William Lilly, Christian Astrology (1647) p.112 'Voyd of course'",
                   "bounded by the sign", _ORIGINAL, LILLY_1647_READ_AT),
+            cited("Abū Maʿshar, Great Introduction VII.5.13, trans. Yamamoto and Burnett 2019, p.775",
+                  "after separating from a planet, a planet applies to no other within its sign",
+                  _TRANSLATION, "read at the printed page of the English translation"),
+            cited("al-Qabīṣī, Introduction to Astrology, III.12-13, trans. Burnett, Yamamoto and Yano 2004, p.96",
+                  "after separating, no application to a third planet within the sign",
+                  _TRANSLATION, "read at the printed page of the English translation"),
+            cited("Sahl, Introductions §5.10, trans. Dykes 2008, p.35",
+                  "two-way: the Moon joins no planet and no planet joins her; no sign boundary is named",
+                  _TRANSLATION, "read in the English translation; the page number is inferred from the text layer and the book's index"),
             cited(("Al H. Morrison, a talk at the AFA's 1966 meeting, printed in the AFA "
                    "Bulletin vol. 28 no. 10 (October 1966) and later as the AFA booklet The "
                    "Void of Course Moon"),

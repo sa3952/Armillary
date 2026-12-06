@@ -12,7 +12,8 @@ not read, and nothing comes from or goes to pip's cache.
 Whether the built extension links the host's libsqlite3 or compiles in
 Swephelp's bundled SQLite depends on the build host (pkg-config and the
 SQLite headers); `--require-system-sqlite` (Linux) then requires the system
-linkage, as the image build does.
+linkage.  The release image differs: deploy/Dockerfile builds pyswisseph
+without Swephelp, so its extension uses no SQLite.
 """
 from __future__ import annotations
 

@@ -44,9 +44,11 @@ from scripts.deployment.frontend_release import (
 from scripts.deployment.verify_staging_http import _request as _direct_request
 from scripts.publication.verify_image_supply_chain import (
     AuditFailure,
+    elf_needed,
     image_swisseph_extension,
     locked_runtime_versions,
     pyswisseph_sqlite_linkage,
+    require_image_sqlite_linkage,
 )
 from scripts.tools.commands import run_checked
 from scripts.tools.output_confinement import external_output_path
@@ -126,6 +128,7 @@ FORBIDDEN_EXECUTABLES = frozenset({
     "mount", "umount", "losetup", "swapon", "mkfs", "mknod",
     "nsenter", "unshare", "setpriv", "chroot", "pivot_root", "switch_root",
     "start-stop-daemon", "perl",
+    "sh", "ash", "bash", "dash", "zsh", "busybox",
 })
 EXPECTED_IMAGE_ENVIRONMENT = {
     "LANG": "C.UTF-8",
@@ -209,9 +212,9 @@ def pinned_base_reference(dockerfile: Path | None = None) -> str:
         final = resolved
     if len(external) != 1:
         raise GateFailure(f"{dockerfile} pins more than one base digest, or none: {sorted(external)}")
-    if final is None:
-        raise GateFailure(f"{dockerfile} runtime stage has no pinned base")
-    return final
+    # A final stage on the empty base holds only what it copies from earlier
+    # stages, and every one of those rests on the one pinned base checked above.
+    return final if final is not None else next(iter(external))
 
 
 def _inspect_image(image: str, platform: str | None) -> dict[str, Any]:
@@ -332,6 +335,38 @@ def _assert_app_contents(app_files: dict[str, str]) -> None:
                           + (f" and {len(differing) - 20} more" if len(differing) > 20 else ""))
 
 
+# Native code outside the Debian packages: the interpreter, and the wheels the
+# inventory below compares with the lock.
+_NATIVE_FILES_OUTSIDE_PACKAGES = re.compile(
+    r"/usr/local/bin/python3\.15|/usr/local/lib/libpython3\.15\.so\.1\.0"
+    r"|/usr/local/lib/python3\.15/lib-dynload/[^/]+\.so"
+    r"|/opt/venv/lib/python3\.15/site-packages/.+\.so(?:\.[0-9.]+)?"
+)
+_LIBRARY_DIRECTORY = re.compile(r"/usr/local/lib|/usr/lib(?:/[^/]+-linux-gnu)?")
+
+
+def native_file_problems(
+    native: dict[str, tuple[str, list[str]]], entries: set[str], package_md5: dict[str, str],
+) -> list[str]:
+    """What a scan of the image could not see or a start could not load.
+
+    A scanner names what the dpkg records and its binary rules name, so a shared
+    object that is not byte-for-byte what a recorded package installed would be
+    invisible to it; the interpreter and the wheels are covered elsewhere.  Each
+    `native` entry is path -> (md5, DT_NEEDED); `entries` is every image path."""
+    problems = []
+    libraries = {path.rsplit("/", 1)[1] for path in entries if _LIBRARY_DIRECTORY.fullmatch(path.rsplit("/", 1)[0])}
+    for path, (digest, needed) in sorted(native.items()):
+        if path in package_md5:
+            if package_md5[path] != digest:
+                problems.append(f"{path} differs from its package's recorded md5sum")
+        elif not _NATIVE_FILES_OUTSIDE_PACKAGES.fullmatch(path):
+            problems.append(f"{path} is native code no package records")
+        problems += [f"{path} needs {name}, which the image does not hold"
+                     for name in needed if name not in libraries]
+    return problems
+
+
 def _inventory_image(image: str, platform: str | None) -> dict[str, Any]:
     inspection = _inspect_image(image, platform)
     allowed_executables, executable_directories = _allowed_executables()
@@ -341,6 +376,9 @@ def _inventory_image(image: str, platform: str | None) -> dict[str, Any]:
     _run(["docker", "create", *_platform_args(platform), "--name", container, image])
     app_entries: list[str] = []
     app_files: dict[str, str] = {}
+    entries: set[str] = set()
+    native: dict[str, tuple[str, list[str]]] = {}
+    package_md5: dict[str, str] = {}
     try:
         with tempfile.TemporaryDirectory(prefix="armillary-inventory-") as raw:
             archive_path = Path(raw) / "rootfs.tar"
@@ -359,6 +397,16 @@ def _inventory_image(image: str, platform: str | None) -> dict[str, Any]:
                             for block in iter(lambda: handle.read(1024 * 1024), b""):
                                 digest.update(block)
                             app_files[normalized] = digest.hexdigest()
+                    entries.add(normalized)
+                    if member.isfile() and not normalized.startswith(("/app/", "/opt/pycache/")):
+                        content = archive.extractfile(member)
+                        data = content.read() if content is not None else b""
+                        if data[:4] == b"\x7fELF":
+                            native[normalized] = (hashlib.md5(data, usedforsecurity=False).hexdigest(), elf_needed(data))
+                        elif normalized.startswith("/var/lib/dpkg/info/") and normalized.endswith(".md5sums"):
+                            for line in data.decode("utf-8").splitlines():
+                                recorded, _, relative = line.partition("  ")
+                                package_md5["/" + relative] = recorded
                     if not member.isdir() and normalized.rsplit("/", 1)[0] in executable_directories:
                         executables.append(normalized)
     finally:
@@ -377,6 +425,11 @@ def _inventory_image(image: str, platform: str | None) -> dict[str, Any]:
             f"missing={sorted(set(expected_tree) - set(app_entries))}"
         )
     _assert_app_contents(app_files)
+    if not package_md5:
+        raise GateFailure("the image holds no package md5sums; a scanner would not see its system libraries")
+    unaccounted = native_file_problems(native, entries, package_md5)
+    if unaccounted:
+        raise GateFailure(f"image native files are not accounted for: {unaccounted[:20]}")
     runtime = json.loads(_run([
         "docker", "run", "--rm", *_platform_args(platform), *_INSPECTION_SANDBOX,
         "--entrypoint", "/opt/venv/bin/python", image, "-c",
@@ -423,12 +476,13 @@ def _inventory_image(image: str, platform: str | None) -> dict[str, Any]:
         extension = image_swisseph_extension(image, (*_platform_args(platform), *_INSPECTION_SANDBOX))
     except AuditFailure as error:
         raise GateFailure(str(error)) from None
-    runtime["pyswisseph_sqlite"] = _assert_system_sqlite(
+    runtime["pyswisseph_sqlite"] = _assert_swisseph_uses_no_sqlite(
         extension, PROJECT_ROOT / "third_party/pyswisseph/pyswisseph-2.10.3.2.tar.gz",
     )
     return {
         "app_tree_entries": len(app_entries),
         "executables": len(executables),
+        "native_files": len(native),
         "production_packages": sorted(packages),
         "runtime": runtime,
     }
@@ -472,16 +526,14 @@ def _assert_tzdata_is_the_checked_release(image_version: str | None) -> str:
     return image_version
 
 
-def _assert_system_sqlite(extension: bytes, sdist: Path) -> str:
-    """deploy/Dockerfile builds pyswisseph against Debian's libsqlite3 (security
-    updates); an extension that carries Swephelp's bundled amalgamation is refused."""
+def _assert_swisseph_uses_no_sqlite(extension: bytes, sdist: Path) -> str:
+    """deploy/Dockerfile builds pyswisseph without Swephelp: the extension needs
+    no libsqlite3 and carries no bundled amalgamation.  Debian's libsqlite3 stays
+    in the image for Python's _sqlite3 (the place catalogue), not for swisseph."""
     try:
-        linkage = pyswisseph_sqlite_linkage(extension, sdist)
+        return require_image_sqlite_linkage(pyswisseph_sqlite_linkage(extension, sdist))
     except AuditFailure as error:
         raise GateFailure(str(error)) from None
-    if linkage != "system":
-        raise GateFailure("the pyswisseph extension carries the bundled SQLite amalgamation, not Debian's libsqlite3")
-    return linkage
 
 
 def _request_fixture(name: str) -> dict[str, Any]:
@@ -500,17 +552,31 @@ def _payloads() -> list[dict[str, Any]]:
     return [payload]
 
 
-def _worst_options_payload() -> dict[str, Any]:
-    # Every module requested, at an exact minute.
+# Every precision is measured: the moon application sequence runs at the anchor
+# and both interval ends for the non-exact precisions, so which one is heaviest
+# is a property of the calculation, not of the request shape.
+WORST_OPTIONS_PRECISIONS = ("exact", "approximate_hour", "date_only")
+
+
+def _worst_options_payload(precision: str = "approximate_hour") -> dict[str, Any]:
+    """Every module requested, at the given birth-time precision."""
+
+    if precision not in WORST_OPTIONS_PRECISIONS:
+        raise GateFailure(f"unknown worst-options precision: {precision}")
     payload = _request_fixture("chart-approximate-hour.json")
-    payload["birth_time_precision"] = "exact"
-    payload["datetime"]["minute"] = 30
+    payload["birth_time_precision"] = precision
+    payload["datetime"]["minute"] = 30 if precision == "exact" else 0
+    if precision == "date_only":
+        payload["datetime"].update(hour=0, second=0)
     payload["options"].update(
         declination_aspect_orb_degrees=0.5,
         aspect_angle_orb_degrees=2.0,
         bounds_profile="chaldaean_bounds_ptolemy_i_21_v1",
         decan_profile="chaldean_planetary_faces_firmicus_ii_4_v1",
         triplicity_profile="ptolemy_triplicity_textual_corulership_v1",
+        include_domicile_lords=True,
+        include_reception=True,
+        include_moon_application_sequence=True,
     )
     return payload
 
@@ -565,19 +631,24 @@ def _cgroup_metrics(container: str) -> dict[str, int]:
 def _worst_options_observation(container: str, base_url: str) -> dict[str, Any]:
     """Time and memory of the heaviest legal request, sequential and concurrent."""
 
-    payload = _worst_options_payload()
     before = _cgroup_metrics(container)
-    sequential = [_timed_chart(base_url, payload) for _ in range(2)]
-    with ThreadPoolExecutor(max_workers=2) as executor:
-        concurrent = list(executor.map(lambda _: _timed_chart(base_url, payload), range(2)))
+    cases: dict[str, Any] = {}
+    for precision in WORST_OPTIONS_PRECISIONS:
+        payload = _worst_options_payload(precision)
+        sequential = [_timed_chart(base_url, payload) for _ in range(2)]
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            concurrent = list(executor.map(lambda _: _timed_chart(base_url, payload), range(2)))
+        cases[precision] = {
+            "payload_sha256": hashlib.sha256(
+                json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest(),
+            "sequential": sequential,
+            "concurrent": concurrent,
+        }
     after = _cgroup_metrics(container)
     return {
         "claim_boundary": "local exact-image observation; not a general SLA",
-        "payload_sha256": hashlib.sha256(
-            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest(),
-        "sequential": sequential,
-        "concurrent": concurrent,
+        "precisions": cases,
         "resources": {
             "cpu_usage_usec_delta": max(0, after["cpu_usage_usec"] - before["cpu_usage_usec"]),
             "memory_current_before": before["memory_current"],
@@ -953,7 +1024,8 @@ def _resource_limits(container: str) -> dict[str, Any]:
 
 
 def _runtime_controls(container: str, base_url: str) -> dict[str, Any]:
-    uid = _run(["docker", "exec", container, "id", "-u"]).stdout.strip()
+    uid = _run(["docker", "exec", container, "/opt/venv/bin/python", "-c",
+                "import os; print(os.getuid())"]).stdout.strip()
     if uid != "10001":
         raise GateFailure(f"runtime uid is {uid}, not 10001")
     _container_controls(container)

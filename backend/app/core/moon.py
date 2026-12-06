@@ -5,16 +5,17 @@
 獨立成 determine_void_of_course()，不與搜尋結果混在一起，方便日後替換不同流派規則。
 
 本模組實作的是「月亮離開現在的星座前不完成合相與四種傳統相位中的任何一個」＋要求相位
-精確完成。兩個成分來歷不同：星座條件最晚見於 Lilly, Christian Astrology 1647 p.112；
-Māshāʾallāh《On Reception》第 1 章給的是行星通用的星座邊界規則，把它用在月亮與月空亡上是
-本站的引申；「必須在離座前精確完成、不採容許度」，後人文獻歸於 Al H.
-Morrison（AFA Bulletin 第 28 卷第 10 期，1966 年 10 月；原是當年 AFA 大會的演講，後來
-印成 AFA 小冊《The Void of Course Moon》；原文未讀），更早的起源尚未查證。兩者
-合起來的歷史歸屬仍未定（VOC_SOURCE_VERIFICATION；方法登記 `void_of_course`）。其他具名
-定義：Ps.-Porphyry 的「未來 30° 內不與行星接合」（方法登記
-`contested/void_of_course_definition`）；Antiochus 名下「一日一夜（約 13°）內不與任何行星
-結合」之說只見二手轉述（Louis 2013 引 Gramaglia p.188），原文未核。方法名稱因此不含
-"classical"；日後若要提供古典定義，應另立具名方法並列（例如 hellenistic_30_degree_kenodromia_v1、
+精確完成。兩個成分來歷不同：星座條件見於 Abū Maʿshar《Great Introduction》VII.5.13 與
+al-Qabīṣī《Introduction》III.12–13（兩者都是「分離之後在本座內不入相」）、Lilly,
+Christian Astrology 1647 p.112；Māshāʾallāh《On Reception》第 1 章給的是行星通用的星座邊界
+規則，把它用在月亮與月空亡上是本站的引申；Sahl《Introductions》§5.10 的說法是雙向的
+（月亮不與任何星相連、也沒有星與她相連），沒有換座這一條。「必須在離座前精確完成、
+不採容許度」，後人文獻歸於 Al H. Morrison（AFA Bulletin 第 28 卷第 10 期，1966 年 10 月；
+原是當年 AFA 大會的演講，後來印成 AFA 小冊《The Void of Course Moon》；原文未讀），
+更早的起源尚未查證。兩者合起來的歷史歸屬仍未定（VOC_SOURCE_VERIFICATION；方法登記
+`void_of_course`）。其他具名定義：Ps.-Porphyry 的「未來 30° 內不與行星接合」（方法登記
+`contested/void_of_course_definition`）。方法名稱因此不含"classical"；日後若要提供古典
+定義，應另立具名方法並列（例如 hellenistic_30_degree_kenodromia_v1、
 lilly_moiety_application_v1），而非改寫本方法。
 
 數值解法：由 `core/root_finding.py` 的兩段式求根器求解，**換座邊界本身也以求根**而非
@@ -67,13 +68,13 @@ _LILLY_ORBS = ORB_PROFILES["lilly_1647_experience_v1"]["orbs_degrees"]
 
 # 現行預設的來源尚未解決，而輸出必須說出這件事（兩個成分的來歷見模組說明與
 # VOC_SOURCE_VERIFICATION）。收據明示未轉錄一手文本，`method_provenance` 說出合起來的
-# 歸屬未定，不只說「現代、非古典」：星座條件最晚見於 Lilly 1647 p.112，所以不把整條規則
-# 判給 20 世紀。被揭露的是**規則本身的來源強度**，不是判定數值（時刻由求根器算出）。
+# 歸屬未定，不只說「現代、非古典」：星座條件見於 9 至 10 世紀的阿拉伯文獻與 Lilly 1647
+# p.112，所以不把整條規則判給 20 世紀。被揭露的是**規則本身的來源強度**，不是判定數值（時刻由求根器算出）。
 VOC_METHOD_PROVENANCE = "not_classical_attribution_unresolved"
 # The two components have different histories, so each carries its own
 # attribution; method_status is not raised.  Closed vocabularies.
 VOC_SIGN_CONDITION_ATTRIBUTIONS = (
-    "attested_masha_allah_and_lilly_1647_earliest_unresolved",
+    "attested_medieval_arabic_and_lilly_1647_earliest_unresolved",
 )
 # An AFA author index locates Morrison's 1966 piece; a bibliography of the later
 # AFA booklet, not seen by us, names the periodical as the AFA Bulletin (vol. 28
@@ -105,11 +106,16 @@ VOC_SOURCE_VERIFICATION = {
         "general sign-boundary rule for planets, and applying it to the Moon and the "
         "void course is this site's application; Lilly, "
         "Christian Astrology 1647 p.112 'Voyd of course' (bounded by the sign; the "
-        "page does not mention moieties). Sahl's definition in the Latin "
-        "Quadripartitum collection (Venice 1519) is that the Moon joins no planet "
-        "and none joins it; it names neither the sign boundary nor an orb. "
-        "An earlier explicit statement is attributed to Abū Maʿshar, Abbreviation "
-        "III.21-22 (not consulted)."
+        "page does not mention moieties). Earlier than Lilly, Abū Maʿshar, Great "
+        "Introduction VII.5.13 (Yamamoto and Burnett 2019 p.775) and al-Qabīṣī, "
+        "Introduction III.12-13 (2004 p.96) both define the void course as a "
+        "planet that, after separating from one, applies to no other within the "
+        "sign (Lilly's separation premise is theirs too, which this product does "
+        "not model). Sahl's definition (Introductions §5.10, Dykes 2008; the Latin "
+        "Quadripartitum collection, Venice 1519) is two-way: the Moon joins no "
+        "planet and none joins her; it names neither the sign boundary nor an "
+        "orb. The Abbreviation III.21-22 is cited for the same statement by "
+        "secondary literature (not consulted)."
     ),
     "exact_perfection": (
         "Later literature attributes requiring exact perfection before the sign exit "
@@ -153,15 +159,26 @@ VOC_SOURCE_VERIFICATION = {
         cited("Māshāʾallāh, On Reception ch.7 (Dykes 2008 p.467)",
               "a further statement of the sign condition, not checked", BIBLIOGRAPHIC_ONLY,
               _VOC_NOT_CONSULTED),
+        cited("Abū Maʿshar, Great Introduction VII.5.13, trans. Yamamoto and Burnett 2019, p.775",
+              ("the void course: after separating from a planet, a planet applies to no "
+               "other within its sign; 5.6c (the half-body of a planet at the end of a "
+               "sign crossing the boundary) and 5.14 (the feral, a separate item) are "
+               "not modelled"),
+              TRANSLATION_READ, "read at the printed page of the English translation"),
+        cited("al-Qabīṣī, Introduction to Astrology, III.12-13, trans. Burnett, Yamamoto and Yano 2004, p.96",
+              ("the void course: after separating, no application to a third planet within "
+               "the sign; the feral (a sign no planet aspects) is a separate item, not "
+               "modelled"),
+              TRANSLATION_READ, "read at the printed page of the English translation"),
+        cited("Sahl, Introductions §5.10, trans. Dykes 2008, p.35",
+              ("two-way: the Moon joins no planet and no planet joins her; no sign "
+               "boundary is named"),
+              TRANSLATION_READ,
+              ("read in the English translation; the page number is inferred from the text "
+               "layer and the book's index")),
         cited("Abū Maʿshar, Abbreviation III.21-22 (Brill 1994 / ARHAT 1997)",
-              "an earlier explicit statement of the sign condition is attributed to it",
+              "the sign condition is attributed to it by secondary literature",
               BIBLIOGRAPHIC_ONLY, _VOC_NOT_CONSULTED),
-        cited("al-Qabīṣī, Introduction III (Warburg 2004)",
-              "a definition of the void course still to be checked", BIBLIOGRAPHIC_ONLY,
-              _VOC_NOT_CONSULTED),
-        cited("Sahl, Introduction §5.10 (Dykes 2008 p.35) and the Arabic text",
-              "a definition of the void course still to be checked", BIBLIOGRAPHIC_ONLY,
-              _VOC_NOT_CONSULTED),
         cited("Bonatti, Tract 3 definition chapter",
               "a definition of the void course still to be checked", BIBLIOGRAPHIC_ONLY,
               _VOC_NOT_CONSULTED),
@@ -202,10 +219,10 @@ VOC_ALTERNATIVE_SOURCES = {
                   ("the Moon joins no planet, by sign, degree, aspect or kollesis, "
                    "within the next 30 degrees, regardless of the sign boundary"),
                   ORIGINAL_LANGUAGE_READ, _PORPHYRY_30_READ_AT),
-            cited("Antiochus (as reported by Louis 2013 citing Gramaglia p.188)",
-                  ("a variant of one day and night (about 13 degrees); not implemented "
-                   "here, the original is not checked"),
-                  BIBLIOGRAPHIC_ONLY, _VOC_NOT_CONSULTED),
+            cited("CCAG VIII/3, p.114 ll.1-5",
+                  ("the void threshold of 30 degrees; the same page gives 13 degrees as the Moon's "
+                   "range of application, which is a different thing and no void threshold"),
+                  ORIGINAL_LANGUAGE_READ, "read at the printed page of the Greek"),
         ),
     },
     VOC_LILLY_MOIETY_METHOD: {

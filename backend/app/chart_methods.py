@@ -9,6 +9,7 @@ from .core.invariants import InternalInvariantError
 from .domain_catalog import BODY_ID_BY_KEY, CLASSICAL_BODIES, DECLINATION_ASPECT_ORB
 from .ephemeris import FullEphemerisRequiredError
 from .core.time_utils import (
+    REPRESENTATIVE_SAMPLE_ROLES,
     civil_hour_spans,
     civil_instant,
     representative_sample_instants,
@@ -32,12 +33,24 @@ from .core.aspects import (
     orb_profile_selection,
 )
 from .core.declination import compute_declination_aspects, declination_aspects_not_applicable
-from .core.birth_time_sensitivity import DIFFERS_BETWEEN_SAMPLES, SAME_AT_ALL_SAMPLES
+from .core.birth_time_sensitivity import (
+    DIFFERS_BETWEEN_SAMPLES, PARTIALLY_EVALUATED_STATE, SAME_AT_ALL_SAMPLES,
+)
 from .core.lots import (
     LOTS_FORMULA_PROFILE, LOTS_METHOD_PROVENANCE,
     compute_lots, classify_sect, determine_sect, lots_not_applicable,
 )
 from .core.extended_lots import attach_extended_lots
+from .core.dignity_tables import SIGNS
+from .core.houses import HouseSystemUnavailableError, compute_houses
+from .core.trace import Trace
+from .core.domicile_lords import SIGN_TO_DOMICILE_LORD, compute_domicile_lords
+from .core.essential_dignities import expand_profiles
+from .core.moon_application_sequence import (
+    compute_moon_application_sequence,
+    moon_application_sequence_not_applicable,
+)
+from .core.reception import compute_reception
 from .core.antiscia import antiscia_not_applicable, compute_antiscia
 from .core.dodecatemoria import compute_dodecatemoria, dodecatemoria_not_applicable
 from .core.classical_classifications import (
@@ -65,10 +78,16 @@ from .core.solar_phase import (
     solar_phase_not_applicable,
     solar_phase_unavailable,
 )
+from .core.module_state import frame_table_refusal
 from .core.module_state import unavailable_state as _unavailable_state
 from .chart_stages import AstronomicalFacts, DerivedChart, JsonObject, TimeResolution
 from .chart_time import _event_search_refusal
-from .chart_astronomy import _event_time_basis
+from .chart_astronomy import (
+    SAMPLE_RESULT_LOCATIONS,
+    _event_time_basis,
+    _representative_sampling_receipt,
+    _same_event,
+)
 
 
 _CLASSICAL_KEYS = tuple(body["key"] for body in CLASSICAL_BODIES)
@@ -506,6 +525,20 @@ def _classical_classifications(
     return result
 
 
+def _stated_hour_instants(time: TimeResolution) -> list[dict] | None:
+    input_request = time.input_request
+    if input_request.birth_time_precision != "approximate_hour":
+        return None
+    if time.anchor_utc is None:  # resolved for every non-exact chart
+        raise InternalInvariantError("time.anchor_utc is not None")
+    return representative_sample_instants(
+        input_request.datetime,
+        input_request.timezone,
+        precision="approximate_hour",
+        anchor_utc=time.anchor_utc,
+    )
+
+
 def _sect_across_stated_hour(time: TimeResolution) -> JsonObject:
     """Day or night at each representative sample of a stated hour.
 
@@ -515,17 +548,9 @@ def _sect_across_stated_hour(time: TimeResolution) -> JsonObject:
     probed: it is the one input of the module that flips as a whole.
     """
 
-    input_request = time.input_request
-    if input_request.birth_time_precision != "approximate_hour":
+    instants = _stated_hour_instants(time)
+    if instants is None:
         return {"across_stated_hour": None, "sample_is_day": None}
-    if time.anchor_utc is None:  # resolved for every non-exact chart
-        raise InternalInvariantError("time.anchor_utc is not None")
-    instants = representative_sample_instants(
-        input_request.datetime,
-        input_request.timezone,
-        precision="approximate_hour",
-        anchor_utc=time.anchor_utc,
-    )
     try:
         sample_is_day = [
             classify_sect(
@@ -673,6 +698,136 @@ def _motion_states(facts: AstronomicalFacts) -> JsonObject:
         return motion_states_unavailable(refusal)
 
 
+def _domicile_lords(facts: AstronomicalFacts) -> JsonObject:
+    time, positions = facts.time, facts.positions
+    if not time.input_request.options.include_domicile_lords:
+        return {}
+    frame = time.frame_states["domicile_lords"]
+    if not frame["applicable"]:
+        return {**frame_table_refusal(frame, time.trace, "單步守護行星表", "座標框不適用，未查守護行星。")}
+    return compute_domicile_lords(
+        [body for body in positions.bodies if body["key"] in _CLASSICAL_KEYS], time.trace
+    )
+
+
+def _ascendant_lord(facts: AstronomicalFacts) -> str | None:
+    angles = facts.houses.angles
+    if not angles or not angles.get("available") or angles.get("asc") is None:
+        return None
+    sign = int(angles["asc"] // 30.0) % 12
+    instants = _stated_hour_instants(facts.time)
+    if instants is not None:
+        # The ascendant changes sign inside the stated hour: no one lord of it.
+        req = facts.time.request
+        try:
+            signs = {
+                int(compute_houses(req.options.house_system, instant["reference_jd_ut"], req.location,
+                                   facts.time.context, Trace())["asc"] // 30.0) % 12
+                for instant in instants
+            }
+        except HouseSystemUnavailableError:
+            return None
+        if signs != {sign}:
+            return None
+    return SIGN_TO_DOMICILE_LORD[SIGNS[sign]]
+
+
+def _reception(facts: AstronomicalFacts, sect_sun_altitude: float | None, aspects: JsonObject) -> JsonObject:
+    time, positions = facts.time, facts.positions
+    req = time.request
+    if not req.options.include_reception:
+        return {}
+    frame = time.frame_states["reception"]
+    if not frame["applicable"]:
+        return {**frame_table_refusal(frame, time.trace, "接納的事實層", "座標框不適用，未查尊貴。")}
+    timed = time.input_request.birth_time_precision != "date_only" and time.context.horizon_meaningful
+    result = compute_reception(
+        [body for body in positions.bodies if body["key"] in _CLASSICAL_KEYS],
+        {"bounds": expand_profiles("bounds", req.options.bounds_profile),
+         "face": expand_profiles("face_decan", req.options.decan_profile),
+         "triplicity": expand_profiles("triplicity", req.options.triplicity_profile)},
+        classify_sect(sect_sun_altitude)["is_day"] if timed else None,
+        aspects,
+        time.trace,
+        ascendant_lord=_ascendant_lord(facts),
+        houses_computed=req.options.include_houses,
+    )
+    # As with the essential dignities: read at the representative instant's sect,
+    # partially evaluated when day and night both fall inside the stated hour.
+    across = _sect_across_stated_hour(time)
+    result["sect_across_stated_hour"] = {
+        **across,
+        "status": PARTIALLY_EVALUATED_STATE if across["across_stated_hour"] == DIFFERS_BETWEEN_SAMPLES else None,
+    }
+    return result
+
+
+def _moon_application_sequence(facts: AstronomicalFacts) -> JsonObject:
+    time, positions = facts.time, facts.positions
+    req, trace = time.request, time.trace
+    if not req.options.include_moon_application_sequence:
+        return {}
+    horizon = req.options.moon_sequence_horizon
+    frame = time.frame_states["moon_application_sequence"]
+    if not frame["applicable"]:
+        return {**moon_application_sequence_not_applicable(frame, trace, horizon), "time_basis": None}
+    try:
+        result = {
+            **compute_moon_application_sequence(
+                positions.bodies_all, trace, jd_ut=time.jd_ut, longitude_at=positions.longitude_at, horizon=horizon,
+            ),
+            "time_basis": _event_time_basis(time),
+        }
+        precision = time.input_request.birth_time_precision
+        if precision != "exact" and result["solver_status"] == "converged":
+            result["representative_sampling"] = _representative_sampling_receipt(precision)
+            result["representative_samples"] = _moon_sequence_samples(facts, result)
+        return result
+    except (FullEphemerisRequiredError, swe.Error) as error:
+        refusal = _event_search_refusal("月亮入相序列", error, trace)
+        return {
+            **{key: value for key, value in refusal.items() if key != "status"},
+            "horizon": horizon, "events": [], "last_separation": None, "time_basis": None,
+        }
+
+
+_MOON_SEQUENCE_SAMPLE_KEYS = ("events", "exact_at_chart_moment", "simultaneous_boundary_events", "last_separation")
+
+
+def _moon_sequence_samples(facts: AstronomicalFacts, anchor: JsonObject) -> list[JsonObject]:
+    """The sequence at each interval end beside the anchor, as the event modules list theirs."""
+
+    time, positions = facts.time, facts.positions
+    if time.anchor_utc is None:  # resolved for every non-exact chart
+        raise InternalInvariantError("time.anchor_utc is not None")
+    instants = representative_sample_instants(
+        time.input_request.datetime, time.input_request.timezone,
+        precision=time.input_request.birth_time_precision, anchor_utc=time.anchor_utc, civil_day=time.civil_day,
+    )
+    longitude_at, step = positions.longitude_at, 1.0 / 1440.0
+    samples = []
+    for instant in instants:
+        if instant["sample_role"] == REPRESENTATIVE_SAMPLE_ROLES[1]:
+            samples.append({**instant, "result_location": SAMPLE_RESULT_LOCATIONS[1]})
+            continue
+        jd = instant["reference_jd_ut"]
+        bodies = [
+            {**body, "longitude": longitude_at(BODY_ID_BY_KEY[body["key"]], jd),
+             "speed_longitude": ((longitude_at(BODY_ID_BY_KEY[body["key"]], jd + step)
+                                  - longitude_at(BODY_ID_BY_KEY[body["key"]], jd - step) + 180.0) % 360.0 - 180.0)
+             / (2.0 * step)}
+            for body in positions.bodies_all if body["key"] in BODY_ID_BY_KEY
+        ]
+        found = compute_moon_application_sequence(
+            bodies, Trace(), jd_ut=jd, longitude_at=longitude_at, horizon=anchor["horizon"])
+        sample = {**instant, "result_location": SAMPLE_RESULT_LOCATIONS[0], "solver_status": found["solver_status"]}
+        same = [key for key in _MOON_SEQUENCE_SAMPLE_KEYS if _same_event(found[key], anchor[key])]
+        sample.update({key: found[key] for key in _MOON_SEQUENCE_SAMPLE_KEYS if key not in same})
+        sample["same_as_anchor"] = same
+        samples.append(sample)
+    return samples
+
+
 def _derived_chart(facts: AstronomicalFacts) -> DerivedChart:
     time = facts.time
     req = time.request
@@ -690,6 +845,9 @@ def _derived_chart(facts: AstronomicalFacts) -> DerivedChart:
     essential_dignities = _essential_dignities(facts, sect_sun_altitude)
     planetary_hours = _planetary_hours(facts)
     dodecatemoria = _dodecatemoria(facts, lots)
+    domicile_lords = _domicile_lords(facts)
+    reception = _reception(facts, sect_sun_altitude, aspects)
+    moon_application_sequence = _moon_application_sequence(facts)
     lunar_mansions = _lunar_mansions(facts)
     solar_phase = _solar_phase(facts)
     motion_states = _motion_states(facts)
@@ -701,6 +859,8 @@ def _derived_chart(facts: AstronomicalFacts) -> DerivedChart:
             (req.options.include_declination_aspects, declination_aspects),
             (essential_dignities is not None, essential_dignities),
             (req.options.include_dodecatemoria, dodecatemoria),
+            (req.options.include_domicile_lords, domicile_lords),
+            (req.options.include_reception, reception),
             (req.options.include_classical_classifications, classical_classifications),
         ):
             if requested and result:
@@ -720,6 +880,9 @@ def _derived_chart(facts: AstronomicalFacts) -> DerivedChart:
         aspects=aspects,
         declination_aspects=declination_aspects,
         dodecatemoria=dodecatemoria,
+        domicile_lords=domicile_lords,
+        reception=reception,
+        moon_application_sequence=moon_application_sequence,
         essential_dignities=essential_dignities,
         lots=lots,
         planetary_hours=planetary_hours,

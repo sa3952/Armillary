@@ -65,7 +65,7 @@
 | 它做的事 | 它不做的事 |
 |---|---|
 | 天體位置以黃道、赤道、地平三套座標並列 | 不解盤：不寫性格、運勢，也不把原典的分類綜合成對個人的判斷（原典說吉、凶，照原文附出處列出） |
-| 宮位、軸點、相位、本質尊貴、日夜盤、阿拉伯點等古典方法；規則具名，出處逐條列在〈方法〉頁 | 不預測：年度小限、法達、黃道釋放與十年期只列哪一段時間由哪顆行星或哪個星座輪值，不替你解盤；行運、推運、合盤目前一項都沒有 |
+| 宮位、軸點、相位、本質尊貴、互容、日夜盤、阿拉伯點等古典方法；規則具名，出處逐條列在〈方法〉頁 | 不預測：年度小限、法達、黃道釋放與十年期只列哪一段時間由哪顆行星或哪個星座輪值，不替你解盤；行運、推運、合盤目前一項都沒有 |
 | 選定一年，排出那一年的太陽回歸盤（太陽回到出生時黃經的那一刻，預設在出生地起盤，也可以改用另一個地點，需要確切的出生時間），並列出回歸盤各星落在本命盤哪一宮 | 回歸盤只列位置與宮位，不解讀那一年 |
 | 出生時刻不確定時對整個小時取樣，標出哪些判定在取樣之間翻面 | 不替你挑一張預設的界表，也不把不同類別的尊貴折成一個分數 |
 | 每次計算都能取得逐步計算軌跡、版本號與計算收據，可下載離線核對 | 不保管出生資料：沒有帳號，也沒有星盤歷史資料庫 |
@@ -196,7 +196,7 @@ conversion, and the named method and source behind each method result. The hoste
 account: <https://projectarmillary.com/zh-TW/>. This repository is its Corresponding Source under AGPL-3.0-only.
 
 **What it does.** Ecliptic, equatorial and horizontal coordinates side by side; houses and angles; aspects,
-essential dignities, sect and lots, each rule named and its sources listed on the methods page; birth-time sensitivity that samples a whole
+essential dignities, reception, sect and lots, each rule named and its sources listed on the methods page; birth-time sensitivity that samples a whole
 hour when the time is uncertain; annual time lords (profections, firdaria, zodiacal releasing, decennials) and,
 for a chosen year, the solar-return chart cast for the birth place or another place you give, with each return body's natal house; a
 step-by-step calculation trace with the engine, ephemeris and time-zone database versions.

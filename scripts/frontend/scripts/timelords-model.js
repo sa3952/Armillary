@@ -430,7 +430,7 @@
   /**
    * 泳道是通用的：由回應的 lanes[] 依序產生（不寫死清單），每條有 id、group、title、short、subtitle、prefix、
    * technique、level 與依起點排序的期間。分樣本的泳道拆成每個樣本一條並列（不合併、不替你挑）。新的技法（例如十年期）只
-   * 要在 LANE_META 加名稱、在 describeItem 加一個分支；沒有名稱的泳道以 lane_id 為名照樣畫出。
+   * 要在 LANE_META 加名稱、在 DESCRIBERS 加一列與它的說明函式；沒有名稱的泳道以 lane_id 為名照樣畫出。
    */
   function buildLanes(data) {
     const lanes = [];

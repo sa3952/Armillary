@@ -55,6 +55,7 @@ from scripts.tools.source_tree_identity import sha256_file as _sha256
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PRODUCTION_LOCK = PROJECT_ROOT / "deploy" / "requirements.lock"
+DEFAULT_RUNTIME_PACKAGES = PROJECT_ROOT / "deploy" / "image-runtime-packages.json"
 DEFAULT_PYSWISSEPH_SDIST = PROJECT_ROOT / "third_party/pyswisseph/pyswisseph-2.10.3.2.tar.gz"
 MAX_GRYPE_DB_AGE_HOURS = 72
 MAX_TRIVY_DB_AGE_HOURS = MAX_GRYPE_DB_AGE_HOURS
@@ -71,6 +72,7 @@ TRIVY_DB_SCHEMA = 2
 TRIVY_SCAN_OPTIONS = (
     "--skip-db-update", "--skip-java-db-update", "--offline-scan", "--skip-version-check", "--quiet",
     "--scanners", "vuln", "--severity", "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL", "--format", "json",
+    "--list-all-pkgs",
 )
 RATED_SEVERITIES = ("Negligible", "Low", "Medium", "High", "Critical")
 REQUIRED = {"fastapi", "pydantic", "pyswisseph", "starlette", "uvicorn"}
@@ -178,19 +180,37 @@ def elf_needed(data: bytes) -> list[str]:
         raise AuditFailure(f"cannot read the pyswisseph extension as ELF: {error}") from None
 
 
+# deploy/Dockerfile builds pyswisseph without Swephelp, so the release image's
+# extension uses no SQLite at all.  "system" and "bundled" are what a build
+# with Swephelp gives (the CI and development installs); they are detected so
+# a regression to either is named, and refused for the image.
+IMAGE_PYSWISSEPH_SQLITE_LINKAGE = "none"
+
+
 def pyswisseph_sqlite_linkage(extension: bytes, sdist: Path) -> str:
-    """"system" when the extension needs Debian's libsqlite3 and carries no
-    copy of the sdist's bundled amalgamation, "bundled" for the reverse; any
-    other combination is refused."""
+    """"none" when the extension neither needs Debian's libsqlite3 nor carries
+    a copy of the sdist's bundled amalgamation, "system" when it needs
+    libsqlite3 only, "bundled" when it carries the amalgamation only; needing
+    libsqlite3 and carrying the amalgamation is refused."""
     (source_id,) = _sdist_defines(sdist, ("swephelp/sqlite3/sqlite3.h", "SQLITE_SOURCE_ID"))
     system = "libsqlite3.so.0" in elf_needed(extension)
     bundled = source_id.encode() in extension
-    if system != bundled:
-        return "system" if system else "bundled"
-    raise AuditFailure(
-        f"pyswisseph extension SQLite linkage is ambiguous: needs libsqlite3={system}, "
-        f"carries the bundled amalgamation={bundled}"
-    )
+    if system and bundled:
+        raise AuditFailure(
+            "pyswisseph extension SQLite linkage is ambiguous: needs libsqlite3 "
+            "and carries the bundled amalgamation"
+        )
+    return "system" if system else "bundled" if bundled else "none"
+
+
+def require_image_sqlite_linkage(linkage: str) -> str:
+    """The release image's extension uses no SQLite; a Swephelp build is named."""
+    if linkage != IMAGE_PYSWISSEPH_SQLITE_LINKAGE:
+        raise AuditFailure(
+            f"the pyswisseph extension's SQLite linkage is {linkage!r}, not {IMAGE_PYSWISSEPH_SQLITE_LINKAGE!r}: "
+            "deploy/Dockerfile builds it without Swephelp, so it needs no libsqlite3 and carries no amalgamation"
+        )
+    return linkage
 
 
 SWISSEPH_EXTENSION_BYTES = (
@@ -251,19 +271,13 @@ def image_sbom(image_id: str, syft: str, sbom_path: Path, workspace: Path) -> st
     return config
 
 
-# The licences the vendored sources state: pyswisseph.c and the Swephelp
-# headers grant "version 3 / version 2, or any later version"; libswe/LICENSE
-# offers the AGPL or Astrodienst's Swiss Ephemeris Professional License.
+# The licences the vendored sources state: pyswisseph.c grants "version 3, or
+# any later version"; libswe/LICENSE offers the AGPL or Astrodienst's Swiss
+# Ephemeris Professional License.
 EMBEDDED_LICENSES: dict[str, str] = {
     "pyswisseph": "AGPL-3.0-or-later",
     "swiss-ephemeris": "AGPL-3.0-only OR LicenseRef-SwissEph-Professional",
-    "swephelp": "GPL-2.0-or-later",
 }
-# Swephelp carries no version.  The sdist's swephelp/ equals, blob for blob,
-# the upstream astrorigin/swephelp submodule commit below; that holds for this
-# sdist only, so the identity names the sdist digest it was established for.
-SWEPHELP_UPSTREAM_COMMIT = "git-5db9f591"
-SWEPHELP_IDENTITY_SDIST_SHA256 = "c54c305e83dbd5d2b71e58d8a69d8ee41de24c4d3328ce09e2af860a3537624d"
 
 
 def _concluded_license(expression: str) -> list[dict[str, Any]]:
@@ -271,42 +285,29 @@ def _concluded_license(expression: str) -> list[dict[str, Any]]:
              "urls": [], "locations": []}]
 
 
-def with_embedded_components(sbom: dict[str, Any], sdist: Path, sqlite_linkage: str) -> dict[str, Any]:
-    """`sbom` plus the C sources compiled into the pyswisseph extension.
+def with_embedded_components(sbom: dict[str, Any], sdist: Path) -> dict[str, Any]:
+    """`sbom` plus the Swiss Ephemeris C source compiled into the pyswisseph extension.
 
-    Swiss Ephemeris and Swephelp are always compiled in.  deploy/Dockerfile's
-    builder installs pkg-config and libsqlite3-dev, so pyswisseph's setup.py
-    links Debian's libsqlite3, which syft lists as a deb; an extension built
-    without them ("bundled") carries Swephelp's SQLite amalgamation instead,
-    which only this addition names.  Versions come from the sdist's headers.
+    syft sees the pyswisseph wheel, not the C source inside its extension.  The
+    image builds the extension without Swephelp and `require_image_sqlite_linkage`
+    has refused any other build, so Swiss Ephemeris is the only embedded
+    component; its version comes from the sdist's header.
     """
-    if sqlite_linkage not in ("system", "bundled"):
-        raise AuditFailure(f"unknown pyswisseph SQLite linkage: {sqlite_linkage!r}")
     owners = [a for a in sbom.get("artifacts", []) if a.get("type") == "python" and a.get("name") == "pyswisseph"]
     if len(owners) != 1:
         raise AuditFailure("the image SBOM does not hold exactly one pyswisseph to attach its C sources to")
     owner = owners[0]
-    swiss, sqlite = _sdist_defines(
-        sdist, ("libswe/sweph.h", "SE_VERSION"), ("swephelp/sqlite3/sqlite3.h", "SQLITE_VERSION"),
-    )
-    if hashlib.sha256(sdist.read_bytes()).hexdigest() != SWEPHELP_IDENTITY_SDIST_SHA256:
-        raise AuditFailure("the Swephelp identity was established for another pyswisseph sdist")
+    (swiss,) = _sdist_defines(sdist, ("libswe/sweph.h", "SE_VERSION"))
     if not owner.get("licenses"):
         owner = {**owner, "licenses": _concluded_license(EMBEDDED_LICENSES["pyswisseph"])}
-    components: list[tuple[str, str, list[dict[str, str]]]] = [
-        ("swiss-ephemeris", swiss, []), ("swephelp", SWEPHELP_UPSTREAM_COMMIT, []),
-    ]
-    if sqlite_linkage == "bundled":
-        components.append(("sqlite", sqlite, [{"cpe": f"cpe:2.3:a:sqlite:sqlite:{sqlite}:*:*:*:*:*:*:*",
-                                                "source": "nvd-cpe-dictionary"}]))
     added = [{
-        "id": hashlib.sha256(f"pyswisseph-embedded/{name}@{version}".encode()).hexdigest()[:16],
-        "name": name, "version": version, "type": "binary",
+        "id": hashlib.sha256(f"pyswisseph-embedded/swiss-ephemeris@{swiss}".encode()).hexdigest()[:16],
+        "name": "swiss-ephemeris", "version": swiss, "type": "binary",
         "foundBy": "armillary-vendored-pyswisseph-sdist", "locations": owner.get("locations", [])[:1],
-        "licenses": _concluded_license(EMBEDDED_LICENSES[name]) if name in EMBEDDED_LICENSES else [],
-        "language": "", "cpes": cpes,
-        "purl": f"pkg:generic/{name}@{version}",
-    } for name, version, cpes in components]
+        "licenses": _concluded_license(EMBEDDED_LICENSES["swiss-ephemeris"]),
+        "language": "", "cpes": [],
+        "purl": f"pkg:generic/swiss-ephemeris@{swiss}",
+    }]
     return {
         **sbom,
         "artifacts": [*(owner if artifact is owners[0] else artifact for artifact in sbom["artifacts"]), *added],
@@ -424,6 +425,37 @@ def trivy_matches(path: Path, config: str) -> list[dict[str, Any]]:
                 "scanner": "trivy",
             })
     return matches
+
+
+def os_package_visibility(sbom: dict[str, Any], trivy: dict[str, Any] | None, expected: set[str]) -> dict[str, Any]:
+    """The runtime image is assembled from a chosen set of Debian packages and has
+    no package manager, so a scan that stops seeing them reports it clean for that
+    reason alone.  Each scanner must identify the distribution and list exactly
+    the set; a missing package would hide its advisories, an extra one is unreviewed."""
+
+    if not expected:
+        raise AuditFailure("the runtime package list is empty")
+    raw_distro = sbom.get("distro")
+    distro = raw_distro if isinstance(raw_distro, dict) else {}
+    if distro.get("id") != "debian":
+        raise AuditFailure(f"the SBOM names distribution {distro.get('id')!r}, not debian")
+    listed = {str(a.get("name")) for a in sbom.get("artifacts", []) if a.get("type") == "deb"}
+    if listed != expected:
+        raise AuditFailure(f"SBOM Debian packages differ from the runtime list: "
+                           f"missing={sorted(expected - listed)}, unexpected={sorted(listed - expected)}")
+    observed: dict[str, Any] = {"syft_distribution": distro.get("id"), "packages": sorted(listed)}
+    if trivy is not None:
+        family = ((trivy.get("Metadata") or {}).get("OS") or {}).get("Family")
+        if family != "debian":
+            raise AuditFailure(f"Trivy detected distribution {family!r}, not debian")
+        seen = {str(package.get("Name")) for result in trivy.get("Results") or []
+                if isinstance(result, dict) and result.get("Class") == "os-pkgs"
+                for package in result.get("Packages") or []}
+        if seen != expected:
+            raise AuditFailure(f"Trivy Debian packages differ from the runtime list: "
+                               f"missing={sorted(expected - seen)}, unexpected={sorted(seen - expected)}")
+        observed["trivy_distribution"] = family
+    return observed
 
 
 def _findings_by_id(matches: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -683,6 +715,8 @@ def main() -> int:
     parser.add_argument("--production-lock", type=Path, default=DEFAULT_PRODUCTION_LOCK)
     parser.add_argument("--pyswisseph-sdist", type=Path, default=DEFAULT_PYSWISSEPH_SDIST,
                         help="the vendored sdist the image's pyswisseph was built from")
+    parser.add_argument("--runtime-packages", type=Path, default=DEFAULT_RUNTIME_PACKAGES,
+                        help="the Debian packages the image must be seen to hold")
     parser.add_argument("--output-dir", required=True, type=Path)
     parser.add_argument("--receipt", type=Path)
     parser.add_argument("--triage", type=Path, help="reviewed CVE triage (image-cve-triage-v1)")
@@ -710,11 +744,11 @@ def main() -> int:
             if args.with_trivy:
                 _run([args.trivy, "image", *TRIVY_SCAN_OPTIONS, "--output", str(trivy_path),
                       "--input", str(Path(workspace) / "image.tar")], scanner="trivy")
-        sqlite_linkage = pyswisseph_sqlite_linkage(
+        sqlite_linkage = require_image_sqlite_linkage(pyswisseph_sqlite_linkage(
             image_swisseph_extension(image_id), args.pyswisseph_sdist,
-        )
+        ))
         sbom_path.write_text(json.dumps(with_embedded_components(
-            json.loads(sbom_path.read_text(encoding="utf-8")), args.pyswisseph_sdist, sqlite_linkage,
+            json.loads(sbom_path.read_text(encoding="utf-8")), args.pyswisseph_sdist,
         )), encoding="utf-8")
         _run([args.grype, f"sbom:{sbom_path}", "-o", "json", "--file", str(grype_path)], scanner="grype")
         _run([
@@ -728,6 +762,10 @@ def main() -> int:
         audit = json.loads(audit_path.read_text(encoding="utf-8"))
         dependencies = audit if isinstance(audit, list) else audit.get("dependencies", [])
         versions = _verify_python_inventory(sbom, dependencies, lock)
+        visibility = os_package_visibility(
+            sbom, json.loads(trivy_path.read_text(encoding="utf-8")) if args.with_trivy else None,
+            set(json.loads(args.runtime_packages.read_text(encoding="utf-8"))["packages"]),
+        )
         database = _database(args.grype)
         triage = load_cve_triage(args.triage) if args.triage is not None else None
         image_base = dockerfile_runtime_base(args.dockerfile)
@@ -735,7 +773,7 @@ def main() -> int:
             gating_findings([*matches, *trivy_found]), triage, today=datetime.now(timezone.utc).date(), image_base=image_base,
         )
         receipt = {
-            "schema_version": "image-supply-chain-summary-v6",
+            "schema_version": "image-supply-chain-summary-v7",
             "created_at": datetime.now(timezone.utc).isoformat(),
             "image": {
                 "reference": args.image, "id": image_id, "architecture": image["Architecture"],
@@ -748,6 +786,7 @@ def main() -> int:
             "scanners": ["grype", "trivy"] if args.with_trivy else ["grype"],
             "trivy_database": trivy_database,
             "pyswisseph_sqlite_linkage": sqlite_linkage,
+            "os_package_visibility": visibility,
             "scanner_positive_control": {"grype": positive_control,
                                          **({"trivy": trivy_positive_control} if args.with_trivy else {})},
             "artifact_sha256": {

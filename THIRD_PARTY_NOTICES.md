@@ -11,7 +11,7 @@ project's licence replaces them.
 | Armillary (this project's own code and documents) | Sebastian | AGPL-3.0-only | `LICENSE` |
 | pyswisseph 2.10.3.2 (Python binding) | Stanislas Marquis, 2007–2023 | AGPL-3.0-or-later | `third_party/pyswisseph/LICENSE.txt`; header of `pyswisseph.c` in the sdist |
 | Swiss Ephemeris (C library compiled into the extension) | Astrodienst AG, 1997–2021 | Dual licence; this project uses the GNU AGPL route | SWISS_EPHEMERIS_LICENSE in `third_party/pyswisseph/` |
-| Swephelp (helper library compiled into the extension) | Stanislas Marquis | GPL-2.0-or-later | SWEPHELP_LICENSE in `third_party/pyswisseph/` |
+| Swephelp (helper library in the pyswisseph sdist; not compiled into this image) | Stanislas Marquis | GPL-2.0-or-later | SWEPHELP_LICENSE in `third_party/pyswisseph/` |
 | Ephemeris files (`backend/ephe/`) | Astrodienst AG | Swiss Ephemeris licence, GNU AGPL route | SWISS_EPHEMERIS_LICENSE in `third_party/pyswisseph/`; basis in `deploy/ephemeris.provenance.json` |
 | Chart glyph outlines (`frontend/zh-TW/chart-glyphs.js`) | The Noto Project Authors, 2022 | OFL-1.1 | `third_party/noto-fonts/` |
 | GeoNames place data | GeoNames | CC-BY-4.0 | below, "Place data" |
@@ -31,7 +31,7 @@ its documentation says "All actual software and data are found in the public dow
 （<https://www.astro.com/swisseph/swisseph.htm>, §1.1）. The record, with the date and sources, is
 `licence_basis` in `deploy/ephemeris.provenance.json`.
 
-The extension also compiles the bundled **Swephelp** helper sources. Swephelp states that it is not part of
+The pyswisseph sdist also bundles the **Swephelp** helper sources; this image builds the extension without them. Swephelp states that it is not part of
 Swiss Ephemeris itself and identifies Stanislas Marquis as its author, under the GNU GPL version 2 or (at your
 option) any later version（GPL-2.0-or-later）. Its original README and license text are inside `third_party/pyswisseph/pyswisseph-2.10.3.2.tar.gz`; the publication exporter also preserves them
 beside that exact sdist as `SWEPHELP_README.txt` and `SWEPHELP_LICENSE`.
@@ -99,7 +99,10 @@ exact sdist the image compiles, under `/app/third_party/pyswisseph/` with the na
 
 ## Debian base and other dependencies
 
-The image uses the digest-pinned Debian-based Python image named in`deploy/Dockerfile`. It is not
+The image is built on an empty base. Its system libraries, Python interpreter and time-zone data are files
+copied from the digest-pinned Debian-based Python image named in`deploy/Dockerfile`; the Debian packages it
+holds are listed in`deploy/image-runtime-packages.json`, each with its copyright file under
+`/usr/share/doc/`. It is not
 currently conveyed through a registry or to a third party；this notice is not a Debian source offer. If
 that changes, Debian source-fulfilment must be reassessed before conveyance.
 

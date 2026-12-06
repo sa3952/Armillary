@@ -933,7 +933,6 @@ METHOD_SOURCE_ENTRIES: dict[str, dict[str, Any]] = {
         "component_sources": copy.deepcopy(DEBILITY_COMPONENT_SOURCES),
         "participant_note": DEBILITY_PARTICIPANT_NOTE,
         "degree_policy": "specific_exaltation_and_fall_degrees_not_selected_or_evaluated",
-        "not_evaluated": ["reception"],
     },
     PEREGRINE_SOURCE_REF: {
         "applies_to": "derived_methods.essential_dignities.peregrine",
@@ -945,6 +944,5 @@ METHOD_SOURCE_ENTRIES: dict[str, dict[str, Any]] = {
         "table_dependence": PEREGRINE_TABLE_DEPENDENCE,
         "term_note": PEREGRINE_TERM_NOTE,
         "sources": copy.deepcopy(PEREGRINE_SOURCES),
-        "not_evaluated": ["reception"],
     },
 }

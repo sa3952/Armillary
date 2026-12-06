@@ -138,6 +138,8 @@ _TOKEN = r"--{name}:\s*(#[0-9A-Fa-f]{{6}})\s*;"
 
 def read_palette(tokens: str | None = None) -> dict[str, str]:
     text = TOKENS.read_text(encoding="utf-8") if tokens is None else tokens
+    # The icons are one fixed drawing: the screen-only night values below do not reach them.
+    text = text.split("prefers-color-scheme", 1)[0]
     palette = {}
     for role, name in (("plate", "plate"), ("ring", "plate-fg"), ("accent", "accent-rev")):
         found = re.findall(_TOKEN.format(name=re.escape(name)), text)

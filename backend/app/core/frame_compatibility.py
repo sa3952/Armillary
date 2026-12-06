@@ -119,11 +119,20 @@ METHOD_FRAME_TABLE: dict[str, dict[str, Any]] = {
     "aspects": _of_date_row("aspects"),
     "lots": _of_date_row("lots"),
     "void_of_course": _of_date_row("void_of_course"),
+    "moon_application_sequence": _of_date_row("void_of_course"),
     "declination_aspects": _of_date_row("declination_aspects", _NUTATION_ON),
     # Sunrise and sunset belong to an observer on the Earth's surface; a chart
     # seen from the Sun or the barycentre has no day or night to divide.
     "planetary_hours": _EARTH_CENTRE_ONLY,
     "essential_dignities": _of_date_row(
+        "dignity", _NUTATION_ON, tropical=True,
+        centre_code="non_earth_center_dignity_basis_not_authorized",
+    ),
+    "domicile_lords": _of_date_row(
+        "dignity", _NUTATION_ON, tropical=True,
+        centre_code="non_earth_center_dignity_basis_not_authorized",
+    ),
+    "reception": _of_date_row(
         "dignity", _NUTATION_ON, tropical=True,
         centre_code="non_earth_center_dignity_basis_not_authorized",
     ),

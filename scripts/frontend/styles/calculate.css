@@ -465,6 +465,39 @@ button.small{font-size:var(--fs-note); padding:.45rem 1rem}
 .fold-choice{margin-top:var(--s3); padding:var(--s2) var(--s3); border:1px solid var(--judg); border-left-width:3px;
   background:var(--paper-2)}
 .fold-choice-title{font-family:var(--zh-serif); font-size:var(--fs-lead); color:var(--ink); max-width:var(--measure); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
+/* 時間精度的段位切換器：底層仍是原生 radio（裁掉外觀但留在 Tab 與報讀順序裡），標籤文字是一排等寬的段；
+   沒選的段的說明只裁掉外觀，報讀仍念得到，選中的那段說明排在整排下方。 */
+.choice.segmented{position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 ; border:1px solid var(--ink)}
+.choice.segmented label{display:contents}
+.choice.segmented label > span{display:contents}
+.choice.segmented input[type="radio"]{grid-row:1; width:100%; height:100%; margin:0; cursor:pointer; z-index:1}
+/* 選取與焦點的外觀靠 :has()；不支援時留著看得見的 radio。 */
+@supports selector(:has(*)){.choice.segmented input[type="radio"]{opacity:0}}
+.choice.segmented label:nth-child(1) > input,.choice.segmented label:nth-child(1) b{grid-column:1}
+.choice.segmented label:nth-child(2) > input,.choice.segmented label:nth-child(2) b{grid-column:2}
+.choice.segmented label:nth-child(3) > input,.choice.segmented label:nth-child(3) b{grid-column:3}
+.choice.segmented b{grid-row:1; display:flex; align-items:center; justify-content:center; min-height:44px; padding:.4rem .5rem; text-align:center;
+  font-size:var(--fs-note); line-height:var(--lh-table); cursor:pointer; border-left:1px solid var(--hair)}
+.choice.segmented label:first-child b{border-left:0}
+.choice.segmented label:has(input:checked) b{background:var(--selected-bg); box-shadow:inset 0 calc(-1 * var(--selected-mark-w)) 0 var(--selected-mark)}
+.choice.segmented label:has(input:focus-visible) b{outline:2px solid var(--ink); outline-offset:-2px}
+@media (hover:hover){.choice.segmented label:not(:has(input:checked)):hover b{background:var(--paper-2)}}
+.choice.segmented b + span{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; margin:0}
+.choice.segmented label:has(input:checked) b + span{grid-row:2; grid-column:1 / -1; position:static; width:auto; height:auto; clip-path:none;
+  white-space:normal; padding:.5rem .7rem; border-top:1px solid var(--hair); overflow:visible}
+@media (forced-colors:active){
+  .choice.segmented label:has(input:checked) b{forced-color-adjust:none; background:Highlight; color:HighlightText}
+}
+/* 約略小時的示意：不送任何東西，只在選了這個精度時顯示。 */
+.hour-samples{display:none; margin:var(--s1) 0 0; max-width:30rem}
+fieldset:has(input[value="approximate_hour"]:checked) ~ .hour-samples{display:block}
+.hour-samples svg{display:block; width:100%; height:auto}
+.hour-samples .hs-axis{stroke:var(--ink); stroke-width:1}
+.hour-samples .hs-point{fill:var(--paper); stroke:var(--ink); stroke-width:1.5}
+.hour-samples .hs-tick{fill:var(--ink-dim); font-family:var(--num); font-size:13px; text-anchor:middle}
+.hour-samples figcaption{margin-top:.2rem; font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-dim)}
+@media print{.hour-samples{display:none !important}}
+
 .fold-choice .choice{margin-top:var(--s2)}
 .fold-choice .note{margin-top:var(--s2)}
 
@@ -1146,10 +1179,12 @@ section.chart-wheel > .note{margin-top:var(--s1)}
 .chart-wheel-dialog{margin:auto; padding:0; border:1px solid var(--ink); background:var(--paper); color:var(--ink);
   width:min(96vw, 100rem); max-width:96vw; max-height:96svh}
 .chart-wheel-dialog::backdrop{background:color-mix(in srgb, var(--plate) 72%, transparent)}
-.chart-wheel-dialog-body{padding:var(--s1) var(--s1) var(--s2)}
+.chart-wheel-dialog-body{display:flex; flex-direction:column; max-height:calc(96svh - 2px); padding:var(--s1) var(--s1) var(--s2)}
 .chart-wheel-dialog-head{display:flex; align-items:baseline; justify-content:space-between; gap:var(--s1); margin-bottom:var(--s1)}
 .chart-wheel-dialog-head h3{font-family:var(--zh-serif); font-weight:400; font-size:var(--fs-lead); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
-.chart-wheel-dialog-view{overflow:auto; max-height:calc(96svh - 5rem); -webkit-overflow-scrolling:touch}
+/* 標題列與提示不捲走：捲動只在這一層，鍵盤使用者一路看得到「關閉」。 */
+.chart-wheel-dialog-view{flex:1 1 auto; min-height:0; overflow:auto; -webkit-overflow-scrolling:touch}
+.chart-wheel-dialog-view:focus-visible{outline:2px solid var(--ink); outline-offset:-2px}
 /* 桌機：整張圖放進視窗高度。手機：圖放大到約 900px 寬，在 .chart-wheel-dialog-view 裡捲動看。
    橫拿的手機（矮視窗）照視窗高度會縮到比頁面上的圖還小，改照寬度、上下捲動看。 */
 .chart-wheel-dialog .chart-wheel-svg{width:min(100%, calc((96svh - 6rem) * .916)); height:auto; margin:0 auto; cursor:default}
@@ -1458,7 +1493,7 @@ td.is-quiet{color:var(--ink-faint)}
 .head > .plate-no{flex-basis:100%}
 
 /* 界的各家對照：與埃及界不同的格子淡赭底，另有「≠」與報讀文字，不只靠顏色（calculate-render.js 的 markBoundsDifferences）。 */
-.results td.differs-egyptian{background:rgba(160,99,43,.10)}
+.results td.differs-egyptian{background:color-mix(in srgb, var(--ring-3) 12%, transparent)}
 .differs-egyptian-cue{font-family:var(--zh-text); font-size:var(--fs-small); color:var(--judg)}
 @media (forced-colors: active){ .differs-egyptian-cue{color:CanvasText} }
 /* 章節分頁列自己的橫捲（換章時置中那一項）平滑；偏好減少動態效果時直接跳。 */

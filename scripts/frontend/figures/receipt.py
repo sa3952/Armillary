@@ -30,6 +30,7 @@ SCRIPT_BUNDLES = ROOT / "frontend" / "tests" / "script-bundles.cjs"
 _NODE_SCRIPT = r"""
 const ViewModel = require(process.argv[1]).load("view-model.js");
 let input = "";
+process.stdin.setEncoding("utf8");  // a chunk can end inside a multi-byte character
 process.stdin.on("data", (chunk) => { input += chunk; });
 process.stdin.on("end", () => {
   const out = JSON.parse(input).map((response) => {

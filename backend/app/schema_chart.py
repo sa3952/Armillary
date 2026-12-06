@@ -57,6 +57,11 @@ class OptionsInput(StrictInputModel):
     # 反照點的對象範圍為「七政（必要）＋交點（可選）」，
     # 恆星與軸點不計算。此開關即其中的「可選」。
     antiscia_include_nodes: bool = False
+    include_domicile_lords: bool = False
+    include_reception: bool = False
+    include_moon_application_sequence: bool = False
+    # 月亮入相序列的界線：換座，或再走 30°（不管換座）。
+    moon_sequence_horizon: Literal["sign_exit", "next_30_degrees"] = "sign_exit"
     include_void_of_course: bool = False
     # 月空亡的定義：預設為換座前精確完成；另可選 Porphyry 名下的 30° 定義，或 Lilly
     # 以換座為界、以 moiety 容許度判入相位的定義。

@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from .computation_mode import ComputationContext
 
 
-DOSSIER_VERSION = "0.13.0"
+DOSSIER_VERSION = "0.14.0"
 
 # The six-field vocabulary lives in module_state; the Dossier copies what each
 # producer wrote.  Both names are re-exported for the response's readers.
@@ -197,7 +197,7 @@ _MODULE_ORDER = (
     "parallax_moon", "essential_dignities", "antiscia", "sect", "lots",
     "void_of_course", "declination_aspects", "lunar_phases", "eclipses",
     "rise_set_transits", "planetary_hours", "dodecatemoria", "lunar_mansions",
-    "solar_phase",
+    "solar_phase", "domicile_lords", "reception", "moon_application_sequence",
     "motion_states",
     "prenatal_syzygy",
     "classical_classifications",
@@ -208,7 +208,8 @@ _DERIVED_METHOD_MODULES = (
     "house_division", "planet_in_house", "aspects", "sect", "lots",
     "void_of_course", "declination_aspects", "essential_dignities",
     "planetary_hours", "dodecatemoria", "lunar_mansions", "solar_phase",
-    "motion_states", "classical_classifications",
+    "motion_states", "classical_classifications", "domicile_lords", "reception",
+    "moon_application_sequence",
 )
 # The classical bodies are always computed, or the request fails outright.
 _CORE_POSITIONS_STATE = module_state(
@@ -306,6 +307,9 @@ _OPTION_TOGGLES = {
     "include_lots": ("lots", "derived_methods.lots"),
     "include_antiscia": ("antiscia", "derived_geometry.antiscia"),
     "include_void_of_course": ("void_of_course", "derived_methods.void_of_course"),
+    "include_domicile_lords": ("domicile_lords", "derived_methods.domicile_lords"),
+    "include_reception": ("reception", "derived_methods.reception"),
+    "include_moon_application_sequence": ("moon_application_sequence", "derived_methods.moon_application_sequence"),
     "include_declination_aspects": ("declination_aspects", "derived_methods.declination_aspects"),
     "include_outer_planets": ("outer_planets", "astronomical_data.bodies"),
     "include_chiron": ("chiron", "astronomical_data.bodies"),
@@ -364,6 +368,7 @@ def _configuration_options(options: OptionsInput) -> dict[str, tuple[bool, str, 
         "triplicity_profile": (options.triplicity_profile is not None, "essential_dignities", _PROFILE_PATH),
         "peregrine_profile": (options.peregrine_profile is not None, "essential_dignities", "derived_methods.essential_dignities.peregrine"),
         "void_of_course_method": (options.include_void_of_course, "void_of_course", "derived_methods.void_of_course"),
+        "moon_sequence_horizon": (options.include_moon_application_sequence, "moon_application_sequence", "derived_methods.moon_application_sequence"),
         "dodecatemoria_profile": (options.include_dodecatemoria, "dodecatemoria", "derived_methods.dodecatemoria"),
         "solar_phase_profile": (options.include_solar_phase, "solar_phase", "derived_methods.solar_phase"),
     }

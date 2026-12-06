@@ -1,0 +1,24 @@
+{
+  "comment": [
+    "The Debian packages of the pinned base whose files the runtime image carries, and nothing else. deploy/assemble_runtime_tree.py copies them with their dpkg records, so scanners read the same status file and md5sums they read on a full Debian image. Gate D requires the SBOM and Trivy to list exactly these packages, and every native file to be either byte-identical to its package's md5sums entry or the Python interpreter or a locked wheel's.",
+    "A package with an `only` list contributes those files alone; its dpkg record stays whole, so a scanner reports it as if it were complete. Trivy reads /etc/debian_version: without it Trivy names no distribution and silently reports no Debian package at all."
+  ],
+  "packages": {
+    "base-files": {"only": ["/etc/debian_version", "/etc/os-release", "/usr/lib/os-release"]},
+    "gcc-14-base": {},
+    "libc6": {},
+    "libgcc-s1": {},
+    "libmpdec4": {},
+    "libsqlite3-0": {},
+    "libssl3t64": {},
+    "libzstd1": {},
+    "tzdata": {},
+    "zlib1g": {}
+  },
+  "python_extensions_left_out": [
+    "_bz2", "_ctypes", "_ctypes_test", "_curses", "_curses_panel", "_dbm", "_gdbm", "_lzma",
+    "_testbuffer", "_testcapi", "_testclinic", "_testclinic_limited", "_testconsole", "_testexternalinspection",
+    "_testimportmultiple", "_testinternalcapi", "_testlimitedcapi", "_testmultiphase", "_testsinglephase",
+    "_tkinter", "_uuid", "_xxtestfuzz", "_zstd", "readline", "xxlimited", "xxlimited_35", "xxsubtype"
+  ]
+}

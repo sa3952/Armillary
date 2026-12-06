@@ -52,10 +52,17 @@ DECIDED_METHODS: frozenset[str] = frozenset({
     "aspects",
     "lots",
     "planetary_hours",
+    # 查七政的廟表，不帶任何方法選擇。
+    "domicile_lords",
+    # 互容與月亮的入相序列：現行算法已採用。
+    "reception",
+    "moon_application_sequence",
 })
 
-# 維持 provisional 的方法：月空亡的入相序列尚未對獨立星表比對，上一次離相只回看 3 天。
-PROVISIONAL_METHODS: frozenset[str] = frozenset({"void_of_course"})
+# 維持 provisional 的方法：月空亡的入相序列尚未對獨立星表比對。
+PROVISIONAL_METHODS: frozenset[str] = frozenset({
+    "void_of_course",
+})
 
 # The annual route's methods, kept apart so the chart's partition test can name what
 # /api/chart emits.  All are adopted but the monthly profection, whose
@@ -88,6 +95,9 @@ METHOD_PERIOD_LABELS: dict[str, tuple[str, str]] = {
     "solar_phase": ("renaissance_early_modern", "source_term"),
     "classical_classifications": ("hellenistic", "modern_label"),
     "motion_states": ("renaissance_early_modern", "modern_label"),
+    "domicile_lords": ("hellenistic", "modern_label"),
+    "reception": ("medieval_arabic", "source_term"),
+    "moon_application_sequence": ("modern", "modern_label"),
     "lots": ("hellenistic", "source_term"),
     # The default VOC definition: attribution unresolved, combined form is modern
     # (moon.VOC_METHOD_PROVENANCE).  The two alternatives carry their own period

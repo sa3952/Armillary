@@ -26,7 +26,7 @@
         },
         {
           "license": "blessing",
-          "name": "SQLite amalgamation bundled with Swephelp (not compiled: the image links Debian's libsqlite3)",
+          "name": "SQLite amalgamation bundled with Swephelp (not compiled)",
           "paths": [
             "swephelp/sqlite3/*"
           ],

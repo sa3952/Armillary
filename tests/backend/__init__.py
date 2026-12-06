@@ -162,6 +162,8 @@ def chart_requests() -> dict[str, dict]:
         **every_module,
         "birth_time_precision": "exact",
         "datetime": {**every_module["datetime"], "minute": 30},
+        "options": {**every_module["options"], "include_domicile_lords": True, "include_reception": True,
+                    "include_moon_application_sequence": True},
     }
     requests["sidereal-dignity-refused"] = {
         **requests["chart-exact.json"],

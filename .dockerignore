@@ -25,7 +25,9 @@
 !deploy/build-requirements.lock
 !deploy/ephemeris.sha256
 !deploy/frontend-contract.json
-!deploy/entrypoint.sh
+!deploy/entrypoint.py
+!deploy/assemble_runtime_tree.py
+!deploy/image-runtime-packages.json
 !deploy/container_healthcheck.py
 
 # Exact native source archive consumed by the builder.

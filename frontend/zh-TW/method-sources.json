@@ -637,6 +637,24 @@
      "says": "bounded by the sign"
     },
     {
+     "citation": "Abū Maʿshar, Great Introduction VII.5.13, trans. Yamamoto and Burnett 2019, p.775",
+     "read_at": "read at the printed page of the English translation",
+     "reading": "translation_read",
+     "says": "after separating from a planet, a planet applies to no other within its sign"
+    },
+    {
+     "citation": "al-Qabīṣī, Introduction to Astrology, III.12-13, trans. Burnett, Yamamoto and Yano 2004, p.96",
+     "read_at": "read at the printed page of the English translation",
+     "reading": "translation_read",
+     "says": "after separating, no application to a third planet within the sign"
+    },
+    {
+     "citation": "Sahl, Introductions §5.10, trans. Dykes 2008, p.35",
+     "read_at": "read in the English translation; the page number is inferred from the text layer and the book's index",
+     "reading": "translation_read",
+     "says": "two-way: the Moon joins no planet and no planet joins her; no sign boundary is named"
+    },
+    {
      "citation": "Al H. Morrison, a talk at the AFA's 1966 meeting, printed in the AFA Bulletin vol. 28 no. 10 (October 1966) and later as the AFA booklet The Void of Course Moon",
      "read_at": "the article was not read",
      "reading": "bibliographic_only",
@@ -1180,9 +1198,6 @@
     "triplicity_rule": "sect_ruler_only"
    },
    "basis_note": "The triplicity table used, lilly_triplicity_compact_1647_v1, is labelled research-only when it is chosen as a table to show beside the others; here it is used only because the definition is Lilly's and so is the table, and the judgment does not make that table a recommended triplicity scheme.",
-   "not_evaluated": [
-    "reception"
-   ],
    "rule": "A planet is peregrine when, at its degree, it holds none of the five essential dignities: whole-sign domicile or exaltation, the triplicity of the chart's sect ruler only (Lilly p.102), a term in Lilly's p.104 table, or a face (the Chaldean order, which Lilly's p.104 face column prints). Peregrine and detriment or fall can hold together. Reception does not remove peregrination: Bonatti lists the two as separate impediments, and Māshāʾallāh writes 'peregrinus, non receptus'. Only Lilly states that the sect ruler alone counts; Bonatti and Gadbury do not say.",
    "sources": [
     {
@@ -1607,9 +1622,6 @@
     ]
    },
    "degree_policy": "specific_exaltation_and_fall_degrees_not_selected_or_evaluated",
-   "not_evaluated": [
-    "reception"
-   ],
    "participant_note": "Lilly's p.104 table also gives a fall to the Dragon's Head (Sagittarius) and Tail (Gemini), and al-Bīrūnī §443 exaltations for them; this profile covers the seven planets only.",
    "source_scope_note": "Ptolemy I.17 and I.19 support the sign-level output used here. The Dorotheus, Valens, and Firmicus passages, which also attest these assignments, transmit exact-degree traditions that this profile deliberately does not evaluate; their inclusion does not imply that ancient traditions were sign-only. Whether these witnesses are independent of Ptolemy has not been evaluated. For manuscript variation in the exaltation degrees see Ossendrijver (2025), Journal for the History of Astronomy 56.4: 396-411, table 2, DOI 10.1177/00218286251353245 (table 2 not consulted; checked at the bibliography level only).",
    "sources": [
@@ -1731,6 +1743,37 @@
      "read_at": "reported by secondary summaries; Holden's translation not read",
      "reading": "secondary_only",
      "rule": "the Moon's degrees measured off by 2 1/2 degrees through the following signs"
+    }
+   ]
+  },
+  "domicile_lords": {
+   "applies_to": "derived_methods.domicile_lords",
+   "definition": "For each classical planet: the lord of the domicile of the sign it is in, the sign that lord is in, and the whole-sign relation between the two. One step of a table lookup; no chain, end point or loop is written.",
+   "naming": "Named domicile lord, not dispositor: in the medieval texts dispositio is the handing over of a planet's matter at a joining, a different technique.",
+   "sources": [
+    {
+     "citation": "Dorotheus, Carmen Astrologicum I.12 §4 and I.27 §2, trans. Dykes 2017, pp.77, 107",
+     "read_at": "read at the printed pages of Dykes's English translation",
+     "reading": "translation_read",
+     "says": "the earliest explicit uses read of looking to the lord of the sign a planet is in"
+    },
+    {
+     "citation": "Vettius Valens, Anthologies II.2 and IV.16",
+     "read_at": "level pending: a passage named by the method research notes and not independently verified; the record does not say what was read, so only the reference is claimed until that is confirmed",
+     "reading": "bibliographic_only",
+     "says": "the single step is implied in the two-step rule, the lord of the lord; the chapter numbers are those of the research notes and the edition's numbering is not checked"
+    },
+    {
+     "citation": "Māshāʾallāh, De receptione, Venice 1519",
+     "read_at": "read at the printed folios of the Latin translation by John of Seville (medieval transmission), Venice 1519; incipit f.130va, ch.1 f.130vb",
+     "reading": "translation_read",
+     "says": "dispositio is the handing over at a joining, to the point where no joining remains"
+    },
+    {
+     "citation": "Bonatti, De astronomia, Tr.3 Pt.2 Cap. XIII, Basel 1550, cols.142-143",
+     "read_at": "read at the printed columns of the 1550 print",
+     "reading": "original_language_read",
+     "says": "dispositio in the same sense of a handing over at a joining"
     }
    ]
   },
@@ -2906,6 +2949,37 @@
    "statement": "Month k (k = 1-12) of year of life N+1 is the annual profection sign moved k-1 signs on in zodiacal order, so the first month is the year's own sign and the count starts again at every solar return; the lord of the month is that sign's seven-planet domicile lord. By default month k begins when the Sun has moved 30(k-1) degrees past its natal longitude, so the first month begins at the return and the twelfth ends at the next one; the named alternative cuts the return year into twelve equal parts. Whole signs only; the sect is not read. No degree, no topic of the place and no verdict is emitted.",
    "worked_example": "none: no source read gives a monthly profection with numbers; the tests check the rule against Swiss Ephemeris's own solar crossing and hand-typed sign tables"
   },
+  "moon_application_sequence": {
+   "applies_to": "derived_methods.moon_application_sequence",
+   "definition": "The Moon's exact perfections of the conjunction and the four traditional aspects with the other classical planets, and her sign exit, in time order up to a horizon: the sign exit (default) or the next 30 degrees of her longitude. Each event states both bodies' positions and signs at the event and whether the other body's sign at the event differs from its sign at the chart moment. `last_separation` is the latest perfection within the stated window behind the chart moment; the window is an upper bound on the gap between the Moon's perfections with Saturn, whose eight aspect points leave arcs of at most 60 degrees, and it changes no void-of-course verdict. No source states this procedure whole: the sequence is this site's arrangement of facts the sources use one at a time.",
+   "not_modelled": "Blocking, cutting off, prohibition and frustration are not judged; a perfection by an aspect reached only after the other body changes sign is listed with that fact, not removed.",
+   "sources": [
+    {
+     "citation": "Firmicus Maternus, Mathesis IV, ed. Kroll and Skutsch 1897, Fasc. I, pp.209-231",
+     "read_at": "read at the printed pages of the Latin edition",
+     "reading": "original_language_read",
+     "says": "the Moon's separation and application as pairs, leaving one planet and going to another, each with a branch for no application; the sequence for the void course follows at IV.15, to p.233"
+    },
+    {
+     "citation": "Māshāʾallāh, On Reception ch.2, trans. Dykes 2008, p.446",
+     "read_at": "read at the printed page of Dykes's English translation",
+     "reading": "translation_read",
+     "says": "when the Moon is void, the next sign is looked at for the first planet she joins; the default horizon here stops at the sign exit"
+    },
+    {
+     "citation": "Dorotheus, Carmen Astrologicum IV.2 §62-66, trans. Dykes 2017 (2nd ed.), p.213, notes 74-80",
+     "read_at": "read at the printed page of Dykes's English translation, 2nd edition",
+     "reading": "translation_read",
+     "says": "an application shows what is to come and a separation what is past"
+    },
+    {
+     "citation": "Sahl, Fifty Judgments 7-8, trans. Dykes 2008, p.53",
+     "read_at": "read in Dykes's English translation; the page number is inferred from the text layer and the book's index",
+     "reading": "translation_read",
+     "says": "an application shows what is to come and a separation what is past"
+    }
+   ]
+  },
   "motion_states": {
    "applies_to": "derived_methods.motion_states",
    "boundary_rule": "exact rational comparison of |speed| in arcseconds a day with the printed mean; equal when the difference is less than half the last printed unit; a turn exactly Lilly's days ahead, or at the instant itself, counts as stationary; after a turn, an instant exactly Lilly's days after it still counts",
@@ -3191,6 +3265,103 @@
     "attested_hellenistic_text_read",
     "later_literature_hellenistic_source_not_confirmed"
    ]
+  },
+  "reception": {
+   "applies_to": "derived_methods.reception",
+   "conditions": {
+    "abu_mashar_great_introduction_vii_5_30a_v1": {
+     "not_modelled": [
+      "reception_by_aspect_without_application_5_30b",
+      "reception_by_agreement_of_signs_5_30b",
+      "benefics_receive_each_other_mars_saturn_only_by_conjunction_sextile_trine_5_30b",
+      "sun_receives_moon_from_all_signs_5_31",
+      "mercury_from_virgo_strong_5_31",
+      "strong_middling_weak_grades_5_31"
+     ],
+     "rule": "complete_reception_domicile_or_exaltation_or_two_minor_dignities_with_application",
+     "sources": [
+      {
+       "citation": "Abū Maʿshar, Great Introduction, VII.5.30-31, trans. Yamamoto and Burnett 2019, p.785",
+       "read_at": "read at the printed page of the English translation",
+       "reading": "translation_read"
+      }
+     ]
+    },
+    "al_biruni_tafhim_507_v1": {
+     "rule": "lower_planet_in_a_dignity_of_a_higher_planet",
+     "sources": [
+      {
+       "citation": "al-Bīrūnī, Tafhīm, §§392, 449, 489, 507, trans. Wright 1934",
+       "read_at": "§507 at the printed page of Wright's translation; §§392, 449 and 489 in OCR text",
+       "reading": "translation_read"
+      }
+     ]
+    },
+    "al_qabisi_introduction_iii_17_19_v1": {
+     "not_modelled": [
+      "which_planet_of_the_pair_is_the_applying_one_the_pair_is_read_as_applying_as_in_the_other_conditions"
+     ],
+     "rule": "any_dignity_domicile_exaltation_triplicity_bound_or_face_with_application",
+     "sources": [
+      {
+       "citation": "al-Qabīṣī, Introduction to Astrology, III[17]-[19], trans. Burnett, Yamamoto and Yano 2004, p.99",
+       "read_at": "read at the printed page of the English translation",
+       "reading": "translation_read"
+      }
+     ]
+    },
+    "bonatti_tr3_pt2_cap13_v1": {
+     "not_modelled": [
+      "alchabitius_any_one_dignity_reported_and_neither_adopted_nor_rejected"
+     ],
+     "rule": "domicile_or_exaltation_or_two_minor_dignities_with_joining_by_body_or_aspect",
+     "sources": [
+      {
+       "citation": "Bonatti, De astronomia, Tr.3 Pt.2 Cap. XIII (end), Basel 1550, cols.142-143",
+       "read_at": "read at the printed columns of the 1550 print, Cap. XIII; Cap. XIV (on returning virtue) read too, it adds no reception condition",
+       "reading": "original_language_read"
+      }
+     ]
+    },
+    "lilly_1647_p112_mutual_v1": {
+     "rule": "mutual_any_dignity_without_contact",
+     "sources": [
+      {
+       "citation": "Lilly, Christian Astrology, 1647, p.112",
+       "read_at": "read at the printed page of the 1647 print, p.112",
+       "reading": "original_language_read"
+      }
+     ]
+    },
+    "masha_allah_on_reception_ch1_v1": {
+     "rule": "domicile_or_exaltation_with_joining",
+     "sources": [
+      {
+       "citation": "Māshāʾallāh, De receptione, ch.1-12, Venice 1519, f.130v-135v",
+       "read_at": "read at the printed folios of the Latin translation by John of Seville (medieval transmission), the whole book, incipit f.130va and ch.1 f.130vb; only domicile and exaltation receive (ch.1 'tantum'); terms, triplicities and decans first appear in ch.11, for the releaser, not as a reception condition",
+       "reading": "translation_read"
+      }
+     ]
+    },
+    "sahl_introductorium_f113_v1": {
+     "not_modelled": [
+      "joining_through_a_planet_joined_to_the_lord_f113rb_35_37",
+      "void_moon_passing_into_the_next_sign_f113rb_38_41",
+      "signifier_in_its_own_fall_applying_to_a_planet_with_no_domicile_or_exaltation_where_it_stands_f113va",
+      "applied_to_planet_or_pusher_in_fall_receives_less_f113va"
+     ],
+     "rule": "domicile_or_exaltation_or_two_minor_dignities_with_joining",
+     "sources": [
+      {
+       "citation": "Sahl, Introductorium, De receptione planetarum, Venice 1519, f.113rb-va",
+       "read_at": "read at the printed folios of the Latin translation by John of Seville in the 1519 print (medieval transmission), f.113rb-va",
+       "reading": "translation_read"
+      }
+     ]
+    }
+   },
+   "definition": "The fact layer has one row per ordered pair of classical planets (placed, lord): what the lord holds at the placed planet's position, what the placed planet holds at the lord's, and the whole-sign and degree contact between them. The named conditions beside it each follow one author; none is chosen for the reader, and no score, ranking or verdict is written.",
+   "triplicity_and_sect": "Sahl, Bonatti, Abū Maʿshar, al-Qabīṣī and al-Bīrūnī count every triplicity lord, by day and by night, whatever triplicity table was chosen; Sahl and Bonatti are not evaluated when another table is chosen. Lilly's condition uses his own triplicity table by sect (not evaluated when another triplicity table is chosen), and his own bounds and faces as his peregrine test does, whatever bounds and face tables were chosen. Bounds and faces in the other conditions follow the one table chosen; several or none leave them unknown."
   },
   "sect": {
    "applies_to": "derived_methods.sect",
@@ -3576,10 +3747,10 @@
        "says": "the Moon joins no planet, by sign, degree, aspect or kollesis, within the next 30 degrees, regardless of the sign boundary"
       },
       {
-       "citation": "Antiochus (as reported by Louis 2013 citing Gramaglia p.188)",
-       "read_at": "not consulted",
-       "reading": "bibliographic_only",
-       "says": "a variant of one day and night (about 13 degrees); not implemented here, the original is not checked"
+       "citation": "CCAG VIII/3, p.114 ll.1-5",
+       "read_at": "read at the printed page of the Greek",
+       "reading": "original_language_read",
+       "says": "the void threshold of 30 degrees; the same page gives 13 degrees as the Moon's range of application, which is a different thing and no void threshold"
       }
      ]
     },
@@ -3629,7 +3800,7 @@
    },
    "primary_texts_independently_transcribed": false,
    "sign_boundary_rule_attribution": "unresolved",
-   "sign_condition": "The Moon not perfecting an aspect before leaving its sign: Māshāʾallāh, On Reception ch.1 (Dykes 2008 p.443; ch.7, p.467, not checked) gives a general sign-boundary rule for planets, and applying it to the Moon and the void course is this site's application; Lilly, Christian Astrology 1647 p.112 'Voyd of course' (bounded by the sign; the page does not mention moieties). Sahl's definition in the Latin Quadripartitum collection (Venice 1519) is that the Moon joins no planet and none joins it; it names neither the sign boundary nor an orb. An earlier explicit statement is attributed to Abū Maʿshar, Abbreviation III.21-22 (not consulted).",
+   "sign_condition": "The Moon not perfecting an aspect before leaving its sign: Māshāʾallāh, On Reception ch.1 (Dykes 2008 p.443; ch.7, p.467, not checked) gives a general sign-boundary rule for planets, and applying it to the Moon and the void course is this site's application; Lilly, Christian Astrology 1647 p.112 'Voyd of course' (bounded by the sign; the page does not mention moieties). Earlier than Lilly, Abū Maʿshar, Great Introduction VII.5.13 (Yamamoto and Burnett 2019 p.775) and al-Qabīṣī, Introduction III.12-13 (2004 p.96) both define the void course as a planet that, after separating from one, applies to no other within the sign (Lilly's separation premise is theirs too, which this product does not model). Sahl's definition (Introductions §5.10, Dykes 2008; the Latin Quadripartitum collection, Venice 1519) is two-way: the Moon joins no planet and none joins her; it names neither the sign boundary nor an orb. The Abbreviation III.21-22 is cited for the same statement by secondary literature (not consulted).",
    "sources": [
     {
      "citation": "Lilly, Christian Astrology 1647 p.112",
@@ -3662,22 +3833,28 @@
      "says": "a further statement of the sign condition, not checked"
     },
     {
+     "citation": "Abū Maʿshar, Great Introduction VII.5.13, trans. Yamamoto and Burnett 2019, p.775",
+     "read_at": "read at the printed page of the English translation",
+     "reading": "translation_read",
+     "says": "the void course: after separating from a planet, a planet applies to no other within its sign; 5.6c (the half-body of a planet at the end of a sign crossing the boundary) and 5.14 (the feral, a separate item) are not modelled"
+    },
+    {
+     "citation": "al-Qabīṣī, Introduction to Astrology, III.12-13, trans. Burnett, Yamamoto and Yano 2004, p.96",
+     "read_at": "read at the printed page of the English translation",
+     "reading": "translation_read",
+     "says": "the void course: after separating, no application to a third planet within the sign; the feral (a sign no planet aspects) is a separate item, not modelled"
+    },
+    {
+     "citation": "Sahl, Introductions §5.10, trans. Dykes 2008, p.35",
+     "read_at": "read in the English translation; the page number is inferred from the text layer and the book's index",
+     "reading": "translation_read",
+     "says": "two-way: the Moon joins no planet and no planet joins her; no sign boundary is named"
+    },
+    {
      "citation": "Abū Maʿshar, Abbreviation III.21-22 (Brill 1994 / ARHAT 1997)",
      "read_at": "not consulted",
      "reading": "bibliographic_only",
-     "says": "an earlier explicit statement of the sign condition is attributed to it"
-    },
-    {
-     "citation": "al-Qabīṣī, Introduction III (Warburg 2004)",
-     "read_at": "not consulted",
-     "reading": "bibliographic_only",
-     "says": "a definition of the void course still to be checked"
-    },
-    {
-     "citation": "Sahl, Introduction §5.10 (Dykes 2008 p.35) and the Arabic text",
-     "read_at": "not consulted",
-     "reading": "bibliographic_only",
-     "says": "a definition of the void course still to be checked"
+     "says": "the sign condition is attributed to it by secondary literature"
     },
     {
      "citation": "Bonatti, Tract 3 definition chapter",

@@ -1,9 +1,8 @@
 /* 渾儀 Armillary — 設計 token 單一出處：其餘 CSS 一律引用本檔，不就地寫死色值或字體堆疊。 */
 :root {
-  /* 只有淺色（不做深色主題）：「only light」讓表單控制項、捲軸維持淺色，也告訴瀏覽器的
-     自動深色（Chrome Auto Dark Mode、Safari／Android 強制深色）這一頁不要被反轉。
-     頁首的 <meta name="color-scheme"> 是同一句宣告，在樣式表載入前就生效。 */
-  color-scheme: only light;
+  /* 跟系統的淺／深色走，沒有開關也不記住；頁首的 <meta name="color-scheme"> 是同一句宣告，在樣式表載入前就生效。
+     瀏覽器的自動深色（Chrome Auto Dark Mode 等）看到這句就不再反轉本站。 */
+  color-scheme: light dark;
 
   /* ── 紙面（主體）────────────────────────────────────── */
   --paper:      #F0EAD9;
@@ -23,6 +22,10 @@
   --plate-fg:   #F2ECDC;
   --plate-dim:  #968E7C;
   --plate-hair: #2E2B26;
+  /* 黑底上的次要字；黑底上的紙色按鈕與它的懸停。兩種配色都壓在黑底上，不能直接用 --paper／--paper-2。 */
+  --plate-fg-2: #E8E0CC;
+  --cta-paper:  #F0EAD9;
+  --cta-paper-hover: #E8E0CC;
 
   /* ── 重點色 ─────────────────────────────────────────── */
   --accent:     #A03A22;   /* 紙上 */
@@ -87,6 +90,8 @@
   --stratum-2: #35322B;   /* 深：容器，可在 compose 逐行核對 */
   --stratum-3: #5C5648;   /* 中：主機，只能在真實主機上驗 */
   --stratum-4: #D2C9B1;   /* 淺：瀏覽器，在你的裝置上 */
+  --on-stratum-2: #D2C9B1;
+  --on-stratum-3: #F0EAD9;
 
   /* ── 反白文字與斑馬紋 ─────────────────────────────────── --on-accent 是壓在 --accent 上的字色。斑馬紋要淡到不搶字、
      又要看得出來：長表跨列時靠它對行。現值疊在 --paper 上約等於 --paper-2 的深度，其上的 --ink-dim 仍有 6.2:1、
@@ -175,4 +180,55 @@
 @media (max-width:640px){
   :root{--fs-display: 1.75rem; --fs-h1: 1.6875rem; --fs-h2: 1.3125rem; --fs-h3: 1.0625rem; --fs-lead: 1rem;
     --s3: 1.25rem; --s4: 1.75rem; --s5: 2.25rem; --s6: 3rem}
+}
+
+/* 夜間配色：只在螢幕上。列印不符合這條，一律用上面的紙色；下載的 SVG／PNG 用 chart-wheel.js 固定的淺色色盤。
+   每個前景色對它所有的底至少 4.5:1，frontend/tests/dark_palette_contrast.test.cjs 逐對算。 */
+@media screen and (prefers-color-scheme:dark){
+  :root{
+    --paper:      #171510;
+    --paper-2:    #24211A;
+    --ink:        #EFE8D8;
+    --ink-2:      #CFC7B4;
+    --ink-3:      #A89F8B;
+    --rule:       #4F493C;
+    --rule-soft:  #37332A;
+    --field:      #201D16;
+
+    --plate:      #0C0B09;
+    --plate-fg:   #F2ECDC;
+    --plate-dim:  #A89F8B;
+    --plate-hair: #2E2B26;
+    --plate-fg-2: #CFC7B4;
+    --cta-paper:  #F2ECDC;
+    --cta-paper-hover: #CFC7B4;
+
+    --accent:     #E5835F;
+    --accent-rev: #E5835F;
+
+    --err:        #F191A2;
+    --fact:       #85C298;
+    --geo:        #8ABBDB;
+    --judg:       #D9A268;
+    --warn:       #D3A672;
+    --verify:     #B3AEA1;
+    --ring-3:     #DC9A60;
+
+    --state-refused:     #E5835F;
+    --state-absent:      #A89F8B;
+
+    --stratum-2: #2B2820;
+    --stratum-3: #3A362C;
+    --stratum-4: #4A4539;
+    --on-stratum-2: #CFC7B4;
+    --on-stratum-3: #F2ECDC;
+
+    --on-accent: #171510;
+    --zebra:     rgba(255, 255, 255, .05);
+    --scroll-shadow: rgba(0, 0, 0, .6);
+    --fx-hi-wash: rgba(229, 131, 95, .14);
+  }
+}
+@media print{
+  :root{color-scheme:only light}
 }

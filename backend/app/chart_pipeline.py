@@ -57,7 +57,7 @@ from .chart_astronomy import _astronomical_facts, _houses, _positions
 from .chart_methods import _derived_chart, _sect_and_lots
 
 
-SCHEMA_VERSION = "0.25.0"
+SCHEMA_VERSION = "0.26.0"
 
 # Python distribution and embedded Swiss C-library versions are distinct.
 try:
@@ -135,6 +135,11 @@ def _derived_methods(facts: AstronomicalFacts, methods: DerivedChart) -> JsonObj
         "lots": _module_container(methods.lots, options.include_lots),
         "void_of_course": _module_container(
             methods.void_of_course, options.include_void_of_course
+        ),
+        "domicile_lords": _module_container(methods.domicile_lords, options.include_domicile_lords),
+        "reception": _module_container(methods.reception, options.include_reception),
+        "moon_application_sequence": _module_container(
+            methods.moon_application_sequence, options.include_moon_application_sequence
         ),
         "declination_aspects": _module_container(
             methods.declination_aspects, options.include_declination_aspects

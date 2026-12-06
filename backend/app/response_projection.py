@@ -83,6 +83,10 @@ _LOCAL_INSTANT = "local_time,utc_offset,utc_time,time_scale"
 
 # Kept although the page reads no value under them, each for a stated reader.
 PAGE_KEPT_UNREAD_PATHS: tuple[str, ...] = (
+    # The container check of the page reads the module exists; the page does not request this module yet.
+    f"derived_methods.domicile_lords.{{{_RECEIPT}}}",
+    f"derived_methods.reception.{{{_RECEIPT}}}",
+    f"derived_methods.moon_application_sequence.{{{_RECEIPT}}}",
     # The availability probes (deploy/container_healthcheck.py and the
     # operator's deploy tool) read these from the default response.
     "calculation_dossier.input_receipt.location.place_label",

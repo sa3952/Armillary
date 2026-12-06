@@ -149,16 +149,16 @@
       "lastmod": "2026-11-04"
     },
     "blog-verify-chart-calculation": {
-      "content_sha256": "f29d5e0aa19b22ef370c821eb1ed0d86e08673d5b6cefba4b35e6830e21864c8",
-      "lastmod": "2026-11-04"
+      "content_sha256": "ef9afeb681702d75be8e83973ea890eafcabfdd84ade219cfcccace603bca6f2",
+      "lastmod": "2026-11-05"
     },
     "blog-whole-sign-vs-placidus": {
       "content_sha256": "f51b9f8b3aecc62ec9e423afb88ff67fd3ce2d942cd8d405b044e859bbcd1d49",
       "lastmod": "2026-11-04"
     },
     "calculate": {
-      "content_sha256": "b1574aaaf86d8463c41712a7a616e56a2730c0d05af7c881a95e50410f578d85",
-      "lastmod": "2026-11-15"
+      "content_sha256": "d0b13c58db0f789b7e4c2dcf1c8d57e4a3ba268655b33cb2fa81861b771100d4",
+      "lastmod": "2026-11-19"
     },
     "calculate-decennials": {
       "content_sha256": "55801ab7f66584978cec3192c276928ff666be37df4cbfa7423e6fc67e32ac07",
@@ -177,24 +177,24 @@
       "lastmod": "2026-11-03"
     },
     "changelog": {
-      "content_sha256": "babfffbf693fd3ea97a0e6826b9729dcf5271b791c4a4920ee519be743875643",
-      "lastmod": "2026-11-29"
+      "content_sha256": "c080f5daad4872508d75b179c386121d584ebed8da57557eea91b19facbc2987",
+      "lastmod": "2026-12-05"
     },
     "contact": {
       "content_sha256": "2f4775b7c9bd0c21ec0060aae5d42a520da410c9da8880c500b024858f7f9198",
       "lastmod": "2026-11-05"
     },
     "features": {
-      "content_sha256": "2a43250f45d26bf4f41d88b1089accc6a1db09ae79df4bd6b7e34b1336db8580",
-      "lastmod": "2026-11-16"
+      "content_sha256": "59611d64f7a73ff01dd9e77f6e6c10b6c5358fdd230188f031261f13e72a5122",
+      "lastmod": "2026-11-19"
     },
     "home": {
       "content_sha256": "73d17edf83e42a87600e1b96fdc6382e1043dab836370cf642f9fa9d17c07236",
       "lastmod": "2026-11-16"
     },
     "legal-copyright": {
-      "content_sha256": "09d1c3656e9ccfbf7e438052961d5e0e6733714c5f11fe254bde140db45c27d1",
-      "lastmod": "2026-11-10"
+      "content_sha256": "1a10fb5ccde145e610674b66c1a50eaa474d7cb260de84038216053c819f849d",
+      "lastmod": "2026-11-23"
     },
     "legal-privacy": {
       "content_sha256": "deb2ed01bceedd713b251a648d2a5cda50ab1122fa1309dd09b0cdd5e3440b1b",
@@ -205,8 +205,8 @@
       "lastmod": "2026-11-14"
     },
     "methods": {
-      "content_sha256": "d2b39227eb7f5ea585a67bf4f7b86e3b85f375f48d7944d45fc9d46fb82baf6e",
-      "lastmod": "2026-11-15"
+      "content_sha256": "72cb95146c23c05569787ca51f8fb20b7694ac4a704a35390cbf298915e7326f",
+      "lastmod": "2026-12-03"
     },
     "methods-birth-time-conversion": {
       "content_sha256": "83fd5045879eb80604062fffb009606b6e609946f8deb879d3f3c5a6287fddd1",
@@ -225,8 +225,8 @@
       "lastmod": "2026-11-15"
     },
     "roadmap": {
-      "content_sha256": "6b8446b8c963a61d3e0e48a72a228985093fd573b24245406d75707ebc426bab",
-      "lastmod": "2026-11-13"
+      "content_sha256": "993401bae6ab4356c21d0dfecacfa9743d6d8d268e71f4f7f8c65eb0658ea040",
+      "lastmod": "2026-11-19"
     },
     "security": {
       "content_sha256": "e08e312019131e69858d799418bb333ad5fc3030e6ebeb5dc2a485bbb2143143",

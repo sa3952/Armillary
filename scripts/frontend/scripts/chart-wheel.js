@@ -239,7 +239,7 @@
       help: "在圖、表與相位方格上標示這一顆，畫面不移動。", clear: "清除標示", jump: "到表格看這一顆", retro: "逆行",
     }),
     showAspects: "顯示相位線", enlarge: "放大圖版", close: "關閉", dialogTitle: "星盤圖（放大）",
-    panHint: "圖比螢幕大：用一指拖曳看四周，兩指可再放大。", fitWhole: "看整張",
+    panHint: "圖比螢幕大：用一指拖曳看四周，兩指可再放大；鍵盤用方向鍵。", fitWhole: "看整張", dialogView: "放大的星盤圖，可用方向鍵捲動",
     includeInput: "在圖內加印輸入摘要（出生日期、時間與地點）", downloadSvg: "下載 SVG", downloadPng: "下載 PNG",
     privacy: "圖內預設不印出生日期、時間與地點；但即使不列座標，星盤數值本身也能推回出生時間與地點。",
     failed: "這次的星盤圖無法繪製；數值見下方表格。",
@@ -663,6 +663,11 @@
     panHint.id = `${idPrefix}-dialog-hint`;
     // 手機上放大後的圖比螢幕寬，在這一層裡捲動；頁面本身不會橫向溢出。
     const dialogView = htmlElement(doc, "div", "chart-wheel-dialog-view");
+    // 捲動區本身要能拿到焦點：裡面沒有可聚焦的元素，不是每個瀏覽器都會讓它自動進入 Tab 順序，
+    // 而方向鍵只捲動拿到焦點的那一層。
+    dialogView.tabIndex = 0;
+    dialogView.setAttribute("role", "group");
+    dialogView.setAttribute("aria-label", SECTION_TEXT.dialogView);
     dialogBody.append(dialogHead, panHint, dialogView);
     dialog.appendChild(dialogBody);
     dialog.setAttribute("aria-describedby", panHint.id);
@@ -671,6 +676,8 @@
       const zoomable = dialog.classList.contains("is-fit") || overflowing();
       fit.hidden = !zoomable;
       panHint.hidden = !zoomable || dialog.classList.contains("is-fit");
+      // 放得下時沒有東西可捲：不留一個說「可捲動」的 Tab 停駐點。
+      dialogView.tabIndex = overflowing() ? 0 : -1;
     };
     const centre = () => {
       dialogView.scrollLeft = (dialogView.scrollWidth - dialogView.clientWidth) / 2;

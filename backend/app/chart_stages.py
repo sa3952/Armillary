@@ -125,6 +125,9 @@ class DerivedChart:
     aspects: JsonObject
     declination_aspects: JsonObject
     dodecatemoria: JsonObject
+    domicile_lords: JsonObject
+    reception: JsonObject
+    moon_application_sequence: JsonObject
     essential_dignities: JsonObject | None
     lots: JsonObject
     planetary_hours: JsonObject

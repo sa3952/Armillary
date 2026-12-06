@@ -49,6 +49,10 @@
     "include_lots": {"type": "boolean", "default": false},
     "include_antiscia": {"type": "boolean", "default": false},
     "antiscia_include_nodes": {"type": "boolean", "default": false},
+    "include_domicile_lords": {"type": "boolean", "default": false},
+    "include_reception": {"type": "boolean", "default": false},
+    "include_moon_application_sequence": {"type": "boolean", "default": false},
+    "moon_sequence_horizon": {"type": "choice", "default": "sign_exit", "values": ["sign_exit", "next_30_degrees"]},
     "include_void_of_course": {"type": "boolean", "default": false},
     "void_of_course_method": {"type": "choice", "default": "modern_sign_bounded_exact_perfection_v1", "values": ["modern_sign_bounded_exact_perfection_v1", "hellenistic_30_degree_v1", "lilly_moiety_before_sign_exit_v1"]},
     "include_declination_aspects": {"type": "boolean", "default": false},
@@ -249,7 +253,7 @@
       // 以下拉呈現，與界／面旬／三分性一致：那三個本來就是「不計算 ＋ 具名 profile」。
       render: "select", value_labels: [{ value: false, ...NOT_CALCULATED }, { value: true,  label_zh: "計算",   label_en: "Calculated" }],
       label_zh: "廟、旺、陷、弱", label_en: "Domicile, exaltation, detriment and fall",
-      help_zh: "廟、旺與其對面的陷、弱，只判整個星座。外來另有一個選項。接納（含互容）尚未評估，那是「未評估」，不是「沒有」。恆星黃道下產品會明確拒絕輸出並附原因代碼。" },
+      help_zh: "廟、旺與其對面的陷、弱，只判整個星座。外來另有一個選項。接納（含互容）目前只在 API，列具名作者條件、不打分。恆星黃道下產品會明確拒絕輸出並附原因代碼。" },
     { key: "bounds_profile", group: "dignities",
       label_zh: "界", label_en: "Bounds",
       values: [
@@ -341,10 +345,19 @@
     }
     return option;
   }));
-  const missing = Object.keys(SCHEMA).filter((key) => !TEXT.some((entry) => entry.key === key));
+  // 只由 API 提供、頁面尚未呈現的選項：頁面不送，也不列說明。
+  // 只由 API 提供、頁面尚未呈現的選項：頁面不送、表單不列；這裡只給請求收據一個中文名。
+  const API_ONLY_LABELS = Object.freeze({
+    include_domicile_lords: { key: "include_domicile_lords", type: "boolean", label_zh: "單步守護行星表（又稱廟主）" },
+    include_reception: { key: "include_reception", type: "boolean", label_zh: "接納" },
+    include_moon_application_sequence: { key: "include_moon_application_sequence", type: "boolean", label_zh: "月亮入相序列" },
+    moon_sequence_horizon: { key: "moon_sequence_horizon", type: "choice", label_zh: "月亮入相序列的界線",
+      values: [{ value: "sign_exit", label_zh: "換座" }, { value: "next_30_degrees", label_zh: "再走 30°" }] },
+  });
+  const missing = Object.keys(SCHEMA).filter((key) => !API_ONLY_LABELS[key] && !TEXT.some((entry) => entry.key === key));
   if (missing.length) throw new Error(`後端 schema 的選項沒有說明：${missing.join(", ")}`);
 
-  const BY_KEY = Object.freeze(OPTIONS.reduce((acc, option) => { acc[option.key] = option; return acc; }, {}));
+  const BY_KEY = Object.freeze(OPTIONS.reduce((acc, option) => { acc[option.key] = option; return acc; }, { ...API_ONLY_LABELS }));
 
   /**
    * 目前值是否偏離產品預設。與 toRequestOptions 同一個判準：等於預設就不送、

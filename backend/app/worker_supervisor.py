@@ -31,7 +31,7 @@ from uvicorn.server import Server
 from uvicorn.supervisors.multiprocess import Multiprocess, Process, logger
 
 
-VERIFIED_UVICORN = "0.54.0"
+VERIFIED_UVICORN = "0.55.0"
 
 
 class _DrainingH11Protocol(H11Protocol):

@@ -297,7 +297,7 @@ def test_the_ephemeris_verifier_rejects_a_changed_digest_and_an_extra_input(tmp_
 
 
 def test_the_ephemeris_verifier_command_the_entrypoint_runs_exits_non_zero_on_a_mismatch(tmp_path):
-    """deploy/entrypoint.sh runs the script by path and relies on its exit
+    """deploy/entrypoint.py runs the script by path and relies on its exit
     status alone; verify() returning errors is not enough if main() exits 0."""
     script = ROOT / "scripts/verification/verify_ephemeris_integrity.py"
     lines = (ROOT / "deploy/ephemeris.sha256").read_text(encoding="utf-8").splitlines()
@@ -408,9 +408,17 @@ def test_exact_image_gate_owns_one_bounded_worst_options_observation(monkeypatch
                     {"cpu_usage_usec": 175, "memory_current": 240, "memory_peak": 340}))
     monkeypatch.setattr(module, "_cgroup_metrics", lambda _container: next(metrics))
     monkeypatch.setattr(module, "_timed_chart", lambda *_args: {"status": 200})
-    assert module._worst_options_observation("container", "http://fixture")["resources"] == {
+    observation = module._worst_options_observation("container", "http://fixture")
+    assert observation["resources"] == {
         "cpu_usage_usec_delta": 75, "memory_current_before": 200, "memory_current_after": 240,
         "memory_peak_after": 340}
+    # The heaviest precision is not the exact one, so every precision is timed.
+    assert tuple(observation["precisions"]) == ("exact", "approximate_hour", "date_only")
+    assert len({case["payload_sha256"] for case in observation["precisions"].values()}) == 3
+    for precision in module.WORST_OPTIONS_PRECISIONS:
+        request = ChartRequest.model_validate(module._worst_options_payload(precision))
+        assert request.birth_time_precision == precision
+        assert request.options.include_moon_application_sequence is True
 
 
 def test_image_inventory_rejects_setid_regular_files():
@@ -480,95 +488,6 @@ def test_place_catalog_startup_verifier_rejects_a_corrupted_catalog(tmp_path, mo
         module.verify()
 
 
-@pytest.mark.parametrize(
-    ("installed", "must_fail"),
-    (("perl-base\tyes\nperl\tno\n", True), ("perl-base\tyes\nlibc6\tyes\n", False)),
-)
-def test_dockerfile_perl_survivor_check_fails_the_build_under_set_e(tmp_path, installed, must_fail):
-    """`! cmd` is exempt from `set -e`, so the old check could not fail."""
-    import subprocess
-
-    shell = shutil.which("sh")
-    if shell is None:
-        pytest.skip("no POSIX shell")
-    text = (ROOT / "deploy/Dockerfile").read_text(encoding="utf-8")
-    start = text.index('[ "$perl_base" = "ii  yes" ]; \\\n') + len('[ "$perl_base" = "ii  yes" ]; \\\n')
-    end = text.index("    python -m pip uninstall --yes pip", start)
-    snippet = text[start:end].replace("\\\n", " ")
-    fake = tmp_path / "dpkg-query"
-    (tmp_path / "packages").write_text(installed, encoding="utf-8")
-    fake.write_text(f"#!/bin/sh\ncat '{tmp_path / 'packages'}'\n", encoding="utf-8")
-    fake.chmod(0o755)
-    program = f"set -eu\nPATH='{tmp_path}':$PATH\n{snippet}\necho reached\n"
-    result = subprocess.run([shell, "-c", program], capture_output=True, text=True, timeout=10)
-    if must_fail:
-        assert result.returncode != 0 and "reached" not in result.stdout
-        assert "non-essential Perl survived" in result.stderr
-    else:
-        assert result.returncode == 0 and "reached" in result.stdout
-
-
-def _perl_purge_program(tmp_path, listing: str, listing_status: int) -> str:
-    """The Dockerfile's Perl purge step, from `set -eux` up to the pip removal,
-    with stand-ins: dpkg-query prints `listing` and exits `listing_status` for
-    the package list and reports perl-base installed; apt-get records its call."""
-    text = (ROOT / "deploy/Dockerfile").read_text(encoding="utf-8")
-    start = text.index("RUN set -eux; \\\n") + len("RUN ")
-    end = text.index("    python -m pip uninstall --yes pip", start)
-    snippet = text[start:end].replace("\\\n", " ")
-    (tmp_path / "listing").write_text(listing, encoding="utf-8")
-    fake = tmp_path / "dpkg-query"
-    fake.write_text(
-        "#!/bin/sh\n"
-        'case "$*" in *perl-base*) printf \'ii  yes\\n\'; exit 0 ;; esac\n'
-        f"cat '{tmp_path / 'listing'}'\nexit {listing_status}\n",
-        encoding="utf-8",
-    )
-    apt = tmp_path / "apt-get"
-    apt.write_text(f"#!/bin/sh\necho \"$*\" >> '{tmp_path / 'apt-calls'}'\n", encoding="utf-8")
-    fake.chmod(0o755)
-    apt.chmod(0o755)
-    return f"PATH='{tmp_path}':$PATH\n{snippet}\necho reached\n"
-
-
-@pytest.mark.parametrize("shell_name", ("sh", "dash", "bash"))
-def test_dockerfile_perl_purge_fails_when_the_package_list_cannot_be_read(tmp_path, shell_name):
-    """A pipeline's status is its last command's under /bin/sh: a failing
-    dpkg-query piped into awk listed nothing to purge and nothing that
-    survived, so the build went on with Perl installed."""
-    import subprocess
-
-    shell = shutil.which(shell_name)
-    if shell is None:
-        pytest.skip(f"no {shell_name}")
-    # The list breaks off before the Perl packages and dpkg-query reports the failure.
-    program = _perl_purge_program(tmp_path, "perl-base\tyes\nlibc6\tyes\n", 2)
-    result = subprocess.run([shell, "-c", program], capture_output=True, text=True, timeout=10)
-    assert result.returncode != 0 and "reached" not in result.stdout, result.stderr[-500:]
-
-
-@pytest.mark.parametrize(("listing", "purged"), (
-    ("perl-base\tyes\nperl\tno\nlibperl5.40\tno\nlibc6\tyes\n", "purge --yes perl libperl5.40"),
-    ("perl-base\tyes\nlibc6\tyes\n", None),
-))
-def test_dockerfile_perl_purge_still_purges_and_passes_a_clean_list(tmp_path, listing, purged):
-    import subprocess
-
-    shell = shutil.which("sh")
-    if shell is None:
-        pytest.skip("no POSIX shell")
-    program = _perl_purge_program(tmp_path, listing, 0)
-    if purged:
-        # After the purge the stand-in still lists Perl, so the survivor check fails the step.
-        result = subprocess.run([shell, "-c", program], capture_output=True, text=True, timeout=10)
-        assert result.returncode != 0 and "non-essential Perl survived" in result.stderr
-        assert (tmp_path / "apt-calls").read_text(encoding="utf-8").strip() == purged
-    else:
-        result = subprocess.run([shell, "-c", program], capture_output=True, text=True, timeout=10)
-        assert result.returncode == 0 and "reached" in result.stdout, result.stderr[-500:]
-        assert not (tmp_path / "apt-calls").exists()
-
-
 def dockerfile_instructions(text: str) -> list[tuple[str, str]]:
     """(INSTRUCTION, arguments) per the Dockerfile reference: parser directives
     (escape), comment lines, line continuations, case-insensitive keywords."""
@@ -600,7 +519,7 @@ def dockerfile_instructions(text: str) -> list[tuple[str, str]]:
 
 
 def image_command() -> list[str]:
-    """The final stage's CMD, which deploy/entrypoint.sh execs: exec form is JSON."""
+    """The final stage's CMD, which deploy/entrypoint.py execs: exec form is JSON."""
 
     instructions = dockerfile_instructions((ROOT / "deploy/Dockerfile").read_text(encoding="utf-8"))
     last_from = max(index for index, (keyword, _) in enumerate(instructions) if keyword == "FROM")
@@ -839,35 +758,145 @@ def test_the_dockerfile_labels_the_image_with_the_public_repository_url():
     assert labels["org.opencontainers.image.source"] == PUBLIC_REPOSITORY_URL
 
 
-def _tool_removal_step() -> str:
-    """The runtime stage's last RUN, as the shell receives it."""
-    text = (ROOT / "deploy/Dockerfile").read_text(encoding="utf-8")
-    start = text.index("RUN set -eu; \\\n    for tool in \\\n")
-    end = text.index("\n\nUSER 10001:10001", start)
-    return text[start + len("RUN "):end].replace("\\\n", " ")
+# The runtime image is an assembled tree on the empty base.
+ASSEMBLER = ROOT / "deploy/assemble_runtime_tree.py"
+ENTRYPOINT = ROOT / "deploy/entrypoint.py"
 
 
-@pytest.mark.parametrize("drop_from_loop", (None, "su"))
-def test_the_runtime_stage_removes_package_login_mount_and_namespace_tools(tmp_path, drop_from_loop):
-    """Run the Dockerfile's removal step against a stand-in /usr: the forbidden tools
-    go, what the service and Gate D use stays, and a tool the loop misses fails the build."""
+def _stand_in_base(root):
+    """A Debian-shaped tree: `kept` is in the manifest, `dropped` is not."""
+    def put(path, content="x", mode=0o644):
+        target = root / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
+        target.chmod(mode)
+    root.mkdir()
+    for link, destination in (("bin", "usr/bin"), ("lib", "usr/lib"), ("lib64", "usr/lib64"), ("sbin", "usr/sbin")):
+        (root / link).symlink_to(destination)
+    (root / "var/lib/dpkg/info").mkdir(parents=True)
+    put("var/lib/dpkg/status",
+        "Package: kept\nStatus: install ok installed\nVersion: 1\n\n"
+        "Package: dropped\nStatus: install ok installed\nVersion: 2\n\n"
+        "Package: only-one\nStatus: install ok installed\nVersion: 3\n")
+    put("var/lib/dpkg/info/kept:amd64.list", "/usr/lib\n/usr/lib/libkept.so\n/usr/bin/kept-tool\n"
+        "/usr/lib/gconv/IBM.so\n/usr/share/doc/kept/copyright\n/usr/share/doc/kept/changelog.gz\n")
+    put("var/lib/dpkg/info/kept:amd64.md5sums", "aa  usr/lib/libkept.so\n")
+    put("var/lib/dpkg/info/dropped.list", "/usr/lib/libdropped.so\n")
+    put("var/lib/dpkg/info/dropped.md5sums", "bb  usr/lib/libdropped.so\n")
+    put("var/lib/dpkg/info/only-one.list", "/etc/os-release\n/etc/other\n")
+    put("var/lib/dpkg/info/only-one.md5sums", "cc  etc/other\n")
+    for path in ("usr/lib/libkept.so", "usr/lib/gconv/IBM.so", "usr/share/doc/kept/copyright",
+                 "usr/share/doc/kept/changelog.gz", "usr/lib/libdropped.so", "etc/os-release", "etc/other"):
+        put(path)
+    put("usr/bin/kept-tool", mode=0o755)
+    put("usr/bin/sh", mode=0o755)
+    for path in ("usr/local/bin/python", "usr/local/bin/python3", "usr/local/bin/python3.15",
+                 "usr/local/bin/idle", "usr/local/lib/libpython3.15.so.1.0", "usr/local/lib/libpython3.15.so",
+                 "usr/local/lib/python3.15/os.py", "usr/local/lib/python3.15/ensurepip/__init__.py",
+                 "usr/local/lib/python3.15/site-packages/pip/x.py",
+                 "usr/local/lib/python3.15/config-3.15-x86_64-linux-gnu/libpython3.15.a",
+                 "usr/local/lib/python3.15/lib-dynload/_ssl.cpython-315-x86_64-linux-gnu.so",
+                 "usr/local/lib/python3.15/lib-dynload/_curses.cpython-315-x86_64-linux-gnu.so",
+                 "opt/venv/bin/python", "opt/pycache/usr/os.pyc"):
+        put(path)
+    return {"packages": {"kept": {}, "only-one": {"only": ["/etc/os-release"]}},
+            "python_extensions_left_out": ["_curses"]}
+
+
+def _tree(root):
+    return {path.relative_to(root).as_posix() for path in root.rglob("*") if not path.is_dir() or path.is_symlink()}
+
+
+def test_the_runtime_tree_holds_the_chosen_packages_with_their_records_and_nothing_else(tmp_path):
+    assembler = _load_script("assemble_runtime_tree", "deploy/assemble_runtime_tree.py")
+    source, destination = tmp_path / "base", tmp_path / "tree"
+    manifest = _stand_in_base(source)
+    assembler.assemble(source, destination, manifest)
+    assert _tree(destination) == {
+        "bin", "lib", "lib64", "sbin", "etc/passwd", "etc/group", "etc/os-release",
+        "usr/lib/libkept.so", "usr/share/doc/kept/copyright",
+        "var/lib/dpkg/status", "var/lib/dpkg/info/kept:amd64.list", "var/lib/dpkg/info/kept:amd64.md5sums",
+        "var/lib/dpkg/info/only-one.list", "var/lib/dpkg/info/only-one.md5sums",
+        "usr/local/bin/python", "usr/local/bin/python3", "usr/local/bin/python3.15",
+        "usr/local/lib/libpython3.15.so.1.0", "usr/local/lib/python3.15/os.py",
+        "usr/local/lib/python3.15/lib-dynload/_ssl.cpython-315-x86_64-linux-gnu.so",
+        "opt/venv/bin/python", "opt/pycache/usr/os.pyc",
+    }
+    status = (destination / "var/lib/dpkg/status").read_text(encoding="utf-8")
+    assert "Package: kept\n" in status and "Package: only-one\n" in status and "dropped" not in status
+    # The control probe needs a directory the runtime user may write if the mount allowed it.
+    assert (destination / "var/tmp").stat().st_mode & 0o7777 == 0o1777
+    assert "10001:10001" in (destination / "etc/passwd").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("change", ("not installed", "record gone", "listed file gone", "setuid", "only path gone"))
+def test_the_runtime_tree_refuses_a_base_that_does_not_match_the_manifest(tmp_path, change):
+    assembler = _load_script("assemble_runtime_tree", "deploy/assemble_runtime_tree.py")
+    source, destination = tmp_path / "base", tmp_path / "tree"
+    manifest = _stand_in_base(source)
+    if change == "not installed":
+        manifest["packages"]["absent"] = {}
+    elif change == "record gone":
+        (source / "var/lib/dpkg/info/kept:amd64.md5sums").unlink()
+    elif change == "listed file gone":
+        (source / "usr/lib/libkept.so").unlink()
+    elif change == "setuid":
+        (source / "usr/local/lib/python3.15/os.py").chmod(0o4755)
+    else:
+        (source / "etc/os-release").unlink()
+    with pytest.raises(assembler.AssemblyFailure):
+        assembler.assemble(source, destination, manifest)
+
+
+def _entrypoint_run(tmp_path, statuses):
+    """Run the entrypoint with its checks replaced by scripts that record and exit."""
     import subprocess
 
-    from scripts.verification.verify_container_runtime import FORBIDDEN_EXECUTABLES
+    checks = []
+    for index, status in enumerate(statuses):
+        check = tmp_path / f"check{index}.py"
+        check.write_text(f"open({str(tmp_path / 'order')!r}, 'a').write('{index}\\n'); raise SystemExit({status})\n",
+                         encoding="utf-8")
+        checks.append((str(check),))
+    program = ("import runpy, sys; g = runpy.run_path(sys.argv[1], run_name='entry'); "
+               f"g['main'].__globals__['CHECKS'] = {checks!r}; sys.exit(g['main'](sys.argv[2:]))")
+    marker = tmp_path / "started"
+    return subprocess.run([sys.executable, "-c", program, str(ENTRYPOINT), sys.executable, "-c",
+                           f"open({str(marker)!r}, 'w').write('yes')"],
+                          capture_output=True, text=True, timeout=30), marker
 
-    step = _tool_removal_step().replace("/usr/", f"{tmp_path}/usr/")
-    if drop_from_loop:
-        step = step.replace(f" {drop_from_loop} sg ", " sg ", 1)
-    kept = ("bin/sh", "bin/bash", "bin/id", "bin/true", "local/bin/python3")
-    for relative in (*kept, *(f"bin/{name}" for name in FORBIDDEN_EXECUTABLES),
-                     "sbin/nsenter", "sbin/useradd", "bin/perl5.40.1"):
-        path = tmp_path / "usr" / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("", encoding="utf-8")
-    result = subprocess.run(["bash", "-c", step], capture_output=True, text=True, timeout=30)
-    if drop_from_loop:
-        assert result.returncode != 0 and f"{drop_from_loop} survived the tool removal" in result.stderr
-        return
-    assert result.returncode == 0, result.stderr
-    left = {str(path.relative_to(tmp_path / "usr")) for path in (tmp_path / "usr").rglob("*") if path.is_file()}
-    assert left == set(kept)
+
+def test_the_entrypoint_runs_its_checks_then_becomes_the_command(tmp_path):
+    completed, marker = _entrypoint_run(tmp_path, (0, 0))
+    assert completed.returncode == 0, completed.stderr
+    assert marker.read_text() == "yes"
+    assert (tmp_path / "order").read_text().split() == ["0", "1"]
+
+
+@pytest.mark.parametrize("statuses", ((3, 0), (0, 4)))
+def test_a_failed_check_keeps_the_listener_from_starting(tmp_path, statuses):
+    completed, marker = _entrypoint_run(tmp_path, statuses)
+    assert completed.returncode == next(status for status in statuses if status)
+    assert not marker.exists()
+
+
+def test_the_entrypoint_runs_the_shipped_verifiers():
+    text = ENTRYPOINT.read_text(encoding="utf-8")
+    for path in ("scripts/verification/verify_ephemeris_integrity.py", "scripts/verification/verify_place_catalog.py"):
+        assert (ROOT / path).is_file() and f"/app/{path}" in text
+
+
+def test_the_final_stage_is_the_empty_base_and_has_no_shell_to_run():
+    instructions = dockerfile_instructions((ROOT / "deploy/Dockerfile").read_text(encoding="utf-8"))
+    last_from = max(index for index, (keyword, _) in enumerate(instructions) if keyword == "FROM")
+    final = instructions[last_from:]
+    assert final[0] == ("FROM", "scratch")
+    keywords = {keyword for keyword, _ in final}
+    assert "RUN" not in keywords and "SHELL" not in keywords
+    for keyword, arguments in final:
+        if keyword in ("ENTRYPOINT", "CMD"):
+            assert json.loads(arguments)[0] == "/opt/venv/bin/python"
+        if keyword == "HEALTHCHECK":
+            assert 'CMD ["/opt/venv/bin/python"' in arguments
+    allowed = json.loads((ROOT / "deploy/image-executables.json").read_text(encoding="utf-8"))["paths"]
+    assert all(path.rsplit("/", 1)[1].startswith("python") for path in allowed)

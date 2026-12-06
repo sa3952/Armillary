@@ -48,6 +48,7 @@ _NODE_SCRIPT = r"""
 const Core = require(process.argv[1]);
 const Sphere = require(process.argv[2]);
 let input = "";
+process.stdin.setEncoding("utf8");  // a chunk can end inside a multi-byte character
 process.stdin.on("data", (chunk) => { input += chunk; }).on("end", () => {
   const job = JSON.parse(input);
   const out = {
