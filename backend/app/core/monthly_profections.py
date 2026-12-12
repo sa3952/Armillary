@@ -1,9 +1,15 @@
 """月小限（monthly profection）：年度小限的那一年分成十二個月，每月往後推一個星座。
 
-- 星座：第 N+1 年（completed_years = N）的第 k 個月（k = 1…12）= 年度小限星座往黃道順序推
-  (k−1) 個星座，即本命上升星座推 (N + k − 1) 個星座；月主 = 該星座的七政廟主（與年主同一張
-  表）。第 1 個月就是年度小限星座本身；每年在太陽回歸時重新從年度小限星座數起，所以一年恰好
-  十二個月，不跨年延續。只用上升**星座**，與宮位制無關。
+- 星座：第 N+1 年（completed_years = N）的第 k 個月（k = 1…12）= 年度小限星座推 (k−1) 個
+  星座；月主 = 該星座的七政廟主（與年主同一張表）。第 1 個月就是年度小限星座本身；每年在太陽
+  回歸時重新從年度小限星座數起，所以一年恰好十二個月，不跨年延續。
+- 推的方向是另一組具名 profile，由請求選擇、收據照印：
+  `monthly_profection_abu_mashar_sign_quality_v1`（預設，Abū Maʿshar《年運》IX.1.26–31）：
+  年度小限星座是固定星座就順推；啟動星座逆推（第 2 個月是它的前一個星座）；雙體星座看本命
+  上升在星座內的度數，前 15°（0° 到未滿 15°）順推，第 16° 起（15° 以上）逆推。小限只推星座、
+  不改度數，所以整年方向一致。他的規則講四個指示點，這裡只算上升這一個。
+  `monthly_profection_always_forward_v1`：一律順推（現代常見做法，沒有找到古典出處）。
+  只用上升**星座**與它在星座內的度數，與宮位制無關。
 - 月界是具名 profile，由請求選擇、收據照印：
   `monthly_profection_solar_30_degree_months_v1`（預設）：第 k 個月從太陽走到本命太陽黃經
   + 30(k−1)° 的瞬間起（Abū Maʿshar 經 Dykes 轉述；Valens IV.28 日盤以行運太陽到本命太陽的
@@ -42,9 +48,44 @@ MONTH_UNIT = {
     PROFILES[0]: "solar_30_degree_step",
     PROFILES[1]: "return_year_twelfth",
 }
+DIRECTION_PROFILES = (
+    "monthly_profection_abu_mashar_sign_quality_v1",
+    "monthly_profection_always_forward_v1",
+)
+DEFAULT_DIRECTION_PROFILE = DIRECTION_PROFILES[0]
+DIRECTION_PROFILE_PROVENANCE = {
+    DIRECTION_PROFILES[0]: "abu_mashar_revolutions_of_nativities_ix_1_26_31_dykes_translation",
+    DIRECTION_PROFILES[1]: "modern_convention_no_classical_source_found",
+}
+MOVABLE_SIGNS = frozenset({"aries", "cancer", "libra", "capricorn"})
+FIXED_SIGNS = frozenset({"taurus", "leo", "scorpio", "aquarius"})
+DOUBLE_BODIED_SIGNS = frozenset({"gemini", "virgo", "sagittarius", "pisces"})
+# 雙體星座的「第 16 度」從 15° 整開始。
+DOUBLE_BODIED_TURN_DEGREE = 15.0
 METHOD_PROVENANCE = "medieval_monthly_profection_from_the_year_sign_v1"
 MONTHS_PER_YEAR = 12
 FIRST_MONTH_RULE = "first_month_is_the_annual_profection_sign"
+
+
+def month_direction(year_sign: str, ascendant_degree_in_sign: float, direction_profile: str) -> int:
+    """+1 to move the months forward in zodiacal order, -1 backward."""
+    if direction_profile == DIRECTION_PROFILES[1]:
+        return 1
+    if direction_profile != DIRECTION_PROFILES[0]:
+        raise ValueError(f"unknown direction profile {direction_profile!r}")
+    if not 0.0 <= ascendant_degree_in_sign < 30.0:
+        raise ValueError("the ascendant's degree within its sign is in [0, 30)")
+    if year_sign in FIXED_SIGNS:
+        return 1
+    if year_sign in MOVABLE_SIGNS:
+        return -1
+    if year_sign in DOUBLE_BODIED_SIGNS:
+        return 1 if ascendant_degree_in_sign < DOUBLE_BODIED_TURN_DEGREE else -1
+    raise ValueError(f"unknown sign {year_sign!r}")
+
+
+def year_sign_of(natal_ascendant_sign: str, completed_years: int) -> str:
+    return SIGNS[(SIGNS.index(natal_ascendant_sign) + completed_years) % 12]
 
 
 def monthly_profections(
@@ -53,6 +94,7 @@ def monthly_profections(
     completed_years: int,
     boundary_at: Callable[[int], dict],
     name_lords: bool,
+    direction: int = 1,
 ) -> list[dict]:
     """The twelve months of year N+1, each with its sign, its lord and its two
     day-precision boundaries; `boundary_at(k)` is the instant month k+1 starts
@@ -60,18 +102,22 @@ def monthly_profections(
 
     if completed_years < 0:
         raise ValueError("completed years start at 0")
+    if direction not in (1, -1):
+        raise ValueError("direction is +1 or -1")
     start_index = SIGNS.index(natal_ascendant_sign)
     edges = [boundary_at(k) for k in range(MONTHS_PER_YEAR + 1)]
     rows = []
     for month in range(1, MONTHS_PER_YEAR + 1):
-        offset = completed_years + month - 1
+        step = direction * (month - 1)
+        offset = completed_years + step
         sign = SIGNS[(start_index + offset) % 12]
         rows.append({
             "period_id": f"Y{completed_years}.M{month}",
             "year_period_id": f"Y{completed_years}",
             "completed_years": completed_years,
             "month_of_year": month,
-            "offset_from_year_sign": month - 1,
+            # Signed: negative when the months move backward.
+            "offset_from_year_sign": step,
             "profected_place": offset % 12 + 1,
             "sign": sign,
             "domicile_lord": DOMICILE_LORD[sign] if name_lords else None,
@@ -86,13 +132,19 @@ METHOD_SOURCE_ENTRIES: dict[str, dict] = {
         "applies_to": "annual_methods.monthly_profection",
         "profiles": dict(PROFILE_PROVENANCE),
         "default_profile": DEFAULT_PROFILE,
+        "direction_profiles": dict(DIRECTION_PROFILE_PROVENANCE),
+        "default_direction_profile": DEFAULT_DIRECTION_PROFILE,
         "method_provenance": METHOD_PROVENANCE,
         "lord_table": LORD_TABLE,
         "statement": (
             "Month k (k = 1-12) of year of life N+1 is the annual profection sign moved "
-            "k-1 signs on in zodiacal order, so the first month is the year's own sign and "
-            "the count starts again at every solar return; the lord of the month is that "
-            "sign's seven-planet domicile lord. By default month k begins when the Sun has "
+            "k-1 signs, so the first month is the year's own sign and the count starts "
+            "again at every solar return; the lord of the month is that sign's "
+            "seven-planet domicile lord. By default the months move as Abu Ma'shar "
+            "gives: forward from a fixed year sign, backward from a movable one, and "
+            "from a double-bodied one forward while the natal ascendant is in its first "
+            "15 degrees and backward from 15 degrees on; the named alternative moves "
+            "every month forward. By default month k begins when the Sun has "
             "moved 30(k-1) degrees past its natal longitude, so the first month begins at "
             "the return and the twelfth ends at the next one; the named alternative cuts "
             "the return year into twelve equal parts. Whole signs only; the sect is not "
@@ -114,7 +166,7 @@ METHOD_SOURCE_ENTRIES: dict[str, dict] = {
                    "being also the first month; Ptolemy's monthly method rejected. Timing the "
                    "profected months by those same instants is the product's reading of that "
                    "summary. His own rule for moving the month's sign is IX.1.26-31 below, "
-                   "which the product does not adopt"),
+                   "the default direction"),
                   SECONDARY_ONLY,
                   ("Dykes's spoken summary (The Astrology Podcast, episode 218, 2019); the "
                    "book's own rule is read in the IX.1.26-31 entry below")),
@@ -122,8 +174,10 @@ METHOD_SOURCE_ENTRIES: dict[str, dict] = {
                   ("each of the four indicators moves by month according to its "
                    "sign (§32 moves the second indicator always forward): forward from a fixed sign, backward from a movable sign (the second "
                    "month is the twelfth sign), and from a double-bodied sign forward through "
-                   "its first 15 degrees and backward from the 16th. The product moves every "
-                   "month forward, so it does not follow this rule"),
+                   "its first 15 degrees and backward from the 16th. The default direction "
+                   "follows it for the ascendant alone, reading the degree as the natal "
+                   "ascendant's (a profection moves signs, not degrees); the other three "
+                   "indicators are not computed"),
                   TRANSLATION_READ,
                   "read in Dykes's English; the Arabic not read"),
             cited(("al-Biruni, Book of Instruction in the Elements of the Art of Astrology, tr. "
@@ -159,8 +213,12 @@ METHOD_SOURCE_ENTRIES: dict[str, dict] = {
             ("Robbins's English (Loeb 1940): the whole of IV.10 read in the LacusCurtius "
              "transcription; the Greek not checked")),
         "not_from_the_sources": [
-            "moving every month forward whatever the sign: Abu Ma'shar turns the months "
-            "backward from movable signs and from the second half of double-bodied signs",
+            "moving every month forward whatever the sign (the named alternative): Abu "
+            "Ma'shar turns the months backward from movable signs and from the second "
+            "half of double-bodied signs",
+            "the degree that decides a double-bodied sign's direction is the natal "
+            "ascendant's: the source names the indicator's degree, and a profected "
+            "ascendant keeps it",
             "the Sun's 30-degree steps for a night birth: Valens IV.28 uses the Moon by "
             "night; the product uses the Sun for every chart, as Abu Ma'shar is reported "
             "to do",

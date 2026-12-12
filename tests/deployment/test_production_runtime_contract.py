@@ -190,6 +190,39 @@ def test_container_healthcheck_reads_only_busy_503s_as_saturation(monkeypatch, t
         assert module.check(deep=True) == expected, (status, code)
 
 
+def test_container_healthcheck_fails_when_the_place_search_is_refused(monkeypatch, tmp_path):
+    """The place search answers last and its body is not read: only its status can fail the probe."""
+    module = _healthcheck(monkeypatch, tmp_path)
+    chart = {"calculation_dossier": {"provenance": {"all_core_calculation_sources_used_full_ephemeris": True}}}
+
+    class Answer:
+        status = 200
+
+        def __init__(self, body):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def read(self, _limit):
+            return json.dumps(self.body).encode()
+
+    def open_request(request, *, timeout):
+        for suffix, body in (("/api/health", module.LIVENESS), ("/api/health/ready", module.READINESS),
+                             ("/api/chart", chart)):
+            if request.full_url.endswith(suffix):
+                return Answer(body)
+        refusal = json.dumps({"detail": {"code": "place_catalog_unavailable", "message": "x"}}).encode()
+        raise module.HTTPError(request.full_url, 503, "refused", {}, io.BytesIO(refusal))
+
+    monkeypatch.setattr(module, "_DIRECT_OPENER", SimpleNamespace(open=open_request))
+    assert module.check(deep=True) == module.FAILED
+    assert module.check(deep=False) == module.HEALTHY
+
+
 def test_container_healthcheck_fails_when_readiness_answers_not_ready(monkeypatch, tmp_path):
     """A live process whose ephemeris is missing or altered is not healthy, even on a shallow run."""
     module = _healthcheck(monkeypatch, tmp_path)
@@ -296,6 +329,35 @@ def test_the_ephemeris_verifier_rejects_a_changed_digest_and_an_extra_input(tmp_
     assert module.verify(tmp_path / "ephemeris.sha256") == [f"digest mismatch: {changed}"]
 
 
+def test_the_ephemeris_verifier_names_each_malformed_manifest_line_by_its_number(tmp_path, monkeypatch):
+    """A manifest line that is not `<sha256> <relative path>` is refused at its own
+    line, comments and blank lines still count towards the number, and a path with
+    a space is one path (a split on every space would call it malformed instead)."""
+    module = _load_script("verify_ephemeris_integrity", "scripts/verification/verify_ephemeris_integrity.py")
+    monkeypatch.setattr(module, "PROJECT_ROOT", tmp_path)
+    (tmp_path / "backend/ephe").mkdir(parents=True)
+    digest = "a" * 64
+    # Joined at run time so the export's path scan does not read these made-up files as repository paths.
+    ephe = "/".join(("backend", "ephe"))
+    manifest = tmp_path / "ephemeris.sha256"
+    manifest.write_text("\n".join((
+        "# a comment", "", digest,
+        f"{digest[:-1]}  {ephe}/short.se1",
+        f"{digest}  ../{ephe}/up.se1",
+        f"{digest}  /{ephe}/absolute.se1",
+        f"{digest}  ./{ephe}/dot.se1",
+        f"{digest}  {ephe}/with space.se1",
+    )) + "\n", encoding="utf-8")
+    errors = module.verify(manifest)
+    assert [error for error in errors if "line" in error] == [
+        "invalid manifest line 3", "invalid manifest line 4",
+        "unsafe manifest path at line 5", "unsafe manifest path at line 6",
+        "unsafe manifest path at line 7",
+    ]
+    assert f"unexpected manifest entry: {ephe}/with space.se1" in errors
+    assert not any("invalid manifest line 8" in error for error in errors)
+
+
 def test_the_ephemeris_verifier_command_the_entrypoint_runs_exits_non_zero_on_a_mismatch(tmp_path):
     """deploy/entrypoint.py runs the script by path and relies on its exit
     status alone; verify() returning errors is not enough if main() exits 0."""
@@ -348,7 +410,7 @@ def test_image_environment_holds_the_application_contract(monkeypatch):
     revision = "a" * 40
     environment = [
         "PATH=/opt/venv/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LANG=C.UTF-8",
-        "PYTHON_VERSION=3.15.2", "CLASSICAL_ASTROLOGY_REQUIRE_FRONTEND_RELEASE=1",
+        "PYTHON_VERSION=3.15.3", "CLASSICAL_ASTROLOGY_REQUIRE_FRONTEND_RELEASE=1",
         f"CLASSICAL_ASTROLOGY_SOURCE_REVISION={revision}", "PYTHONFAULTHANDLER=1",
         "PYTHONUNBUFFERED=1", "PYTHONDONTWRITEBYTECODE=1", "PYTHON_SHA256=" + "d" * 64,
         "PYTHONPYCACHEPREFIX=/opt/pycache",
@@ -848,6 +910,47 @@ def test_the_runtime_tree_refuses_a_base_that_does_not_match_the_manifest(tmp_pa
         assembler.assemble(source, destination, manifest)
 
 
+def test_the_runtime_tree_is_built_only_into_an_empty_directory_from_a_merged_usr_base(tmp_path):
+    assembler = _load_script("assemble_runtime_tree", "deploy/assemble_runtime_tree.py")
+    source, destination = tmp_path / "base", tmp_path / "tree"
+    manifest = _stand_in_base(source)
+    destination.mkdir()
+    (destination / "left-over").write_text("x", encoding="utf-8")
+    with pytest.raises(assembler.AssemblyFailure, match="is not empty"):
+        assembler.assemble(source, destination, manifest)
+    (destination / "left-over").unlink()
+    (source / "lib64").unlink()
+    (source / "lib64").mkdir()
+    with pytest.raises(assembler.AssemblyFailure, match="/lib64 of the base is not the merged-/usr link"):
+        assembler.assemble(source, destination, manifest)
+
+
+def test_a_path_the_manifest_asks_for_that_the_package_does_not_list_is_refused(tmp_path):
+    assembler = _load_script("assemble_runtime_tree", "deploy/assemble_runtime_tree.py")
+    source, destination = tmp_path / "base", tmp_path / "tree"
+    manifest = _stand_in_base(source)
+    manifest["packages"]["only-one"] = {"only": ["/etc/os-release", "/etc/not-listed"]}
+    with pytest.raises(assembler.AssemblyFailure, match="only-one does not provide /etc/not-listed"):
+        assembler.assemble(source, destination, manifest)
+
+
+def test_only_installed_packages_with_a_name_are_taken_from_the_status_file():
+    assembler = _load_script("assemble_runtime_tree", "deploy/assemble_runtime_tree.py")
+    status = "\n\n".join((
+        "Package: kept\nStatus: install ok installed\nDescription: a: b\n continued: line\nConffiles:\n /etc/kept.conf abc",
+        "Package: removed\nStatus: deinstall ok config-files",
+        "Status: install ok installed\nDescription: nameless",
+        "Package: unpacked\nStatus: install ok unpacked",
+    ))
+    assert assembler.package_stanzas(status) == {"kept": status.split("\n\n")[0]}
+
+
+def test_the_entrypoint_refuses_to_start_without_a_command(capsys):
+    entrypoint = _load_script("entrypoint", "deploy/entrypoint.py")
+    assert entrypoint.main([]) == 2
+    assert "no command given" in capsys.readouterr().err
+
+
 def _entrypoint_run(tmp_path, statuses):
     """Run the entrypoint with its checks replaced by scripts that record and exit."""
     import subprocess
@@ -878,6 +981,30 @@ def test_a_failed_check_keeps_the_listener_from_starting(tmp_path, statuses):
     completed, marker = _entrypoint_run(tmp_path, statuses)
     assert completed.returncode == next(status for status in statuses if status)
     assert not marker.exists()
+
+
+def test_the_entrypoint_script_hands_its_own_arguments_to_main(monkeypatch, capsys):
+    """Started as a program, the command is what follows the script name, all of it."""
+    import runpy
+
+    monkeypatch.setattr(sys, "argv", [str(ENTRYPOINT), "/bin/true"])
+    with pytest.raises(SystemExit) as stopped:
+        runpy.run_path(str(ENTRYPOINT), run_name="__main__")
+    assert "no command given" not in capsys.readouterr().err
+    assert stopped.value.code != 0                      # the stand-in checks at /app do not exist here
+
+
+def test_the_assembler_script_builds_the_tree_it_is_asked_for(tmp_path):
+    import subprocess
+
+    source, destination = tmp_path / "base", tmp_path / "tree"
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps(_stand_in_base(source)), encoding="utf-8")
+    completed = subprocess.run([sys.executable, str(ASSEMBLER), "--source", str(source),
+                                "--destination", str(destination), "--manifest", str(manifest)],
+                               capture_output=True, text=True, timeout=60)
+    assert completed.returncode == 0, completed.stderr
+    assert (destination / "var/lib/dpkg/status").is_file() and (destination / "etc/passwd").is_file()
 
 
 def test_the_entrypoint_runs_the_shipped_verifiers():

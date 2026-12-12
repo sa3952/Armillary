@@ -184,8 +184,12 @@ VOC_SOURCE_VERIFICATION = {
               _VOC_NOT_CONSULTED),
     ),
     "consequence": (
-        "method_status cannot be raised to adopted until the attribution is "
-        "settled against a named edition"
+        "the method is adopted with its attribution stated as unresolved: the rule's "
+        "name carries no author and says modern, which the adoption rests on; Sahl's "
+        "two-way statement is cited and not computed, because at degree level it adds "
+        "no case (the Moon is the fastest body, so a planet closing on her is one she "
+        "closes on) and it names no sign boundary or orb, so any horizon would be this "
+        "site's own"
     ),
 }
 

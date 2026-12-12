@@ -132,7 +132,7 @@ FORBIDDEN_EXECUTABLES = frozenset({
 })
 EXPECTED_IMAGE_ENVIRONMENT = {
     "LANG": "C.UTF-8",
-    "PYTHON_VERSION": "3.15.2",
+    "PYTHON_VERSION": "3.15.3",
     "CLASSICAL_ASTROLOGY_REQUIRE_FRONTEND_RELEASE": "1",
     "PYTHONFAULTHANDLER": "1",
     "PYTHONUNBUFFERED": "1",
@@ -467,7 +467,7 @@ def _inventory_image(image: str, platform: str | None) -> dict[str, Any]:
             f"of which forbidden={sorted(FORBIDDEN_PACKAGES & unexpected)}"
         )
     if (
-        runtime["python"] != "3.15.2"
+        runtime["python"] != "3.15.3"
         or runtime["pyswisseph"] != "2.10.3.2"
         or runtime.get("machine") != MACHINE_BY_DOCKER_ARCHITECTURE.get(architecture)
     ):

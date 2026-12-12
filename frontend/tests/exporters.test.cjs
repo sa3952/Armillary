@@ -742,7 +742,6 @@ test("UTC 偏移在每一種輸出都是同一個「UTC±hh:mm」字串，不以
 // 驗算區段與收據只在「運算結果＋驗算資料」。
 test("both detail modes keep chart data across copy and every format; only the detailed one carries trace and receipt", () => {
   const { response } = fixture();
-  response.calculation_dossier.warnings.push({ code: "provisional_method_result", message: "internal-method-warning" });
   const document = Exporters.createDocument(response, [
     { id: "bodies", title: "天體", tables: [], notes: ["core-chart-data"], blocks: [] },
     {
@@ -776,7 +775,7 @@ test("both detail modes keep chart data across copy and every format; only the d
   }
   const compact = renderers.json("chart_data_only");
   const detailedJson = renderers.json("reproducibility_detail");
-  for (const internal of ["calculation_dossier", "internal-method-warning"]) {
+  for (const internal of ["calculation_dossier"]) {
     assert.ok(!compact.includes(internal), internal);
     assert.ok(detailedJson.includes(internal), internal);
   }
@@ -960,5 +959,22 @@ test("一頁摘要的收據身分：三個版本、計算模式與出生時刻�
     const precision = Exporters.inputAssumptionEntries(document).find((entry) => entry.key === "birth_time_precision");
     assert.equal(precision.code, response.birth_time_sensitivity.precision);
     assert.ok(lines.includes(Exporters.inputAssumptionText(precision)), `${relative} 出生時刻把握程度`);
+  }
+});
+
+test("provisional_method_result 只對明列的方法在「運算結果」省略；清單目前是空的，每個方法每種格式、兩種模式都帶著", () => {
+  assert.deepEqual([...Exporters.HIDDEN_PROVISIONAL_MODULES], []);
+  const { response } = fixture();
+  response.calculation_dossier.warnings.push(
+    { code: "provisional_method_result", message: "shown-formerly-hidden", params: { module: "void_of_course" } },
+    { code: "provisional_method_result", message: "shown-unlisted", params: { module: "a_future_provisional_method" } },
+    { code: "provisional_method_result", message: "shown-no-module" },
+  );
+  const document = Exporters.createDocument(response, []);
+  for (const format of ["json", "csv", "md", "txt"]) {
+    const compact = Exporters.buildDownloadArtifact(document, format, "chart_data_only").content;
+    for (const message of ["shown-formerly-hidden", "shown-unlisted", "shown-no-module"]) assert.ok(compact.includes(message), `${format} 漏掉 ${message}`);
+    const detailed = Exporters.buildDownloadArtifact(document, format, "reproducibility_detail").content;
+    for (const message of ["shown-formerly-hidden", "shown-unlisted", "shown-no-module"]) assert.ok(detailed.includes(message), `${format} 驗算模式漏掉 ${message}`);
   }
 });

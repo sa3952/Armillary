@@ -478,6 +478,52 @@ def tls12_signature_case(hostname: str, *, address: str | None = None) -> bool:
     return ordinary is True and all(result is False for result in weak)
 
 
+HYBRID_GROUP = "X25519MLKEM768"
+
+
+def _tls13_handshake(address: str, server_name: str, *arguments: str) -> str | None:
+    """What `openssl s_client` prints for a TLS 1.3 handshake; "" when the handshake fails and None when the client
+    cannot run."""
+    try:
+        done = subprocess.run(["openssl", "s_client", "-connect", address, "-servername", server_name, "-tls1_3",
+                               *arguments], input="", capture_output=True, text=True, timeout=30, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done.returncode == 0 else ""
+
+
+def _tls13_group(address: str, server_name: str, *arguments: str) -> str | None:
+    """The key-exchange group of the handshake.  OpenSSL 3.5 and later name a hybrid group on the "Negotiated"
+    line; a classical one is the temporary key."""
+    printed = _tls13_handshake(address, server_name, *arguments)
+    if printed is None: return None
+    for line in printed.splitlines():
+        for label in ("Negotiated TLS1.3 group:", "Peer Temp Key:", "Server Temp Key:"):
+            if line.startswith(label):
+                return line[len(label):].split(",")[0].strip()
+    return ""
+
+
+def certificate_ecdsa_p384_case(hostname: str, *, address: str | None = None) -> bool:
+    """The edge's certificate key is ECDSA P-384: under TLS 1.3 it signs with ecdsa_secp384r1_sha384, which binds
+    the curve, and the key is 384 bits."""
+    family: tuple[str, ...] = ()
+    if address is None: address, family = _ROUTE.openssl_target(hostname)
+    printed = _tls13_handshake(address, hostname, *family) or ""
+    lines = {line.strip() for line in printed.splitlines()}
+    return {"Peer signature type: ecdsa_secp384r1_sha384", "Server public key is 384 bit"} <= lines
+
+
+def tls13_hybrid_key_exchange_case(hostname: str, *, address: str | None = None) -> bool:
+    """A client that offers the hybrid post-quantum group gets it, and one that offers only X25519 still gets in
+    (the edge's ssl_ecdh_curve).  A client that cannot run proves nothing."""
+    family: tuple[str, ...] = ()
+    if address is None: address, family = _ROUTE.openssl_target(hostname)
+    hybrid = _tls13_group(address, hostname, *family, "-groups", f"{HYBRID_GROUP}:X25519")
+    classical = _tls13_group(address, hostname, *family, "-groups", "X25519")
+    return hybrid == HYBRID_GROUP and classical == "X25519"
+
+
 def verify(base_url: str, *, approved_hostname: str | None = None, noindex: bool = False) -> dict[str, object]:
     """Every live case against the edge; `noindex` expects the staging rendering's header."""
     base_url = validate_base_url(base_url, approved_hostname=approved_hostname)
@@ -492,6 +538,9 @@ def verify(base_url: str, *, approved_hostname: str | None = None, noindex: bool
     cases["edge_noindex_as_rendered"] = status == 200 and _robots_noindex(headers) is noindex
     cases["hsts"] = hsts_is_sufficient(headers.get("Strict-Transport-Security", ""))
     cases["tls12_signs_with_sha256_or_stronger"] = tls12_signature_case(urlparse(base_url).hostname or "")
+    cases["tls13_hybrid_post_quantum_key_exchange"] = tls13_hybrid_key_exchange_case(
+        urlparse(base_url).hostname or "")
+    cases["certificate_ecdsa_p384"] = certificate_ecdsa_p384_case(urlparse(base_url).hostname or "")
     cases.update(_public_cache_cases(base_url, page, headers))
     cases.update(_public_discovery_cases(base_url, page))
     cases.update(_canonical_host_cases(base_url))
@@ -504,7 +553,7 @@ def verify(base_url: str, *, approved_hostname: str | None = None, noindex: bool
     # Readiness is the container health check's; the edge answers it 404 itself.
     for path in ("/openapi.json", "/api/runtime-health", "/api/health/ready"):
         cases[path] = _request(base_url + path)[0] == 404
-    return {"schema_version": 7, "edge_noindex": noindex,
+    return {"schema_version": 8, "edge_noindex": noindex,
             "result": "pass" if all(cases.values()) else "fail", "cases": cases, "base_url_recorded": False}
 
 

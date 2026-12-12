@@ -324,3 +324,182 @@ def test_an_unreadable_commit_time_stops_before_materializing_or_building(tmp_pa
     assert materialized == []
     assert all(command[0] == "git" for command, _cwd in commands)
     assert not (tmp_path / "evidence").exists()
+
+
+@pytest.mark.parametrize("platform", ("linux", "linux/amd64/v8/x", "linux//v8", "/amd64", "linux/"))
+def test_platform_contract_names_a_malformed_platform_syntax(platform):
+    with pytest.raises(ValueError, match="unsupported Docker platform syntax"):
+        module.platform_contract(platform)
+
+
+def _run_revision(monkeypatch, *, head, status):
+    def run(command, **kwargs):
+        return type("Completed", (), {"stdout": head if command[1] == "rev-parse" else status})()
+
+    monkeypatch.setattr(module, "_run", run)
+
+
+@pytest.mark.parametrize(("head", "status", "require_clean", "refusal"), (
+    ("a" * 40 + "\n", "", True, None),
+    ("a" * 40 + "\n", " M file\n", False, None),
+    ("a" * 40 + "\n", " M file\n", True, "clean checkout"),
+    ("a" * 39 + "\n", "", False, "exact Git revision"),
+    ("A" * 40 + "\n", "", False, "exact Git revision"),
+    ("\n", "", False, "exact Git revision"),
+))
+def test_a_release_capable_build_needs_an_exact_revision_and_a_clean_checkout(
+    tmp_path, monkeypatch, head, status, require_clean, refusal,
+):
+    _run_revision(monkeypatch, head=head, status=status)
+    if refusal is None:
+        assert module._revision(tmp_path, require_clean) == "a" * 40
+    else:
+        with pytest.raises(module.BuildTransactionFailure, match=refusal):
+            module._revision(tmp_path, require_clean)
+
+
+def test_the_builder_resolves_the_repository_it_lives_in_and_describes_itself(monkeypatch, capsys):
+    import sys
+
+    assert (module.PROJECT_ROOT / "deploy/Dockerfile").is_file()
+    monkeypatch.setattr(sys, "argv", ["build_release_image.py", "--help"])
+    with pytest.raises(SystemExit) as stop:
+        module.main()
+    assert stop.value.code == 0
+    assert module.__doc__.split("\n\n")[0].replace("\n", " ") in " ".join(capsys.readouterr().out.split())
+
+
+def test_the_command_exits_one_with_the_failure_and_zero_with_the_receipt(tmp_path, monkeypatch, capsys):
+    import sys
+
+    arguments = ["build_release_image.py", "--image", "fixture:latest", "--platform", "linux/amd64",
+                 "--purpose", "diagnostic", "--evidence-dir", str(tmp_path / "evidence")]
+    monkeypatch.setattr(sys, "argv", arguments)
+
+    def refuse(**kwargs):
+        raise module.BuildTransactionFailure("no")
+
+    monkeypatch.setattr(module, "build_image", refuse)
+    assert module.main() == 1 and "RELEASE BUILD FAILED: no" in capsys.readouterr().err
+    monkeypatch.setattr(module, "build_image", lambda **kwargs: {
+        "source_revision": "a" * 40, "purpose": "diagnostic", "image_id": "sha256:" + "b" * 64})
+    assert module.main() == 0 and "RELEASE BUILD COMPLETE revision=" + "a" * 40 in capsys.readouterr().out
+
+
+def test_the_command_run_as_a_script_exits_non_zero_when_the_build_is_refused(tmp_path):
+    import subprocess
+    import sys
+
+    completed = subprocess.run(
+        [sys.executable, "-m", "scripts.verification.build_release_image", "--image", "fixture:latest",
+         "--platform", "linux/riscv64", "--purpose", "diagnostic", "--evidence-dir", str(tmp_path / "evidence")],
+        cwd=module.PROJECT_ROOT, capture_output=True, text=True, check=False, timeout=60)
+    assert completed.returncode == 1 and "RELEASE BUILD FAILED" in completed.stderr, completed
+
+
+def _diagnostic_build(tmp_path):
+    return module.build_image(
+        source_root=tmp_path / "source", image="fixture:latest", platform="linux/amd64",
+        purpose="diagnostic", publication_receipt=None, evidence_dir=tmp_path / "evidence",
+        require_clean=False)
+
+
+def test_a_build_refuses_an_existing_evidence_directory_and_an_unverifiable_context(tmp_path, monkeypatch):
+    revision = "a" * 40
+    _fake_build(monkeypatch, module, revision=revision, labels={
+        "org.opencontainers.image.revision": revision,
+        "org.projectarmillary.publication.status": "provisional_unpublished"})
+    (tmp_path / "evidence").mkdir()
+    with pytest.raises(module.BuildTransactionFailure, match="evidence destination already exists"):
+        _diagnostic_build(tmp_path)
+    (tmp_path / "evidence").rmdir()
+
+    def broken(_root):
+        raise module.DockerContextFailure("sensitive path admitted")
+
+    monkeypatch.setattr(module, "verify_context", broken)
+    with pytest.raises(module.BuildTransactionFailure, match="build context: sensitive path admitted"):
+        _diagnostic_build(tmp_path)
+
+
+@pytest.mark.parametrize(("inspection", "refusal"), (
+    ("[]", "cannot bind the build to the built image"),
+    ('[{"Config": {"Labels": null}}]', "cannot bind the build to the built image"),
+    ('[{"Id": "sha256:' + "b" * 64 + '", "Config": {"Labels": null}}]', "not this build's"),
+))
+def test_an_image_that_cannot_be_inspected_or_carries_no_labels_is_refused_by_name(
+    tmp_path, monkeypatch, inspection, refusal,
+):
+    revision = "a" * 40
+    commands = _fake_build(monkeypatch, module, revision=revision, labels={})
+    fake_run = module._run
+
+    def run(command, **kwargs):
+        completed = fake_run(command, **kwargs)
+        if command[:3] == ["docker", "image", "inspect"]:
+            completed.stdout = inspection
+        return completed
+
+    monkeypatch.setattr(module, "_run", run)
+    with pytest.raises(module.BuildTransactionFailure, match=refusal):
+        _diagnostic_build(tmp_path)
+    assert commands
+
+
+def test_the_isolated_release_builder_has_a_random_name_and_must_be_removed(tmp_path, monkeypatch):
+    revision = "a" * 40
+    commands = _fake_build(monkeypatch, module, revision=revision, labels={
+        "org.opencontainers.image.revision": revision,
+        "org.projectarmillary.publication.status": "published_anonymously_reachable"})
+    monkeypatch.setattr(module, "publication_status_for_build", lambda **_kwargs: "published_anonymously_reachable")
+    fake_run = module._run
+
+    def run(command, **kwargs):
+        completed = fake_run(command, **kwargs)
+        if command[:3] == ["docker", "buildx", "rm"]:
+            completed.returncode = 1
+        return completed
+
+    monkeypatch.setattr(module, "_run", run)
+    with pytest.raises(module.BuildTransactionFailure, match="cannot remove isolated builder armillary-release-"):
+        module.build_image(
+            source_root=tmp_path / "source", image="fixture:latest", platform="linux/amd64",
+            purpose="release-candidate", publication_receipt=tmp_path / "receipt.json",
+            evidence_dir=tmp_path / "evidence")
+    create = next(command for command, _ in commands if command[:3] == ["docker", "buildx", "create"])
+    assert len(create[create.index("--name") + 1]) == len("armillary-release-") + 16
+
+
+def test_the_wheelhouse_is_refused_for_an_unsupported_base_a_broken_lock_or_a_missing_backend(tmp_path, monkeypatch):
+    _fake_download(monkeypatch, WHEELS)
+    for dockerfile in ("FROM scratch\n", "FROM python:3.15.2-slim-bookworm@sha256:" + "a" * 64 + "\n"):
+        context = _wheelhouse_context(tmp_path / str(abs(hash(dockerfile))))
+        (context / "deploy/Dockerfile").write_text(dockerfile, encoding="utf-8")
+        with pytest.raises(module.BuildTransactionFailure, match="no supported pinned Python base"):
+            module.prepare_wheelhouse(context, "linux/amd64")
+    context = _wheelhouse_context(tmp_path / "unpinned")
+    (context / "deploy/requirements.lock").write_text("alpha>=1.0\n", encoding="utf-8")
+    with pytest.raises(module.BuildTransactionFailure):
+        module.prepare_wheelhouse(context, "linux/amd64")
+    context = _wheelhouse_context(tmp_path / "no-wheel")
+    lock = context / "deploy/build-requirements.lock"
+    lock.write_text("".join(line for line in lock.read_text(encoding="utf-8").splitlines(keepends=True)
+                            if not line.startswith("wheel==") and "wheel" not in line.split("--hash")[0]),
+                    encoding="utf-8")
+    with pytest.raises(module.BuildTransactionFailure, match="exactly one setuptools and one wheel"):
+        module.prepare_wheelhouse(context, "linux/amd64")
+
+
+def test_two_wheels_of_one_locked_entry_do_not_stand_in_for_a_missing_one(tmp_path, monkeypatch):
+    context = _wheelhouse_context(tmp_path)
+    twin = b"alpha twin wheel"
+    lock = context / "deploy/requirements.lock"
+    alpha = f"--hash=sha256:{_sha256(WHEELS['alpha-1.0-py3-none-any.whl'])}"
+    lock.write_text(lock.read_text(encoding="utf-8").replace(
+        alpha, f"{alpha} \\\n    --hash=sha256:{_sha256(twin)}"), encoding="utf-8")
+    # Three files for three locked entries, but the wheel is missing and alpha is there twice.
+    _fake_download(monkeypatch, {"alpha-1.0-py3-none-any.whl": WHEELS["alpha-1.0-py3-none-any.whl"],
+                                 "alpha-1.0-py2.py3-none-any.whl": twin,
+                                 "setuptools-84.0.0-py3-none-any.whl": WHEELS["setuptools-84.0.0-py3-none-any.whl"]})
+    with pytest.raises(module.BuildTransactionFailure, match="exactly one wheel per locked entry"):
+        module.prepare_wheelhouse(context, "linux/amd64")

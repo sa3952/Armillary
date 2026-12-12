@@ -187,20 +187,10 @@ class HouseSystemUnavailableError(Exception):
         super().__init__(message)
 
 
-def _has_duplicate_cusps(cusps: tuple[float, ...], tolerance: float = 1e-7) -> bool:
-    normalized = [cusp % 360.0 for cusp in cusps]
-    for index, left in enumerate(normalized):
-        for right in normalized[index + 1:]:
-            difference = abs((left - right + 180.0) % 360.0 - 180.0)
-            if difference < tolerance:
-                return True
-    return False
-
-
 def _has_invalid_cusp_cycle(
     cusps: tuple[float, ...], tolerance: float = 1e-7
 ) -> bool:
-    """Reject distinct cusp lists that wind around the zodiac more than once."""
+    """Reject cusp lists with a zero-width (duplicate) house or that wind around the zodiac more than once."""
 
     normalized = [cusp % 360.0 for cusp in cusps]
     spans = [
@@ -267,9 +257,7 @@ def compute_houses(house_system_code: str, jd_ut: float, location, ctx, trace: T
         )
     except swe.Error as exc:
         raise refusal(reason_code="swiss_house_fallback_rejected") from exc
-    if code != "W" and (
-        _has_duplicate_cusps(cusps) or _has_invalid_cusp_cycle(cusps)
-    ):
+    if code != "W" and _has_invalid_cusp_cycle(cusps):
         raise refusal(
             reason="十二宮宮頭未形成單一、依序且完整的黃道分割（含反向排列的宮頭循環；本產品拒收，不宣稱數學上不可用）",
             reason_code="degenerate_cusp_cycle_rejected",

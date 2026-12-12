@@ -9,13 +9,13 @@
     {
       "executable": false,
       "path": ".github/workflows/production-amd64.yml",
-      "sha256": "86e553882b65fc4e8ada8417401048f75a7c0fc244512b91301fe42447051205",
+      "sha256": "ff0d3c7b162140e4b42ec1e552073ed7a233d5dbb0af62241dd02dd3dd96aafe",
       "size_bytes": 3457
     },
     {
       "executable": false,
       "path": ".github/workflows/tests.yml",
-      "sha256": "691c1bbfadb87431db2205fe9df5e695b23316d23d4abb88f4cd803856b508f2",
+      "sha256": "b5d1125f7b97a0e8d7c043045e61262fc66e8f7c35ea14fe1087aa3ed939b711",
       "size_bytes": 1200
     },
     {
@@ -63,7 +63,7 @@
     {
       "executable": false,
       "path": "SOURCE_EXPORT.json",
-      "sha256": "f5bbaa8a4dca7bdb87ad34958244dc102c007410317f8cf1c590b34bb99308dd",
+      "sha256": "633d73c11c96f13697a4ea8425d2bc0c5233134c3d0709a7dacea92336149f9e",
       "size_bytes": 136
     },
     {
@@ -93,26 +93,26 @@
     {
       "executable": false,
       "path": "backend/app/annual_pipeline.py",
-      "sha256": "4fc64494a6520a00b090433f557e2b4fd102c6b314d00781a49bcb50bb2f682a",
-      "size_bytes": 34350
+      "sha256": "9e72e149b8e216a9c995a3afd610eba918654996307a5e6dfae33c534c12ace0",
+      "size_bytes": 34559
     },
     {
       "executable": false,
       "path": "backend/app/annual_projection.py",
-      "sha256": "8c093a06ca77d1eb10f49f410dff3e6ae8445c4af98881fda3195c209e933037",
-      "size_bytes": 23392
+      "sha256": "0f0314de4f789b9e7fb4ee29d0ca8785bccd06dc1f5614288d53aacb1bf63ab9",
+      "size_bytes": 23412
     },
     {
       "executable": false,
       "path": "backend/app/annual_samples.py",
-      "sha256": "5552d6fd4f5672e177a097f3f7501473b7382f492cfdca28603d16f3aea9da54",
-      "size_bytes": 5843
+      "sha256": "d681b1e97f4c8ce110b8d754d38b4f569c7ed003c6c17719a8de6cdcb8c0dc1c",
+      "size_bytes": 5888
     },
     {
       "executable": false,
       "path": "backend/app/annual_techniques.py",
-      "sha256": "e2e1411cbb2474bbd2ea640621c24f4db484ad33722cb0b5e958bb187c50211f",
-      "size_bytes": 28443
+      "sha256": "f8acf5fd7812cb2fe60680809528f5a358c947488385865213f542dc9472a00b",
+      "size_bytes": 29388
     },
     {
       "executable": false,
@@ -123,19 +123,19 @@
     {
       "executable": false,
       "path": "backend/app/chart_astronomy.py",
-      "sha256": "de83a1bfb8b124a0378ffd6885ce334ffe8ebbf99ba6a09cee9eaf7b427c9a90",
-      "size_bytes": 34069
+      "sha256": "4ac5f0a13d13b6a042e77d4a174c6bf65e4151bfb609fb9d87cc53ae6ab80e1e",
+      "size_bytes": 33874
     },
     {
       "executable": false,
       "path": "backend/app/chart_methods.py",
-      "sha256": "2e7c782ee71f103f3a1061542239520c710b888128cd29536ff0fc92c7454314",
-      "size_bytes": 36902
+      "sha256": "40e774da0980a8eff9603a00248d76b3ccba8ab511668d5a695b138b547ecca8",
+      "size_bytes": 36963
     },
     {
       "executable": false,
       "path": "backend/app/chart_pipeline.py",
-      "sha256": "1df0a93832abf702115cb65fba3818806dfb8cf7ba15168a35ac284838b4d0c6",
+      "sha256": "dde3edd7e074d58e59e0b4358bd5dbf1410c5fb7e4d803e9a22df358027b1508",
       "size_bytes": 17242
     },
     {
@@ -177,14 +177,14 @@
     {
       "executable": false,
       "path": "backend/app/core/aspects.py",
-      "sha256": "2f9d33d370f0d7032e59d79791ad03e6bc55f54bfb87fb6d38ed4c90864f95a3",
-      "size_bytes": 66015
+      "sha256": "ca4af9e6b5a9e03159b6f6e3ec4e7a0c9f5c87746b2934bf6d07bf50fdafc8a2",
+      "size_bytes": 66038
     },
     {
       "executable": false,
       "path": "backend/app/core/birth_time_sensitivity.py",
-      "sha256": "781729c3800a53b4bc0e7ae2b3df9fedcb76a4d3b2a555627fca7690a6f90c13",
-      "size_bytes": 84869
+      "sha256": "463539373a2364ab553978943ec32fe5358133fdf49d00337c9292b48c7bd75d",
+      "size_bytes": 84672
     },
     {
       "executable": false,
@@ -225,8 +225,8 @@
     {
       "executable": false,
       "path": "backend/app/core/decennials.py",
-      "sha256": "54597811007cb6d788d600473c4b24a77a12be600fcdcef26a67b2e21c679ea0",
-      "size_bytes": 19026
+      "sha256": "f7144acba0bfc585c41f4393db3315979bd0c7c4a598d53daf07e13a5a8678e4",
+      "size_bytes": 18851
     },
     {
       "executable": false,
@@ -255,20 +255,20 @@
     {
       "executable": false,
       "path": "backend/app/core/dossier.py",
-      "sha256": "6ce0e14fac8639b0939b6a4973a12e91d42f7a858636e84efa38a28eaa36177b",
+      "sha256": "b9b338e1af030f8b25342473837b3d7540f935617fb2ec5bba906d2802ddd2eb",
       "size_bytes": 50535
     },
     {
       "executable": false,
       "path": "backend/app/core/dossier_warnings.py",
-      "sha256": "95a2005476b22708e4f44ea6d8d33844ae795b3499b0f43bcae15ae00b82ce77",
-      "size_bytes": 51979
+      "sha256": "57a444cbeae189db45f3a5a38ff562884bad2457f2bf8226b19c794037512db0",
+      "size_bytes": 51956
     },
     {
       "executable": false,
       "path": "backend/app/core/essential_dignities.py",
-      "sha256": "79752838a223f867d9701f2f66f92aa14fb13d66ac1fabb0d1dc37042b82313a",
-      "size_bytes": 39698
+      "sha256": "0ddde77d82c5c95c1199cb827cae37403e6c9430d9ec2a7c5f3710dea0f4e41d",
+      "size_bytes": 39695
     },
     {
       "executable": false,
@@ -285,14 +285,14 @@
     {
       "executable": false,
       "path": "backend/app/core/fixed_stars.py",
-      "sha256": "8cf4299f5f545dafd5642e0a9d1d5a8c36a596fa3260db10c8aff2d07597c97f",
-      "size_bytes": 13544
+      "sha256": "888c0aa9f96816821b226b9694d4797c0fee80d7a430f6a427751420e603a4da",
+      "size_bytes": 13411
     },
     {
       "executable": false,
       "path": "backend/app/core/formatting.py",
-      "sha256": "d23eb7053c4f3226f80222f1a4f80f97362d4815d4ca1126b5e559ab92de9f3c",
-      "size_bytes": 11324
+      "sha256": "9a1182a216a78424151f21de451c6106aa90faa162c5eb93fc8c5d75cdcf59d7",
+      "size_bytes": 11812
     },
     {
       "executable": false,
@@ -315,14 +315,14 @@
     {
       "executable": false,
       "path": "backend/app/core/house_placements.py",
-      "sha256": "f01194efd7241bb16873c2950b27de52a391a77615cdc12fd122562acbc17df9",
-      "size_bytes": 10438
+      "sha256": "d533a815b3e89520e0af7c87f05694ea33e4a5e3c48ad3076f08365be1f1b6fa",
+      "size_bytes": 10384
     },
     {
       "executable": false,
       "path": "backend/app/core/houses.py",
-      "sha256": "47b1a0dad4272c7cf965eac53215d4ca3209231c77548ca57a433af193acbf39",
-      "size_bytes": 30703
+      "sha256": "ddc09c9182d3ff00846b7b2c3fbc7baf2ff4a0251bf74e4f4f9d7eb8fc9bc978",
+      "size_bytes": 30305
     },
     {
       "executable": false,
@@ -345,14 +345,14 @@
     {
       "executable": false,
       "path": "backend/app/core/lunar_mansions.py",
-      "sha256": "5bcbf9738e102136a69680b57e84351cd806c88e9884c8e85bdbe6049cab594b",
-      "size_bytes": 12725
+      "sha256": "c345215cda3c67d4f4fee7805487c663e919c2d04fc6c81cb7e1fbd8cb87eb0f",
+      "size_bytes": 12732
     },
     {
       "executable": false,
       "path": "backend/app/core/method_status.py",
-      "sha256": "e87d8b766b633fe779b3d759bff0631c0f65c19523404819ac1614f8cc1e5a81",
-      "size_bytes": 9937
+      "sha256": "1dbb5ad1bd12c6738d5ac0ddb3e963e681b2bdd3c9408c5c945952c2a193397c",
+      "size_bytes": 9869
     },
     {
       "executable": false,
@@ -363,20 +363,20 @@
     {
       "executable": false,
       "path": "backend/app/core/monthly_profections.py",
-      "sha256": "cca58ada17fb155e237547ecec3583165df6f6c8ef586c139807b4bc73e26e87",
-      "size_bytes": 10776
+      "sha256": "93203bc40cc7f53a5287de34b4e02fcb52aa5d5ba4aabf9b3586745833b585ac",
+      "size_bytes": 14055
     },
     {
       "executable": false,
       "path": "backend/app/core/moon.py",
-      "sha256": "5f84daf6805a43ddcbc8f994feec1af866cb0ec872c024ddd4d2ae5ccdf710c0",
-      "size_bytes": 44799
+      "sha256": "eb327108d119dd9af389c09e6cfcd1ffc7edab6cfbfc28d1601307bf655b6ef3",
+      "size_bytes": 45139
     },
     {
       "executable": false,
       "path": "backend/app/core/moon_application_sequence.py",
-      "sha256": "81b80abd09c66896f7277b0ee502b71e5052a7f0a4f7e4f369f87753bf199cd5",
-      "size_bytes": 10394
+      "sha256": "0ed7fdc8f8bfff6faef2412fc4b931ec7d2f7dde53372aeecc28520fbc28c212",
+      "size_bytes": 10393
     },
     {
       "executable": false,
@@ -441,8 +441,8 @@
     {
       "executable": false,
       "path": "backend/app/core/solar_phase.py",
-      "sha256": "ad40cd585996b3eec525c74a75a624563a400d1a90983a50a4871a9c052ea5bd",
-      "size_bytes": 38446
+      "sha256": "07b70220134d9d1d1c1c3eb5a61298ca102634f8bcbe8c105d84696cda2518c2",
+      "size_bytes": 38343
     },
     {
       "executable": false,
@@ -453,14 +453,14 @@
     {
       "executable": false,
       "path": "backend/app/core/time_conversion.py",
-      "sha256": "76026b9c2bbef9fce7442cd5cc28cb76c19d2dfdc7a36e94d084342e3fd0ccd3",
-      "size_bytes": 7645
+      "sha256": "7b7191762d6e287d8bd55c82e9dcb09e5e804cc563c521ca3702d3a0bcc7c53d",
+      "size_bytes": 7477
     },
     {
       "executable": false,
       "path": "backend/app/core/time_utils.py",
-      "sha256": "9f74bf5019ce2047f3511117ecb5b18de9482e4cae48300ddf65362a89ed2f0c",
-      "size_bytes": 89131
+      "sha256": "a6bf7aed6dda0e7db92f485e916ae9db5f8a3da5ed026dab7475744ea21522bc",
+      "size_bytes": 88625
     },
     {
       "executable": false,
@@ -477,8 +477,8 @@
     {
       "executable": false,
       "path": "backend/app/core/year_boundary.py",
-      "sha256": "a8897664a49f2df623b3a210ee25541fbe9aaa151b88c12719405f7802ed8283",
-      "size_bytes": 23382
+      "sha256": "62467f7d1ae676c5fe5efd64e7c63f923908516ffabf4d26ca770c76f43fced1",
+      "size_bytes": 23300
     },
     {
       "executable": false,
@@ -507,7 +507,7 @@
     {
       "executable": false,
       "path": "backend/app/frontend_release.py",
-      "sha256": "a4ca5b2483c4a0940de327e236f7346481154d62f9ba51ad007935f15ca7934d",
+      "sha256": "c0f23d20fa08bfcc3a87ab326ab1bac873bee01a4ca32d99c0975a33d0ac3be7",
       "size_bytes": 16562
     },
     {
@@ -591,8 +591,8 @@
     {
       "executable": false,
       "path": "backend/app/schemas.py",
-      "sha256": "9f5944434aa8ebb93dbd8cf38f6a1d3ec50253ae86b29eeb46709dcb6e31b8f3",
-      "size_bytes": 10553
+      "sha256": "58f5f7705a2216ae0257a173818cdbdb68a50b5030891b761fc1bf3e159c409a",
+      "size_bytes": 11071
     },
     {
       "executable": false,
@@ -669,13 +669,13 @@
     {
       "executable": false,
       "path": "backend/requirements-dev.lock",
-      "sha256": "271b66a012d849d73dae9d196d3709999fda81fb01c5ee9da3a097067f3ff017",
+      "sha256": "c2ff3cde9fe71ab4fab313a890d479975c5f1cf390884e35f204fc32314dcaa7",
       "size_bytes": 48845
     },
     {
       "executable": false,
       "path": "backend/requirements-dev.txt",
-      "sha256": "2d1aa44c8a06da077d9c71be77f58d4d62a8ebce7d68db8c46f29e2706b08e0a",
+      "sha256": "c36078eb3653ff1f7a557af962c289225d5e7f59e9f85fa50db1b38b03caa2b8",
       "size_bytes": 920
     },
     {
@@ -687,7 +687,7 @@
     {
       "executable": false,
       "path": "backend/requirements-tooling.lock",
-      "sha256": "23022747aa8d2b3f825cad0ecc5afc8e9bd4010ce169a03d9ec9f8e0ace9f55e",
+      "sha256": "4c238d9bf412b851f68343baeda704d53ffec6a3a159fba735b6d2676c0d4605",
       "size_bytes": 2118
     },
     {
@@ -699,8 +699,8 @@
     {
       "executable": false,
       "path": "deploy/Dockerfile",
-      "sha256": "987c0c7d6cd0ab251d12d38ebdd7448f82b4d8381a88689b3ee5336e685aa120",
-      "size_bytes": 17996
+      "sha256": "a902bb99349ee3b9065cc9f8e2681ed3dc2d3d4a9eed0f61500f94daa2bdbbda",
+      "size_bytes": 19386
     },
     {
       "executable": false,
@@ -717,7 +717,7 @@
     {
       "executable": false,
       "path": "deploy/build-requirements.lock",
-      "sha256": "d71fb28d7f6a4b766ebb453fddfd088c839b138e2ef3d87c320ac4bd2a61ba87",
+      "sha256": "30e4a55dbf0f717f285d26c03f21d96d880f784befa84d52ba86e2f596cc996c",
       "size_bytes": 34609
     },
     {
@@ -759,7 +759,7 @@
     {
       "executable": false,
       "path": "deploy/frontend-contract.json",
-      "sha256": "61fab66c79a6622ac5bad078d7224bcdcc46ff8d93088afe1eee22dd2c96223b",
+      "sha256": "78aca073007d8847bc97af004669e6b11d22badcf6626f60bd95d414d4bc2f54",
       "size_bytes": 112
     },
     {
@@ -795,7 +795,7 @@
     {
       "executable": false,
       "path": "deploy/requirements.lock",
-      "sha256": "befa7a26ee1ac7cd97c3e988ae52f1e2d4d2b6dbf3fd750c2fa07fa471f73df5",
+      "sha256": "bda86c0dad3dff959870804b6c91f2b2eb23dde52ea68c27b5e7536f3034441f",
       "size_bytes": 18642
     },
     {
@@ -807,8 +807,8 @@
     {
       "executable": false,
       "path": "deploy/staging/nginx-site.conf.template",
-      "sha256": "ee0d8c1263cecdb0fd735ebc01cfc401273a50974aaf792275aec282968e3a48",
-      "size_bytes": 28040
+      "sha256": "f6f68dc596e2f0a9db64b771b34e93ac18121ef698582eb66de7a96231faf210",
+      "size_bytes": 28572
     },
     {
       "executable": false,
@@ -903,25 +903,25 @@
     {
       "executable": false,
       "path": "frontend/llms-full.txt",
-      "sha256": "b2252ebc86eafc548fdbd400215dca41296e609d1b582d4e5da79a1055c5b097",
-      "size_bytes": 227502
+      "sha256": "ec36899707d6eb73c1469f87cf5d3e935f252b3a1cecd88fcc4ecfc9d8599787",
+      "size_bytes": 231491
     },
     {
       "executable": false,
       "path": "frontend/llms.txt",
-      "sha256": "f69b4b0371ee9a620669a47fe7f0e0444ad8bc592a7049fc18f67fc74305de8a",
-      "size_bytes": 22921
+      "sha256": "8c4bba9c25d46230cde90ad7c3756e2ebc3e6f801ff7a38989029a3708aafe23",
+      "size_bytes": 29950
     },
     {
       "executable": false,
       "path": "frontend/package-lock.json",
-      "sha256": "2b21a2952ba17b169758d0b26eb0c701f2de1fb46b8c98afc0a7afcec5c91781",
+      "sha256": "8608eb5a612388aeadabd34ebe272892026fb87abf04655a6ec7bb0970bff84c",
       "size_bytes": 1833
     },
     {
       "executable": false,
       "path": "frontend/package.json",
-      "sha256": "4b62f65460767a517d2823070cb55087854cdb1d5b24bb14259ee4863c6e2e2b",
+      "sha256": "0515a57de43d9d0e79823f9d7f1cf2152aa3555b0f3536555d10763ceeb86cd0",
       "size_bytes": 474
     },
     {
@@ -939,14 +939,14 @@
     {
       "executable": false,
       "path": "frontend/sitemap.xml",
-      "sha256": "9b0e67d83580bbe927791c9fdb049acb483a970777982f0a6e65f396ea9141e8",
-      "size_bytes": 6912
+      "sha256": "6aec001b40da7af1867dfb458c3bf7540e720a18ef8dac0e6f37918dde6d5cda",
+      "size_bytes": 7008
     },
     {
       "executable": false,
       "path": "frontend/surfaces.json",
-      "sha256": "057fd1cce686afe2cbaf8f017ddc4e21be34b08ec87897401f640a014d5423a9",
-      "size_bytes": 39564
+      "sha256": "330ccc08130ff7771cf9050f8f269024d7518fddbb6aa83c8d741cce7dde392a",
+      "size_bytes": 40041
     },
     {
       "executable": false,
@@ -957,8 +957,8 @@
     {
       "executable": false,
       "path": "frontend/tests/exporters.test.cjs",
-      "sha256": "226d7229ae0fb25d6921a5dbb3545ae7d4c700ca051bf078cdf717ea6a85da8e",
-      "size_bytes": 56761
+      "sha256": "72a0eef1b3bbdd18d9e1fdeec6f79f042d0ee7a0449514ac73f766be61f506f1",
+      "size_bytes": 57896
     },
     {
       "executable": false,
@@ -969,7 +969,7 @@
     {
       "executable": false,
       "path": "frontend/tests/fixtures/response-compatibility.json",
-      "sha256": "a1a17632b2364de9c1b0bd99bc9b1f0cca475b61ed8ffb242108066ef9bb692f",
+      "sha256": "5bd7cf00ee2c31395200e6bc5fb1f4ef249f8377fd81fd7f6964de785b07982a",
       "size_bytes": 999
     },
     {
@@ -987,20 +987,20 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/404.html",
-      "sha256": "0b8647e4e385974b544c12d374a334de5e0f9b56088ff9650d3187222e7ec287",
-      "size_bytes": 15610
+      "sha256": "2465feda3be437992d40d9cce15eb355f9c91413ebb1aacb609b845ecff5127c",
+      "size_bytes": 15658
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/about.html",
-      "sha256": "973615e35ef7f8271413c4d19c90e7ee341539426776993a7826628d74ce78df",
-      "size_bytes": 34825
+      "sha256": "53842c6b7bd3292112cc0aeed5ffcd97c3586077f118eaab50b6711c0516a95c",
+      "size_bytes": 34873
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/accessibility.html",
-      "sha256": "b1e2af0d545ab5a33c5988d4250b5cfb83804ddc6e19cf3050ecf1f0b78865c7",
-      "size_bytes": 24609
+      "sha256": "41519fbc1681c832f5a01a0a08faab263695f6e544af257a22a5f52fee5af4a1",
+      "size_bytes": 24657
     },
     {
       "executable": false,
@@ -1011,230 +1011,230 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/blog.html",
-      "sha256": "d5cd5a4b35a9e1904fca44e81139731aa876021a837b0d7f15a91d1b7773cb7e",
-      "size_bytes": 49238
+      "sha256": "04c8961dab91260616c253e379861782307cc16e4031f56e6c304cb6a6aa54dc",
+      "size_bytes": 49286
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/antiscia.html",
-      "sha256": "461248cf7340ba06018e6426718927aaf51a79e3710d0779f5e5a35ba6568df0",
-      "size_bytes": 105206
+      "sha256": "3ee5042800d2a7003c524e38d5cb22b0ed1ebe88b212da8a9c9da87a4756a25c",
+      "size_bytes": 106406
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/approximate-birth-hour.html",
-      "sha256": "07520247a888b876e8795cf2c3a2bf050ac9d793b4ba3e1c89f94b2a66b308d8",
-      "size_bytes": 138522
+      "sha256": "82a30eb4ac5f62eec84da77131d514416f696430aaceb993eeb0f72e4ace41fd",
+      "size_bytes": 139942
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/ascendant-coordinates.html",
-      "sha256": "c6c8bca3d487fa8e74591048dd5140b23c7a5801860a828e04e60934e11c7423",
-      "size_bytes": 70247
+      "sha256": "7d52c1791d8ee4ea940437a0e38dff2608bf0e6d0dac06da2e438f584e988ab8",
+      "size_bytes": 73099
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/birth-time-sensitivity.html",
-      "sha256": "571ee4417b550f2a7221b71906330dedde6834fff4341865db34fab9d28127f7",
-      "size_bytes": 118774
+      "sha256": "2ca2247c3e57f886f4717465f62f75447c41f4b47e4f5f35572bec173ac99ea4",
+      "size_bytes": 120744
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/black-moon-lilith-mean-true-natural.html",
-      "sha256": "f0b97ea69a93747b7b66ea82b8bb94860cf8e6652f239af85ea5194ddb7e560e",
-      "size_bytes": 162473
+      "sha256": "93025996f5075e3c8f146caf9afe5f1cee7c8a557b55671605d5b184f538ac96",
+      "size_bytes": 164700
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/chart-calculation-accuracy.html",
-      "sha256": "7ca53587818f25526d29ff4423a64e6078904682846bb1d95b7bdafa6cb97863",
-      "size_bytes": 110519
+      "sha256": "111ec0eee8d0b39dba246b667bba2185f5cc1480c87e4ab9b7165410c5ec0f8b",
+      "size_bytes": 115621
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/chart-settings-reconcile.html",
-      "sha256": "d90019ba44ef595f3c2fb3a38ca7519aafc80acb1fd39e365a89e1a594ffedd3",
-      "size_bytes": 36046
+      "sha256": "60c20f0fb8214596ea7afb96b3072b171995d91bf10ca85d93bb4698d4e1ec78",
+      "size_bytes": 38970
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/choose-astrology-chart-calculator.html",
-      "sha256": "4db35dedfb1ffbbc8ea6cf4e92418db4a3ab777f1cc494324ce2f058172f2087",
-      "size_bytes": 55635
+      "sha256": "7e5ed0b7cab5c7cb750311612e632670b4d534ac8d97a6e81c5c0002aa663bc9",
+      "size_bytes": 57909
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/combustion-under-beams-cazimi.html",
-      "sha256": "ce3d6a63c48ec8a11fa23b325cabde6394d11d253f9828e7becff7281a5042d8",
-      "size_bytes": 149047
+      "sha256": "278c4a8f79f5748488b59bc67ea55743f945cb9403f6293b3294ceb5f049217a",
+      "size_bytes": 150948
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/day-or-night-chart.html",
-      "sha256": "ad3fcc1326db89b4fd3cc6f7bf08e71b5ffc39713b7bf43c9b3bd617fbcbf6a6",
-      "size_bytes": 58199
+      "sha256": "9d5871a62a456d5cd13843d26956bd81d934dd00437194aedd2b52e731515198",
+      "size_bytes": 60547
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/dodecatemoria.html",
-      "sha256": "3c42ade26b794fefb7faec178bbc9834a5cfee7c303b4f41a41faae13d223138",
-      "size_bytes": 181126
+      "sha256": "da81b41bc3c4635da12137890523dbf16a75d353bfc138f4a596b1116cb87786",
+      "size_bytes": 183471
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/firdaria-night-node-order.html",
-      "sha256": "592d39028035499802197c76f1bed796619df9dac101d73ff1d8e736d238bca4",
-      "size_bytes": 83094
+      "sha256": "6eec70bc7a46603b172d7cec22ac0a1326b95e0452d17feae6f4e6c8ce345b57",
+      "size_bytes": 84360
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/four-bounds-tables.html",
-      "sha256": "e1d88502c2b356abee26df7fbe66b0fe90f41c8e8c746c4fea087480c02bed7c",
-      "size_bytes": 168730
+      "sha256": "8754dd96bb466c7e2c972dd049ea635dd0d153d9c0371a79f53b65f7d1eeedd3",
+      "size_bytes": 170658
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/geocentric-vs-topocentric-moon.html",
-      "sha256": "d91dc3b8e0ab1c28515f2744a89a5818055bb14ed4e60c2073b63247351df462",
-      "size_bytes": 98023
+      "sha256": "832c448df6f59baa95d8c4e7dcd39ec5019dc28cca1415f4bd993fb77bf1aa64",
+      "size_bytes": 100685
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/hong-kong-birth-time.html",
-      "sha256": "c4da7e1d6ccfede95a5a5a98ff121c30fe5b0da260ef908e31249dbcf873ea51",
-      "size_bytes": 181962
+      "sha256": "33b43512e6a85411e533e7297e2d24a7ff8167d2d2c5880e12962ab9c9cac113",
+      "size_bytes": 183859
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/house-systems-explained.html",
-      "sha256": "dc4b47d67f0e2b588c5dea6d0d57b7712a42d697fb081f2bf0ea648ef3268d70",
-      "size_bytes": 433265
+      "sha256": "25769fb6792faf9e18b8c9a0929dfc2b940f6a78b52c521600dc5dfdd1408b36",
+      "size_bytes": 434490
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/lot-of-fortune-formula.html",
-      "sha256": "2519b792bb4d3993febce99fb8b426fff1bb0ed5296d8ea0dc29d2b288f9dd9d",
-      "size_bytes": 86594
+      "sha256": "546cc1c2333c6f2edcc452b7c8a0cb0109f5e268ca9f71ccfe1a5765dabb3d6e",
+      "size_bytes": 88476
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/lunar-mansions.html",
-      "sha256": "5fcd69b77f4b5c761f55166051de3c2b5e4e4c24e57136441cd861669d0ea330",
-      "size_bytes": 137790
+      "sha256": "7ec4444cd7f26ae68736f8c352addc4108a113e49388b35187963a240ad87138",
+      "size_bytes": 139685
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/macau-birth-time.html",
-      "sha256": "072e0e055a1a3156cac2e7083f27266b1bccc4a6a1ba1af228bf4eae312b4d03",
-      "size_bytes": 112373
+      "sha256": "203eba0c0e214b3c6590a69e73de515f8e712d6acbb7085db4538702b8e26e72",
+      "size_bytes": 114270
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/mean-vs-osculating-node.html",
-      "sha256": "4a4405f47963e793ecfd53b6ec7032781ac856e5ba2c647b08a7bcebac4bee04",
-      "size_bytes": 133202
+      "sha256": "d9207bf42dbe620ccd5e5ea8731f637d15a1fce3e2f01a8e1877b5be99208e19",
+      "size_bytes": 135411
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/mercury-retrograde-2026.html",
-      "sha256": "1926a53a87a16bae43cd3c800b55c095573ebe4e695b4b3caf515d4ee35b31a5",
-      "size_bytes": 157017
+      "sha256": "e33ccd008346a48e3e4c4d4f042c46edcd2d5a65a450d47d59804212783442a0",
+      "size_bytes": 159228
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/mercury-station-direct-2026.html",
-      "sha256": "5cb3f4e820cbfbefa0b92a77b9c61f2b805db8abd219a4cdc174b5d1dabd944d",
-      "size_bytes": 97277
+      "sha256": "fdf1aea363d1f9b65a9b95861ef689ac1d86b349f87ec9216ab9e97beaf40191",
+      "size_bytes": 99163
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/planetary-hours.html",
-      "sha256": "72727ffafbd54221e8c376e7f03964ba9711d75c1515bb153f2007fd5f330e7b",
-      "size_bytes": 127395
+      "sha256": "18a186ad803ee0e0400cfc49a06ddb292ce14df283ae9c74b24b9f23f6e253e6",
+      "size_bytes": 128978
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/prenatal-syzygy.html",
-      "sha256": "61a3227a5ed71ef72126de8c18a7c334725cb134260044f4940c929b5ffa07d0",
-      "size_bytes": 103171
+      "sha256": "eee044e44772e62c533764a9e50760d9f3d6b21452fd8a24d827bb9dcecbb6db",
+      "size_bytes": 104151
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/profection-year-count.html",
-      "sha256": "9ec7eed79acc5192d9327cd6ed03d7857c45ecbf6a6feb8f424e7d0e57ca763d",
-      "size_bytes": 33175
+      "sha256": "e968de3ecfb8a5b09c6d7eae1af6807ad2da1ac2726fdae622ef33f851c46dfc",
+      "size_bytes": 34395
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/rising-sign-tables.html",
-      "sha256": "3284e161b572c06f23a80a18ccb39a727f14655d8e4ac8df23ebf5d60796c82b",
-      "size_bytes": 103905
+      "sha256": "4b9d3348f4b2c33b42b3742603b2b0af553974a91a948f6b9e3476351bc402bc",
+      "size_bytes": 106724
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/taiwan-era-years-birth-time.html",
-      "sha256": "af8290fc6b929e6854d509b6523b3a000480ed6157ec0d1ea5f964a10dee5f97",
-      "size_bytes": 159628
+      "sha256": "0f28b8a28335e860fbbd01056b1e1cc314b8d7bdf319733b4696592e8316e184",
+      "size_bytes": 161521
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/taiwan-time-zone-history.html",
-      "sha256": "a9d7089d5c8479df64b1391eaace43e07b57630f3004dcb309c13958f6e127ba",
-      "size_bytes": 104866
+      "sha256": "ce2bff0c2417f52497c66f25e3a6b8b009507b578b6226d17461cc44b1743b59",
+      "size_bytes": 107055
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/time-lord-reference-cases.html",
-      "sha256": "826c37fde8fe73b735a11b72acfd46b8530bca8217a21a004b74f8dceab23b68",
-      "size_bytes": 109847
+      "sha256": "24577383a6d893879e13c3de090cc7b991cb10e0dcdc955113ad5d8f3f7174a4",
+      "size_bytes": 112046
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/time-lords-introduction.html",
-      "sha256": "5e91a266be39a9cb69008fe072b348b1eb494ed7859906a30c48113cdfcb2994",
-      "size_bytes": 208687
+      "sha256": "9b68417601ef07c48a289f5bad2f96377bd1cff82a1deb439d0138a63cf56470",
+      "size_bytes": 213213
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/triplicity-rulers.html",
-      "sha256": "ebb8f1da48c1bdab6db0db5fa0dd2ad3ea1190d380d80a94553b01b312035eaf",
-      "size_bytes": 113844
+      "sha256": "64e3325b2394ec77b0358208043ad3f0fc765b085a33b5cb057d31ea4c35b154",
+      "size_bytes": 114796
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/tropical-vs-sidereal-zodiac.html",
-      "sha256": "7005b82e323d6cc877f4a5d8782280fe32a4cd723f229116c59c5e33c0509341",
-      "size_bytes": 48609
+      "sha256": "2ea39e0d7d96ad399f68bb6df49101b19397a20cad9d3ff3d78599405a1eab11",
+      "size_bytes": 50125
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/true-solar-time.html",
-      "sha256": "5a6caaff7d4e68f2d5422409906987bf2c72d50d119a013067ced6953be2bd6b",
-      "size_bytes": 113936
+      "sha256": "2e27ee9f1d42aa00d44077d3e0519fa65b77a3666bc2bc97c7fba7666690bd1b",
+      "size_bytes": 117075
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/unknown-birth-time.html",
-      "sha256": "f751be16966fde3d7dfbce0f813b6aa6f653023db96b6781b46bf74300d6f298",
-      "size_bytes": 107606
+      "sha256": "b72eb615b37829ea66fba0b5d214d710fe82e5a273ea48c1ebad7f4e20eb2c37",
+      "size_bytes": 109246
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/verify-chart-calculation.html",
-      "sha256": "fbb3a4c626f190160ba93477df1a41610ff126aa297f61044220dcdfdee3a813",
-      "size_bytes": 118881
+      "sha256": "46aa8fbfbed21edf51b485c1ce7a9fe3a1a016ade9f50ad84ac76c02e3d8dd5e",
+      "size_bytes": 121050
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/blog/whole-sign-vs-placidus.html",
-      "sha256": "c72b60e051df3cf61d1f2aae33d249239d00b132ee14015a2520b17ae404c4a3",
-      "size_bytes": 199327
+      "sha256": "0d30c5f493f2a382c9eafe7c9735dae022c1a955f44325058c37ea3ee770ac45",
+      "size_bytes": 200558
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/calculate.html",
-      "sha256": "c60bbd8199da6a8a36fdd182a25f21a0a4f1c898aa339efd2d15a72d26ec1f81",
-      "size_bytes": 223774
+      "sha256": "0d7ade16defe0567922ed3b26e9ce8255d5c56ce190b968374825464ccedfdd4",
+      "size_bytes": 239293
     },
     {
       "executable": false,
@@ -1245,32 +1245,32 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/calculate/decennials.html",
-      "sha256": "385d548370396548c0d43d80d69b9a7b342bc31b51e9cba7701f6a59e9bc8a59",
-      "size_bytes": 35634
+      "sha256": "9625d3082dab9e7fc9716091338ca05e5f96016f4a810e2d6fbfd95d53d5483a",
+      "size_bytes": 35682
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/calculate/firdaria.html",
-      "sha256": "1084304de4b3928964a78e526ff156bb1af01bd0030b4470d978b465bc2c1cff",
-      "size_bytes": 36126
+      "sha256": "4e424b5381f8d7eacfce3d2cd2a1bf1ea7c4f88ccbd764233beb872f2c547424",
+      "size_bytes": 36174
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/calculate/profections.html",
-      "sha256": "2cce044659ccf3d26689d90666f8a31c4aa7b3e95992f83e1280ead5beedf744",
-      "size_bytes": 36625
+      "sha256": "aa36d9754705b0ea2f73e13e92872442745d7f82f712b6802b7be8918e939434",
+      "size_bytes": 36935
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/calculate/zodiacal-releasing.html",
-      "sha256": "c27d676a400502e1b4b4791ae69677de9d94b1b63965211a40ecbc289b314a65",
-      "size_bytes": 35825
+      "sha256": "85f7557b1439d91a205a62e82e061d852af21b29be794a103dddc7e9912632dd",
+      "size_bytes": 35873
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/changelog.html",
-      "sha256": "95e3d51acdf9e1ef0644e10c9466737a3d265646d4c63a07ce0ca4742c82ff1e",
-      "size_bytes": 42558
+      "sha256": "3a06d4e19748cb9f847af992eb4fa7f4d5cf6d9b9368b45d1f256e5ecd4a233e",
+      "size_bytes": 45479
     },
     {
       "executable": false,
@@ -1311,14 +1311,14 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/contact.html",
-      "sha256": "6a5ff4dca3a827b3f4922a6538274d35ea9d57d111ca5877ee289d9cd9619538",
-      "size_bytes": 32538
+      "sha256": "69f7393319ee05ba5a95c43b77f9a09108b6e1e791f91292cfa0d0620a85bb31",
+      "size_bytes": 32743
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/exporters.js",
-      "sha256": "c52f489b417c59c6f55c3ba78f31e75ec04546c6a422e4683af3ae117b74877d",
-      "size_bytes": 30427
+      "sha256": "3c629dd4d12ed5538fabea17a6b4734640339b7a9dcb6ba75d5a8b7dd75f13f6",
+      "size_bytes": 30599
     },
     {
       "executable": false,
@@ -1329,8 +1329,8 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/features.html",
-      "sha256": "0bdbc4be1889f1ebf3243d855bebc368e721271d0f8c0e74424d43c4a2307117",
-      "size_bytes": 65060
+      "sha256": "ff9f4fb2fa079672eaced4e473c8d43a343a49392f040da5aadb6543c7663336",
+      "size_bytes": 65880
     },
     {
       "executable": false,
@@ -1347,8 +1347,8 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/glossary.js",
-      "sha256": "8362467c4fa923dd5a2690647dc830a829e82a471fe8e34f73388c899ed67c6e",
-      "size_bytes": 22087
+      "sha256": "7776711d163658168be824ce4974ef91b2e6490c77b9917363da384fcf8805c3",
+      "size_bytes": 22274
     },
     {
       "executable": false,
@@ -1365,8 +1365,8 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/index.html",
-      "sha256": "cb723734a443a555feaf48439fcde49133ab0970c6a214cf1c3d075137569576",
-      "size_bytes": 57076
+      "sha256": "56784f391ee06932d6c3df251e02bd8c7a20140749b0f8f4fc09518286247d87",
+      "size_bytes": 57866
     },
     {
       "executable": false,
@@ -1377,20 +1377,20 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/legal/copyright.html",
-      "sha256": "dca7013a789b5b2a02cdc5999c5b67600f91e8a7cf146226d63179a6232f08c9",
-      "size_bytes": 41216
+      "sha256": "664f4c30bceee431c6b6235484db9e430c16a2d75e6ce082f69e0f2714a2d528",
+      "size_bytes": 41264
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/legal/privacy.html",
-      "sha256": "3e97ce75bf1ad04bc53b720c480e137f33a9b98bb84b73b7b6e4f99d98b824e2",
-      "size_bytes": 52041
+      "sha256": "f2f8f90100f250c084abc83e6e12f515c543b1b55a8d6c836f4bd5f4dd88e45e",
+      "size_bytes": 54136
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/legal/terms.html",
-      "sha256": "39a9161b05d2f9b465cec9bcdf2d5b79522bc60593ceee9c723a072d84546bfe",
-      "size_bytes": 34449
+      "sha256": "3fc67adecacfc588435011f224c8b8fe25580b51d8c02c46d85308fae864bded",
+      "size_bytes": 34869
     },
     {
       "executable": false,
@@ -1401,38 +1401,38 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/method-sources.json",
-      "sha256": "f743dccfce090f9ef4205e20a473d83a8cfb88d246f8d1480c3336cec23e31ac",
-      "size_bytes": 237366
+      "sha256": "b7df861397ffee1cb9c6e37922cb8dbb2a1a960abb1b3ceda3ba1a076ac4d50f",
+      "size_bytes": 238544
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/methods.html",
-      "sha256": "b2438b142a36355fb4f4f77707945f4f1367c2219b4cd82042e6dc366793d584",
-      "size_bytes": 239784
+      "sha256": "840222f4ea2cf5f15699e258d65bb223ae600dcf31cb2f657e0ede96130924ba",
+      "size_bytes": 245774
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/methods/birth-time-conversion.html",
-      "sha256": "27350abb914888cbaa463453ebca3c41adb21347b18743200be365ca6da07aae",
-      "size_bytes": 128592
+      "sha256": "3e60067a4318e0082c130959417767e1e9bfd81c4e2ee8d45573e9ee79dde345",
+      "size_bytes": 128640
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/methods/decennials.html",
-      "sha256": "b196639f7edf7d2e4e49da33c5579291552f7630b1adbeabb29924a169f825dd",
-      "size_bytes": 61192
+      "sha256": "7fcd1e601dbf3414c19060a29ae6914d1cb45b3e502d9a320ca19fcdead584b4",
+      "size_bytes": 61240
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/methods/glossary.html",
-      "sha256": "e6dded1a6d13bf6577b45d779d86505b03e862a924935d37c25f4452f27f4453",
-      "size_bytes": 84310
+      "sha256": "9a6ab9d31e95fc75272ca284001c129e009de87626551f769ba895e5102779d8",
+      "size_bytes": 136213
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/methods/time-lords.html",
-      "sha256": "d33805d22ec700197038ab7546ada9e90a7802142d42ce47222e1063bf15682e",
-      "size_bytes": 73576
+      "sha256": "bad29a0957eee35ccdfa3d6de394064206b16f3947738af0b23a1a6208449fc2",
+      "size_bytes": 74203
     },
     {
       "executable": false,
@@ -1454,6 +1454,12 @@
     },
     {
       "executable": false,
+      "path": "frontend/zh-TW/reports.html",
+      "sha256": "f1acaa511d05c262a63ebac3c3f54bd9d3835148ed9f39b0b8d42300c781b6e7",
+      "size_bytes": 40383
+    },
+    {
+      "executable": false,
       "path": "frontend/zh-TW/request-input.js",
       "sha256": "2834d499f963f514804ba8430ddf9728ee97c188f5d1cfa1b3f60c3d93db03fc",
       "size_bytes": 13980
@@ -1467,20 +1473,20 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/roadmap.html",
-      "sha256": "85e040309671a32df9d1b2097d44d29be2c5eddef06fefd596ade0a3ae148dfd",
-      "size_bytes": 53240
+      "sha256": "8e8fa6193d7100c234c903ea88a11b72697e369dca599cfe785248699f437caf",
+      "size_bytes": 53288
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/security.html",
-      "sha256": "66b9bded6f4ab64d253f418da3a9543dbcf2bb858ddbbc57d71df16d297b5549",
-      "size_bytes": 82352
+      "sha256": "c38a281939bc9f2587410e5729b2cf6f94381b38651c619d6876877f41fd0973",
+      "size_bytes": 82428
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/security/verify.html",
-      "sha256": "b842679c82c65d25e47e02a3a08e52140ac404b3bd43bbadd2ac7a12e8c9516c",
-      "size_bytes": 70967
+      "sha256": "22aaba35adf49ffd75018ec683b98f139c42c6d83c460c41ed1129400bf26b7e",
+      "size_bytes": 71043
     },
     {
       "executable": false,
@@ -1503,14 +1509,14 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/style/blog-article-figures.css",
-      "sha256": "f7355716bfcf9c741f2e7962b333be3c63a0868e0e42a4da74a763a0e8986718",
-      "size_bytes": 34661
+      "sha256": "e60d9a57e4f9835bb8f2c737c7465e236e7df3c3c70fd179888b0042d0ef773d",
+      "size_bytes": 34944
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/style/blog-article.css",
-      "sha256": "fe672f66fa4f58195a92408f315d102181d30206162592c1c94c22d0c0bf2f7e",
-      "size_bytes": 18682
+      "sha256": "a203f3f5b95bdb09ef10523cc71d1441ec08f87bf7064fff5a2d02bc221e19eb",
+      "size_bytes": 18965
     },
     {
       "executable": false,
@@ -1527,8 +1533,8 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/style/calculate.css",
-      "sha256": "a0da7ff9bb097454629ce077ceb18e638d688c6df9aff27e8094b1b82541763e",
-      "size_bytes": 120961
+      "sha256": "5caee8226432b2754f92c20fbb9da5285777cad7912aff862e5551f5f812dcd5",
+      "size_bytes": 123431
     },
     {
       "executable": false,
@@ -1545,14 +1551,14 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/style/features.css",
-      "sha256": "ecf34b176fec2a2f1952eb572b471d413949b9cfc60487da6604ab152d20cd0b",
-      "size_bytes": 22179
+      "sha256": "d1e11c64b0a508953e97f869d29df99825764dd98bfbbb1615da88eee00045be",
+      "size_bytes": 22648
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/style/home.css",
-      "sha256": "683509e55e5419188b7730cefff8e9a9c31bb6a6ada786bb0c8486ca9f4ea753",
-      "size_bytes": 28411
+      "sha256": "7d534aba4b06fac4e53d3732a823e70e5c4c41cde1e598a6a52ee8ed9defed88",
+      "size_bytes": 28880
     },
     {
       "executable": false,
@@ -1610,6 +1616,12 @@
     },
     {
       "executable": false,
+      "path": "frontend/zh-TW/style/reports.css",
+      "sha256": "6753687f14e7315a5aab59d295110e89809974fb6d3b210d8cc362ed2c8e3043",
+      "size_bytes": 18035
+    },
+    {
+      "executable": false,
       "path": "frontend/zh-TW/style/roadmap.css",
       "sha256": "4aa883e1bdac008f3f17e45c85f26698cce481fda76ceebd9942d4e4e9469b72",
       "size_bytes": 21386
@@ -1617,14 +1629,14 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/style/security-verify.css",
-      "sha256": "fae4c30c6c06a316da97762e3b2f1ec3a7b91b5d48f7b4caec60aab7f89a68b8",
-      "size_bytes": 19106
+      "sha256": "77ae19410f24d34d931bc275d60bf91cd78a0e31693f408acc2d69bd8c8cd01c",
+      "size_bytes": 19134
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/style/security.css",
-      "sha256": "df5034ac037f455820e6328c114557f308391831daa1c4d3baddb30d68ea9d2d",
-      "size_bytes": 21717
+      "sha256": "dc240bedb8450d6c64e4c744362bbde4ed9fb7876d15d936ce93d7af3e273264",
+      "size_bytes": 21745
     },
     {
       "executable": false,
@@ -1647,8 +1659,8 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/support.html",
-      "sha256": "e53764c950773f5f0ae2972ef3ae929f714126fa52bb0ccc7b2923c7740bac2b",
-      "size_bytes": 25051
+      "sha256": "aff4d623e3cdcdc9ff12a1707c2f68d92f86e6a964efd1943702b56863dfb9f6",
+      "size_bytes": 25099
     },
     {
       "executable": false,
@@ -1659,8 +1671,8 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/timelords-model.js",
-      "sha256": "3bc0b4125258bd9ca7cbb24948f8b7b82afcd1a4c2af0e68e22fb9e2b62db7e8",
-      "size_bytes": 90549
+      "sha256": "1ad45c2b014b2ce2b15a795ef6f9e2ae5c07a161626256bebedd0f2e9c4992e6",
+      "size_bytes": 90539
     },
     {
       "executable": false,
@@ -1677,14 +1689,14 @@
     {
       "executable": false,
       "path": "frontend/zh-TW/trust.html",
-      "sha256": "0424ca7b745fbbc98bbfae88cbc662e2f9ea12b477239e96c9b78c8354b6e3d1",
-      "size_bytes": 64169
+      "sha256": "27214067b55ac3f7f3b4bb2091c5514f70fe0f22c63db66e25683a49bd1c83c1",
+      "size_bytes": 64217
     },
     {
       "executable": false,
       "path": "frontend/zh-TW/validation.html",
-      "sha256": "9a97a049fb4e134dc3f3f34855f09fed34c10647387add22baf7af03e2db6d45",
-      "size_bytes": 49000
+      "sha256": "4a9bd6b7577af52d0a58a6c5c328a51ee950adaee6a09506352e59e44ee1fce2",
+      "size_bytes": 49048
     },
     {
       "executable": false,
@@ -1707,7 +1719,7 @@
     {
       "executable": false,
       "path": "publication/third_party_source_lock.json",
-      "sha256": "667a33563713d2eb17f4f93dd0d6e8056bf22c57b80176f0ce37e18224e8481d",
+      "sha256": "a94212a685709ea0d9c93a901344d3d84eb12df45ad167987c1116c363463d28",
       "size_bytes": 6563
     },
     {
@@ -1761,8 +1773,8 @@
     {
       "executable": true,
       "path": "scripts/deployment/verify_staging_http.py",
-      "sha256": "2d91237f46ce5607b211423aca930bfcb3f61e615477b05b51537633ff84f818",
-      "size_bytes": 67937
+      "sha256": "19bce1c7088e30735b07471d1eac9065cd1712e596dd81101dbf1969e6732b64",
+      "size_bytes": 70568
     },
     {
       "executable": false,
@@ -1785,8 +1797,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/build_pages.py",
-      "sha256": "af9fcee992d8c19431dfeca9a57ba5a0ee9bae549e82a5ce39ef1655badef7a1",
-      "size_bytes": 77063
+      "sha256": "aa1ad9b4bc5ae857fa1cdee68370ec2be80de2cc01fca1060a308ee06676c58a",
+      "size_bytes": 78001
     },
     {
       "executable": false,
@@ -1803,8 +1815,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/discovery.py",
-      "sha256": "90303bf3ddc97788f0e3fce2ea12f61968cafc51c6aabd01247ed9de56024506",
-      "size_bytes": 27295
+      "sha256": "3994506cc4528f0d00e40aea9af63bb13d0289194e2728ee775b2cba9e812010",
+      "size_bytes": 26913
     },
     {
       "executable": false,
@@ -1833,8 +1845,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/figures/_demo.py",
-      "sha256": "ba2a6d1b049f77c5f91b48dc950e168402407dc0fc7c9c0628252fefc82d5c7d",
-      "size_bytes": 5750
+      "sha256": "c3c8e31b3fc09ac0df6f389953390a90b6d590366d35d6aaed97a0013849dd3d",
+      "size_bytes": 6242
     },
     {
       "executable": false,
@@ -1995,26 +2007,26 @@
     {
       "executable": false,
       "path": "scripts/frontend/figures/page_features.py",
-      "sha256": "a58b5e10d6cb3b2f3b7335c5465f56546073fd2da507d5c13397d89913e561df",
-      "size_bytes": 10146
+      "sha256": "9cf9bd007311611535d1afb3353e465763140c0b48f141ce029ca90bf73d8e66",
+      "size_bytes": 9652
     },
     {
       "executable": false,
       "path": "scripts/frontend/figures/page_home.py",
-      "sha256": "b90347feffd3999d07a14af43364fb8b2cc8728c8b237da5af6901cc8d27adfb",
-      "size_bytes": 5683
+      "sha256": "3e2a505cfe399e8ba7ded546b5261c46fa3cac31946e0860ebb2c137dfe46578",
+      "size_bytes": 5189
     },
     {
       "executable": false,
       "path": "scripts/frontend/figures/page_methods.py",
-      "sha256": "8a36744cd220b700c031059d3873995f5caf392700949ddd92221787e01771e2",
-      "size_bytes": 10056
+      "sha256": "09ab1130141d176de96e67a04260242bd8ae4b5016f28ff7abe0975a4e83f42a",
+      "size_bytes": 15100
     },
     {
       "executable": false,
       "path": "scripts/frontend/figures/page_methods_glossary.py",
-      "sha256": "c092152e455d4cccc0f320988f0ef2c4eb0a1084b187023d0f257fb982bc38bd",
-      "size_bytes": 7244
+      "sha256": "4387d1d4ace600024c880d7c0508b49c9d5674f1d084da9b82090402414eb7c8",
+      "size_bytes": 8950
     },
     {
       "executable": false,
@@ -2126,6 +2138,12 @@
     },
     {
       "executable": false,
+      "path": "scripts/frontend/glossary_extra.json",
+      "sha256": "c82303e72d5459010310e8a7211d1aedc12085d00f1e31282f775ba28aca234e",
+      "size_bytes": 18699
+    },
+    {
+      "executable": false,
       "path": "scripts/frontend/javascript.py",
       "sha256": "99c718dd92a10c79ee540d83e8f6bad5fc4d1095e0c3f3908e2cbc1a995ba3a8",
       "size_bytes": 15745
@@ -2145,20 +2163,20 @@
     {
       "executable": false,
       "path": "scripts/frontend/page_checks.py",
-      "sha256": "40c3bcbce4977b3f967da5883da1b8954700361e3df6035aa43a66a1b1522819",
-      "size_bytes": 15050
+      "sha256": "a899746710a9a2d45daa63d2d9479e8fc42a9ac722015fe96fe889acc96ead6d",
+      "size_bytes": 16762
     },
     {
       "executable": false,
       "path": "scripts/frontend/page_lastmod.json",
-      "sha256": "3c2102c4dd147d0a725a6a2c5a6a97df7ff91697855ec6c59a8a01042aea7e68",
-      "size_bytes": 9949
+      "sha256": "5871a208260bf4aa8f67956f3cab639c676a9499bebafe0b41d15938d489cb01",
+      "size_bytes": 10095
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/_shell.html",
-      "sha256": "ccd440ee1c83c89d70356ac23a1961325cccb2786880de553ea9828510a0f18d",
-      "size_bytes": 4219
+      "sha256": "11783eb3c5f60761c17020ceb5dd33521f870c3988c30f080c12a65e4ad750af",
+      "size_bytes": 4267
     },
     {
       "executable": false,
@@ -2349,8 +2367,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/pages/blog-time-lords-introduction.html",
-      "sha256": "761b610e292c4d3d5c94ed8367978d9a4313b49e8496e0bb8cd5fd66ade94045",
-      "size_bytes": 152181
+      "sha256": "78adc90c9802cf4be2fe96d30113e960b8891b80d2722b75f5b67293789baaeb",
+      "size_bytes": 152877
     },
     {
       "executable": false,
@@ -2379,7 +2397,7 @@
     {
       "executable": false,
       "path": "scripts/frontend/pages/blog-verify-chart-calculation.html",
-      "sha256": "cfd0ca08c6c63fbb3a7fbd1ab324168e74d62b492b81b26a5108a8578bf080ac",
+      "sha256": "3cbd3d806f139aa26df225b7cff16e768e2444b7cee7d7ca621533736501a054",
       "size_bytes": 67461
     },
     {
@@ -2409,8 +2427,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/pages/calculate-profections.html",
-      "sha256": "1c4a69e669d4b8738d08012132d45d4a566a3b9c0657e966dee2f96add5ed19a",
-      "size_bytes": 10916
+      "sha256": "24db3d70e3ae47ca486947d5865f6aea6d3beab4773ee7f7610877be9d73c621",
+      "size_bytes": 11178
     },
     {
       "executable": false,
@@ -2421,50 +2439,50 @@
     {
       "executable": false,
       "path": "scripts/frontend/pages/calculate.html",
-      "sha256": "4fe7fa373efb11f7bba71748a3709e5e1bf57c78202e3cd6f764ac621c99af18",
-      "size_bytes": 66509
+      "sha256": "cfab2add7963864861e47445ed434a2a7e6103b37753b89d47ed5c7206e8e21e",
+      "size_bytes": 78439
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/changelog.html",
-      "sha256": "c58422c81e9c9fff293b4f3c628f39d556d3283386b76c8cd92eb7d5f7767122",
-      "size_bytes": 22954
+      "sha256": "57a6c4fc93926e42b0eebbc0f0dead6a23a16ed8b7379487cb18f30e9df235ef",
+      "size_bytes": 25827
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/contact.html",
-      "sha256": "b2c2cde34e1b3fb9c63d48c762137531f13e6d3070ecde34514dec51925c23b2",
-      "size_bytes": 9995
+      "sha256": "3c19d75af2d9e48507d37c587aec64fd7e67c2610b12c304bbc12c931fc70a7b",
+      "size_bytes": 10152
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/features.html",
-      "sha256": "63528b7ebd0c52f512b2299ade279bdafe6514b6aceeb0366cbbf0b474cb9965",
-      "size_bytes": 33127
+      "sha256": "f604e0c538c580380e820855d363775eb4e35495218b6b2a218cc4363b2c2c96",
+      "size_bytes": 33430
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/home.html",
-      "sha256": "0a28e2f8dee0710c8a3c956b891c2897e776940117f4ce23b534eed1d28469b4",
-      "size_bytes": 15452
+      "sha256": "0ff88ca7bc9dc7c85c6904ce43b0bf3498aa42e2e078d341a282932b9ade3ec6",
+      "size_bytes": 15725
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/legal-copyright.html",
-      "sha256": "0ecca08791d1025eb4c67f3859da2bb2cab7e6109cc9e14247863bae1378747b",
+      "sha256": "01c53f776e1fbba69de156e0ce1741aecfe4d529514e341637518bfe4f0727d7",
       "size_bytes": 15667
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/legal-privacy.html",
-      "sha256": "9ea1d03391b4fb9e73b297faa39ce47d17210a70dd1058566042c23d5fbddf8f",
-      "size_bytes": 24036
+      "sha256": "419d3204fa0cd4df8210233940bb9248195491f062b2433b76de0da34552a730",
+      "size_bytes": 26083
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/legal-terms.html",
-      "sha256": "60cd30484dbd1a278f9c57f0a7d058e0980cb5e412f09f7f31d8ea7f19c98f9b",
-      "size_bytes": 11683
+      "sha256": "1f26fcb1c2f0ed243539f54d3c7bde982fa0dd3f3a382859da1d9fd4e90b26cd",
+      "size_bytes": 12048
     },
     {
       "executable": false,
@@ -2481,20 +2499,20 @@
     {
       "executable": false,
       "path": "scripts/frontend/pages/methods-glossary.html",
-      "sha256": "6e3684a241e9893d2850ec53945ef5475850f8abf623cb6493509c49cfd2d9dd",
-      "size_bytes": 33301
+      "sha256": "e580c0cbb7b462758702b4b6d85ce6b50f369524e53500f847aa4e7c0be419a9",
+      "size_bytes": 58626
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/methods-time-lords.html",
-      "sha256": "4d9814524a61bd462f10266fb1282a516b0e4c52e26df2ffc0ecc504b9e306c8",
-      "size_bytes": 50721
+      "sha256": "d28a09f6be930bc1e8e35b1fe569640a02959ccde2abf1f8931fc18fde84dcba",
+      "size_bytes": 51300
     },
     {
       "executable": false,
       "path": "scripts/frontend/pages/methods.html",
-      "sha256": "8b27f5b507252100cf3410f717a46692fb264a0f1c2afddb7be7bd4caef7e318",
-      "size_bytes": 203976
+      "sha256": "428e7fcba4202c7d2bfaddcf8ffd7a81a0c0c18a8ea843ba02a53731bae4fbab",
+      "size_bytes": 210092
     },
     {
       "executable": false,
@@ -2504,8 +2522,14 @@
     },
     {
       "executable": false,
+      "path": "scripts/frontend/pages/reports.html",
+      "sha256": "8ee924cd9f6ff1fe3908ad57c89b2d0fd620c097626f34fb3814b19914296b47",
+      "size_bytes": 14715
+    },
+    {
+      "executable": false,
       "path": "scripts/frontend/pages/roadmap.html",
-      "sha256": "286da4ce9b0f53fdc35fec10ff8547b460445fa6200cc111e1d7faeecec9e0ab",
+      "sha256": "e9dd3ee187a725433d7c131647417dcb9f1a999c25e2e46be2c76f4ba0d81081",
       "size_bytes": 20504
     },
     {
@@ -2649,8 +2673,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/scripts/exporters.js",
-      "sha256": "3f0b90712fc5639c6075cf6acf4a8e7f085ec58c617d79c7b3ba98caf051a668",
-      "size_bytes": 48763
+      "sha256": "bf0bd0ebc6b47d50ef799f1ee1a3bd5e99c9a9f0525591faa8c16c51c3151f36",
+      "size_bytes": 49205
     },
     {
       "executable": false,
@@ -2661,14 +2685,14 @@
     {
       "executable": false,
       "path": "scripts/frontend/scripts/glossary.js",
-      "sha256": "62e888cc9b6c5e1d603741a268ff6767b5d9a41764e86a751bd8a82a6375cd23",
-      "size_bytes": 26121
+      "sha256": "95ee77ab7af2022973179f43c1b0df7a3423fabfeb267806113d2916e72cccfe",
+      "size_bytes": 26329
     },
     {
       "executable": false,
       "path": "scripts/frontend/scripts/house-sphere-core.js",
-      "sha256": "d63184b48af1a1da79377bb4b4b5e24912d2a36826da1e0f1d83310661cb20ae",
-      "size_bytes": 9473
+      "sha256": "548b5a10ea37b8f58fc33128e87dd2c2bf36d4aa078925ce5c6e6db5e507ee14",
+      "size_bytes": 9706
     },
     {
       "executable": false,
@@ -2727,8 +2751,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/scripts/timelords-model.js",
-      "sha256": "428529bac29f8b4db5d88208357852985e2dbcefd7f02048e33f19697131c6c6",
-      "size_bytes": 122238
+      "sha256": "3c88ccad5d827cd6d9c92f85ced5383f1e69bd8b48ccd96c6e87d2892bacdec6",
+      "size_bytes": 122355
     },
     {
       "executable": false,
@@ -2811,8 +2835,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/styles/calculate.css",
-      "sha256": "05b6e56a727030957f816dd8364e7bca62e68aeae274527f120527c1e3f4b3b3",
-      "size_bytes": 117013
+      "sha256": "ef67b3cd75a3f181da76e25028b89f5214158b88d37fbe267c2cb018fe205d5f",
+      "size_bytes": 118835
     },
     {
       "executable": false,
@@ -2823,8 +2847,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/styles/page.css",
-      "sha256": "50173e1809a8899f1dd0637c670a0b90bb9d14055637c3fb70f36c8e5a32d677",
-      "size_bytes": 138562
+      "sha256": "8b2441c7cf1b9f267eb03546e494fc4f74a7d471a0484906cd07ed90623de38a",
+      "size_bytes": 144864
     },
     {
       "executable": false,
@@ -2841,8 +2865,8 @@
     {
       "executable": false,
       "path": "scripts/frontend/stylesheets.py",
-      "sha256": "e235456e835d23531e9f2d282b67e9a7e5043c89745c74c0bdf7a4159873b9d5",
-      "size_bytes": 21116
+      "sha256": "17bdf22ce626359ffb1ef771582c426e5cceb88f21bee7b1e3f603e38aaeb40c",
+      "size_bytes": 21141
     },
     {
       "executable": false,
@@ -2871,20 +2895,20 @@
     {
       "executable": false,
       "path": "scripts/publication/verify_image_supply_chain.py",
-      "sha256": "cace32c761bf0b35ee079dfa787f87880611dcebd7caebd1d8d0bcde8ecab9a6",
+      "sha256": "0f3e3608dcced275a0b9cd1d306def204c392ae7753f760c89c7334a2052fccd",
       "size_bytes": 42744
     },
     {
       "executable": false,
       "path": "scripts/publication/verify_publication_candidate.py",
-      "sha256": "cc94dff0bc2e0af7574811c98eeec2a552ee5e02e59ece95c0c12d6da375284f",
+      "sha256": "ad5774fab7f2e6426167ae96d8de621cc826c0db50fb36738999c43d321d214a",
       "size_bytes": 44452
     },
     {
       "executable": false,
       "path": "scripts/publication/write_publication_receipt.py",
-      "sha256": "a014eff8a754690a119addb80fad0ac27ea3e72164828ed19a06d7ed69814330",
-      "size_bytes": 35164
+      "sha256": "74fb62a2c27f70e53e6af26d2a453576f0c0571ab60502eec69d4d987e6242d7",
+      "size_bytes": 35653
     },
     {
       "executable": false,
@@ -2931,8 +2955,8 @@
     {
       "executable": false,
       "path": "scripts/tools/source_tree_identity.py",
-      "sha256": "7eb210b07c038de7aa33f047c042842c22ab9b6370e6fb62280e6d1104a32001",
-      "size_bytes": 11915
+      "sha256": "70fabf45c57f9482b0062581b6d84a892b3b6102ebc67335e46e86fc0b8b3efb",
+      "size_bytes": 12410
     },
     {
       "executable": false,
@@ -2963,6 +2987,12 @@
       "path": "scripts/validation/build_place_catalog.py",
       "sha256": "6fa8025b1c606fa8ed06e4860254bf5b85a2280a8cc51e54dc24d48c0f19f258",
       "size_bytes": 104595
+    },
+    {
+      "executable": false,
+      "path": "scripts/validation/compare_tzdata.py",
+      "sha256": "6662db15064dabdfb84bbf3fd19651c19816104eef3b95212515e25bd490b180",
+      "size_bytes": 11946
     },
     {
       "executable": false,
@@ -2997,8 +3027,8 @@
     {
       "executable": false,
       "path": "scripts/verification/build_release_image.py",
-      "sha256": "d10f40c41ae14a3495fcf96146fb7eeca4b72ebd492b3211e1c6b1e1aaebd7b1",
-      "size_bytes": 14830
+      "sha256": "a38a7ff801c8283ac492a682f4bee246ae306bdd5ab9bab15580d4f9dc568e8a",
+      "size_bytes": 14848
     },
     {
       "executable": false,
@@ -3015,7 +3045,7 @@
     {
       "executable": false,
       "path": "scripts/verification/verify_container_runtime.py",
-      "sha256": "b1decf4ebf86c3a4472f3fccdfaac22b60b933fb5d523594177ee593fcc7def9",
+      "sha256": "25dba3ab3f8c6bd80229cedc82ba9f9d0be1bac15481e227515faf4c93319dcb",
       "size_bytes": 59262
     },
     {
@@ -3075,26 +3105,26 @@
     {
       "executable": false,
       "path": "tests/backend/test_privacy_logging.py",
-      "sha256": "960cf127840739bac9601a1352da41e685264f713fd3a6968798f0c0cca28e88",
-      "size_bytes": 48884
+      "sha256": "0ab6b6cb66bda9d08643485d196a572622308ce39f0dec69fa8e7002e3c3249d",
+      "size_bytes": 61946
     },
     {
       "executable": false,
       "path": "tests/deployment/test_production_runtime_contract.py",
-      "sha256": "a69a16d67440cca3bde1833d831e0cfeef140bcf9360d030acf802d93c9d6045",
-      "size_bytes": 45538
+      "sha256": "38d256b28256107f1c513fe33b3989a5c1d203919997bde77987c4357d61b601",
+      "size_bytes": 51785
     },
     {
       "executable": false,
       "path": "tests/deployment/test_release_build_transaction.py",
-      "sha256": "a4dac56cc0b69f02d0eca5f392eb9dec880d5500711402664e42418eedaedc8d",
-      "size_bytes": 16064
+      "sha256": "5a08b653f1fb2f968ea1be4a0f5570ae4c2df94dafc0b07ba0ba4d14fe39d590",
+      "size_bytes": 24983
     },
     {
       "executable": false,
       "path": "tests/deployment/test_resource_limits.py",
-      "sha256": "2d64c0336bc0236252c46f9e1e62deee682d9a71ab61346be113706b1eef972c",
-      "size_bytes": 14398
+      "sha256": "1960af382ef434dace2b66d158751dc8ca6c7c610f039fb50ca3d749d500b7e1",
+      "size_bytes": 17795
     },
     {
       "executable": false,
@@ -3105,14 +3135,14 @@
     {
       "executable": false,
       "path": "tests/integration/test_hosted_profile.py",
-      "sha256": "3e2eb0d458b1af443883076341ae161239cb6c2dc989dc4b9f1edd1a37085a64",
-      "size_bytes": 29479
+      "sha256": "6846123fe5187d6fb679cf16cb1901e1befb368b68f1c817363b2a57a1ff565b",
+      "size_bytes": 32139
     },
     {
       "executable": false,
       "path": "tests/publication/test_privacy_dependency_guard.py",
-      "sha256": "ecdaf0456844204dac8fbddf6c648012d1c50d4583e3e6b4d7aacd3417739829",
-      "size_bytes": 7086
+      "sha256": "da80aafa6324c57f5dbd6f43bac41dee653d1bfe431d46827aee7f8db27d155c",
+      "size_bytes": 7730
     },
     {
       "executable": false,

@@ -8,7 +8,7 @@ Each technique reads the samples' natal anchors and solar-return clocks only.
 from __future__ import annotations
 
 from fractions import Fraction
-from typing import Final
+from typing import Final, cast
 
 from .annual_samples import (
     REASON_ASCENDANT_UNKNOWN_FOR_DATE_ONLY,
@@ -575,6 +575,7 @@ def _monthly_profection(req: AnnualRequest, samples: list[Sample]) -> JsonObject
         return None
     completed = annual.completed_years
     profile = annual.monthly_profection_profile
+    direction_profile = annual.monthly_profection_direction
     solar = profile == monthly.PROFILES[0]
     lord_state = lord_frame_state(req.computation_mode)
     head = {
@@ -582,6 +583,10 @@ def _monthly_profection(req: AnnualRequest, samples: list[Sample]) -> JsonObject
         "profile_input": _input_presence(annual, "monthly_profection_profile"),
         "profile_provenance": monthly.PROFILE_PROVENANCE[profile],
         "other_profiles": [key for key in monthly.PROFILES if key != profile],
+        "direction_profile": direction_profile,
+        "direction_profile_input": _input_presence(annual, "monthly_profection_direction"),
+        "direction_profile_provenance": monthly.DIRECTION_PROFILE_PROVENANCE[direction_profile],
+        "other_direction_profiles": [key for key in monthly.DIRECTION_PROFILES if key != direction_profile],
         **method_receipt("monthly_profection"),
         "method_provenance": monthly.METHOD_PROVENANCE,
         **source_head("monthly_profection"),
@@ -600,9 +605,13 @@ def _monthly_profection(req: AnnualRequest, samples: list[Sample]) -> JsonObject
     if any(sign is None for sign in signs):
         return _withheld(head, _MONTHLY_FIELDS, REASON_ASCENDANT_UNKNOWN_FOR_DATE_ONLY)
 
-    def months_of(sample: Sample) -> list[dict]:
-        if sample.ascendant_sign is None:
+    def direction_of(sample: Sample) -> int:
+        if sample.ascendant_sign is None or sample.ascendant_degree_in_sign is None:
             raise InternalInvariantError("sample.ascendant_sign is not None")
+        year_sign = monthly.year_sign_of(sample.ascendant_sign, completed)
+        return monthly.month_direction(year_sign, sample.ascendant_degree_in_sign, direction_profile)
+
+    def months_of(sample: Sample) -> list[dict]:
         clock = sample.clock
 
         def boundary_at(step: int) -> dict:
@@ -611,14 +620,17 @@ def _monthly_profection(req: AnnualRequest, samples: list[Sample]) -> JsonObject
             return clock.instant_at_year(Fraction(completed) + Fraction(step, monthly.MONTHS_PER_YEAR))
 
         return monthly.monthly_profections(
-            sample.ascendant_sign,
+            cast(str, sample.ascendant_sign),  # a missing sign was withheld above
             completed_years=completed,
             boundary_at=boundary_at,
             name_lords=lord_state["applicable"],
+            direction=direction_of(sample),
         )
 
     by_sample = [months_of(sample) for sample in samples]
-    state = _sensitivity(samples, signs)
+    # A double-bodied year sign turns at the ascendant's 15th degree, so samples
+    # that share the sign can still move their months differently.
+    state = _sensitivity(samples, [(sign, direction_of(sample)) for sign, sample in zip(signs, samples)])
     agreed = state != DIFFERS_BETWEEN_SAMPLES
     top = _anchor_result(samples, by_sample)
     return _technique(head, {
@@ -641,10 +653,8 @@ def _monthly_profection(req: AnnualRequest, samples: list[Sample]) -> JsonObject
 
 def _extended_lots_of(sample: Sample) -> dict:
     natal = sample.natal
-    if natal.houses.asc is None:
-        raise RuntimeError("extended lots need the ascendant")
     return compute_extended_lots(
-        ascendant=natal.houses.asc,
+        ascendant=cast(float, natal.houses.asc),  # _lots_reason withheld a missing ascendant
         longitudes=_planet_longitudes(natal),
         lots=natal.lots,
         houses=natal.houses.houses,

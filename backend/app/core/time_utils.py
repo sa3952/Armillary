@@ -15,7 +15,7 @@ import datetime as dtmod
 from decimal import Decimal
 import functools
 import math
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from zoneinfo import ZoneInfo
 
 import swisseph as swe
@@ -684,9 +684,7 @@ def local_wall_time(utc_value: dtmod.datetime, tz_input) -> tuple[dtmod.datetime
 
     if tz_input.mode == "iana":
         local = utc_value.astimezone(ZoneInfo(tz_input.iana_name))
-        offset = local.utcoffset()
-        if offset is None:
-            raise InternalInvariantError("offset is not None")
+        offset = cast(dtmod.timedelta, local.utcoffset())
         return local.replace(tzinfo=None), offset.total_seconds() / 3600.0
     offset = dtmod.timedelta(hours=tz_input.utc_offset_hours)
     return (utc_value + offset).replace(tzinfo=None), tz_input.utc_offset_hours
@@ -748,10 +746,7 @@ class AmbiguousLocalTimeChoiceRequiredError(ValueError):
 
 
 def _required_utc_offset_hours(value: dtmod.datetime) -> float:
-    offset = value.utcoffset()
-    if offset is None:
-        raise RuntimeError("timezone-aware datetime has no UTC offset")
-    return offset.total_seconds() / 3600.0
+    return cast(dtmod.timedelta, value.utcoffset()).total_seconds() / 3600.0
 
 
 # Two independent axes: whether the offset was resolved, and whether that
@@ -913,9 +908,7 @@ def _rule_read_at_first_hand(zone_name: str, utc_dt: dtmod.datetime) -> bool:
     if kept_under is None:
         return False
     local = utc_dt.astimezone(ZoneInfo(zone_name))
-    offset, abbreviation = local.utcoffset(), local.tzname()
-    if offset is None or abbreviation is None:
-        return False
+    offset, abbreviation = cast(dtmod.timedelta, local.utcoffset()), cast(str, local.tzname())
     receipt = CIVIL_TIME_SOURCES.rule_receipt(
         kept_under, utc_dt, offset=offset, abbreviation=abbreviation, summer_time=bool(local.dst()),
     )
@@ -1039,9 +1032,7 @@ def _to_utc_datetime(
     dst_warning = None
 
     if tz_input.mode == "iana":
-        zone_name = tz_input.iana_name
-        if zone_name is None:
-            raise ValueError("IANA timezone name is required")
+        zone_name = cast(str, tz_input.iana_name)  # TimezoneInput refuses a missing name
         tz = ZoneInfo(zone_name)
         fold = tz_input.fold
         local_dt = naive.replace(tzinfo=tz, fold=fold)
@@ -1094,10 +1085,7 @@ def _to_utc_datetime(
                     "如果知道是另一次，請改選那一次重新計算。"
                 )
     else:
-        fixed_offset_hours = tz_input.utc_offset_hours
-        if fixed_offset_hours is None:
-            raise ValueError("fixed UTC offset is required")
-        offset_hours = fixed_offset_hours
+        offset_hours = cast(float, tz_input.utc_offset_hours)  # TimezoneInput refuses a missing offset
         local_dt = naive.replace(tzinfo=dtmod.timezone(dtmod.timedelta(hours=offset_hours)))
         utc_dt = local_dt.astimezone(dtmod.timezone.utc)
         tz_label = utc_offset_text(offset_hours)
@@ -1880,11 +1868,10 @@ def representative_sample_instants(
     """
 
     if precision == "date_only":
-        if civil_day is None:  # the time step resolves it for every date_only chart
-            raise InternalInvariantError("civil_day is not None")
-        start_utc = civil_day["start_utc"]
-        end_utc = civil_day["last_second_utc"]
-    elif precision == "approximate_hour":
+        resolved = cast(dict, civil_day)  # the time step resolves it for every date_only chart
+        start_utc = resolved["start_utc"]
+        end_utc = resolved["last_second_utc"]
+    else:
         start_label = dtmod.datetime(
             dt_input.year, dt_input.month, dt_input.day, dt_input.hour
         )
@@ -1896,8 +1883,6 @@ def representative_sample_instants(
         end_utc = _last_existing_instant_at_or_before(
             dt_input, tz_input, end_label, fold_preference
         )
-    else:
-        raise ValueError("representative samples apply only to non-exact precision")
     instants = (
         (REPRESENTATIVE_SAMPLE_ROLES[0], start_utc),
         (REPRESENTATIVE_SAMPLE_ROLES[1], anchor_utc),

@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="更新紀錄｜渾儀 Armillary">
 <meta name="twitter:description" content="渾儀 Armillary 每一版新增了什麼、改善了什麼、修好了什麼，用白話寫給使用的人看；目前是 Public Beta 的 0.x 版本。">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://projectarmillary.com/#website","@type":"WebSite","alternateName":["渾儀","Armillary"],"inLanguage":"zh-TW","name":"渾儀 Armillary","publisher":{"@id":"https://projectarmillary.com/#organization"},"url":"https://projectarmillary.com/"},{"@id":"https://projectarmillary.com/zh-TW/changelog#webpage","@type":"WebPage","breadcrumb":{"@id":"https://projectarmillary.com/zh-TW/changelog#breadcrumb"},"dateModified":"2026-12-05","description":"渾儀 Armillary 每一版新增了什麼、改善了什麼、修好了什麼，用白話寫給使用的人看；目前是 Public Beta 的 0.x 版本。","inLanguage":"zh-TW","isAccessibleForFree":true,"isPartOf":{"@id":"https://projectarmillary.com/#website"},"name":"更新紀錄｜渾儀 Armillary","url":"https://projectarmillary.com/zh-TW/changelog"},{"@id":"https://projectarmillary.com/#organization","@type":"Organization","alternateName":["渾儀","Armillary","Project Armillary"],"disambiguatingDescription":"古典西洋占星的計算網站與開源程式；名稱取自天文儀器渾儀（armillary sphere），本身不是那件儀器。","logo":{"@type":"ImageObject","height":180,"url":"https://projectarmillary.com/apple-touch-icon.png","width":180},"name":"渾儀 Armillary","sameAs":["https://github.com/sa3952/Armillary"],"url":"https://projectarmillary.com/"},{"@id":"https://projectarmillary.com/zh-TW/changelog#breadcrumb","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectarmillary.com/zh-TW/","name":"首頁","position":1},{"@type":"ListItem","item":"https://projectarmillary.com/zh-TW/changelog","name":"更新紀錄","position":2}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://projectarmillary.com/#website","@type":"WebSite","alternateName":["渾儀","Armillary"],"inLanguage":"zh-TW","name":"渾儀 Armillary","publisher":{"@id":"https://projectarmillary.com/#organization"},"url":"https://projectarmillary.com/"},{"@id":"https://projectarmillary.com/zh-TW/changelog#webpage","@type":"WebPage","breadcrumb":{"@id":"https://projectarmillary.com/zh-TW/changelog#breadcrumb"},"dateModified":"2026-12-12","description":"渾儀 Armillary 每一版新增了什麼、改善了什麼、修好了什麼，用白話寫給使用的人看；目前是 Public Beta 的 0.x 版本。","inLanguage":"zh-TW","isAccessibleForFree":true,"isPartOf":{"@id":"https://projectarmillary.com/#website"},"name":"更新紀錄｜渾儀 Armillary","url":"https://projectarmillary.com/zh-TW/changelog"},{"@id":"https://projectarmillary.com/#organization","@type":"Organization","alternateName":["渾儀","Armillary","Project Armillary"],"disambiguatingDescription":"古典西洋占星的計算網站與開源程式；名稱取自天文儀器渾儀（armillary sphere），本身不是那件儀器。","logo":{"@type":"ImageObject","height":180,"url":"https://projectarmillary.com/apple-touch-icon.png","width":180},"name":"渾儀 Armillary","sameAs":["https://github.com/sa3952/Armillary"],"url":"https://projectarmillary.com/"},{"@id":"https://projectarmillary.com/zh-TW/changelog#breadcrumb","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://projectarmillary.com/zh-TW/","name":"首頁","position":1},{"@type":"ListItem","item":"https://projectarmillary.com/zh-TW/changelog","name":"更新紀錄","position":2}]}]}</script>
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="/zh-TW/favicon.svg?v=c95686a2f029d369" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -69,6 +69,32 @@
     <p class="eyebrow">更新紀錄</p>
     <h1>更新紀錄<span class="h1-sub">每一版新增了什麼、修好了什麼。</span></h1>
     <p class="lede">渾儀目前在 Public Beta，版本號仍是 0.x：加了新功能升第二碼，只修錯或改文字升第三碼，正式上線時改為 1.0。自 2026-11-14 起，API 回應與匯出契約凍結，破壞性變更會先預告，卷宗（Dossier）的格式不在此列。</p>
+  </section>
+
+  <section class="ab-sec" id="v0.16.1" data-version="0.16.1">
+    <h2>0.16.1</h2>
+    <p class="cl-date"><time datetime="2026-12-12">2026-12-12</time></p>
+    <h3>新增</h3>
+    <ul class="ticks">
+      <li><b>付費深度報告等候名單</b>：新增〈<a href="/zh-TW/reports">深度報告</a>〉頁，說明報告內容並附範例；想在開放時收到通知，可自願到登記頁留下 email。隱私政策隨之升到 1.3.0（2026-12-12 公告，滿 7 日於 2026-12-19 生效），使用條款 1.1.4 與聯絡頁寫明 reports@ 信箱只處理刪除名單的請求。</li>
+      <li><b>月空亡採用為本站做法</b>，三種定義並列，歸屬仍未定論；小限的月推改依 Abu Ma'shar 的規則（固定星座順行、啟動星座逆行、變動星座依上升度數決定），「一律順行」保留為選項。至此沒有技法仍標「暫定」。</li>
+      <li><b>API 版本升到 0.27.0，卷宗（Dossier）升到 0.15.0</b>，只新增上列欄位，既有回應不變。</li>
+      <li><b>計算頁加上第一次使用的導覽</b>，可收合；進階選項註明不確定時保持預設即可。</li>
+      <li><b>術語表每個詞都附英文</b>，並新增 49 個只在術語表頁出現的條目。</li>
+    </ul>
+    <h3>改善與修正</h3>
+    <ul class="ticks">
+      <li><b>方法頁的 ΔT 敏感度表加上白話說明與例子</b>（2100 年的月亮，差約 1 角分），出處收進可展開的區塊。</li>
+      <li><b>出生盤與年度盤的「接近星座邊界」提醒改用同一條規則</b>：恰好距邊界 1° 時兩邊都會提醒，與提醒文字一致。</li>
+      <li><b>安全頁表格的次要文字顏色修正。</b></li>
+    </ul>
+    <h3>技術與安全</h3>
+    <ul class="ticks">
+      <li><b>伺服器映像的系統套件更新</b>：glibc 2.41-12+deb13u6（含 CVE-2026-84243 的修補）、OpenSSL 3.5.10、Zstandard 1.5.7+dfsg-1+deb13u1，都是 Debian 安全更新、時區資料庫 2026f；Python 升到 3.15.3。</li>
+      <li><b>還沒有修補的通報逐項確認無法觸發。</b>兩套掃描工具對新映像回報 7 項高風險、0 項嚴重，比上一版的 16 項少：gcc 執行庫 2 項（映像不帶 libstdc++）、SQLite 3 項（資料庫唯讀開啟，請求無法提供或寫入資料庫）、glibc 2 項新通報（CVE-2026-146837、CVE-2026-146838，需改變語系環境或使用 yi_US 語系；本站固定 C.UTF-8，Debian 列為次要問題）。</li>
+      <li><b>發布檢查加強</b>：每次發布比對新舊映像的時區資料庫與軟體清單（SBOM）差異；頁面建置遇到失效的內部連結或孤立頁面會直接失敗。</li>
+      <li><b>開發工具更新</b>：minimatch 11.0.10、cross-spawn 7.1.2、Playwright 1.65.2、eslint 10.16.0 等（只在開發時使用，不在網站上執行）。</li>
+    </ul>
   </section>
 
   <section class="ab-sec" id="v0.16.0" data-version="0.16.0">
@@ -289,6 +315,7 @@
       <a href="/zh-TW/">首頁</a>
       <a href="/zh-TW/calculate">計算</a>
       <a href="/zh-TW/features">功能</a>
+      <a href="/zh-TW/reports">深度報告</a>
       <a href="/zh-TW/roadmap">路線</a>
       <a href="/zh-TW/blog">文章</a>
       <a href="/zh-TW/changelog">更新紀錄</a>
@@ -315,11 +342,11 @@
   <div class="wrap footer-rule"><span class="ring-strip" aria-hidden="true"></span></div>
   <div class="wrap">
     <span>渾儀 ARMILLARY</span>
-    <span><a class="site-version" href="/zh-TW/changelog">版本 0.16.0</a></span>
+    <span><a class="site-version" href="/zh-TW/changelog">版本 0.16.1</a></span>
     <span><a class="site-version" href="/feed.xml">RSS 訂閱</a></span>
     <span><a class="site-version" href="https://github.com/sa3952/Armillary">原始碼（GitHub）</a></span>
     <span>只計算，不解盤，不預測</span>
-    <span>最後更新：<time datetime="2026-12-05">2026-12-05</time></span>
+    <span>最後更新：<time datetime="2026-12-12">2026-12-12</time></span>
   </div>
 </footer>
 <script src="/zh-TW/visit-count.js?v=a01917f51b18a502" defer></script>

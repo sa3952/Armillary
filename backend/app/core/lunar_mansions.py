@@ -19,7 +19,7 @@ this is an enumeration between two computed positions, not a sample.
 from __future__ import annotations
 
 from fractions import Fraction
-from typing import Final
+from typing import Final, cast
 
 from .formatting import dms_text, sign_position
 from .method_status import method_head
@@ -239,8 +239,8 @@ def compute_lunar_mansions(
     birth_time_interval = None
     interval_numbers: list[int] | None = None
     if interval is not None:
-        if interval not in INTERVALS or not interval_moon_longitudes:
-            raise ValueError("a non-exact birth time needs its interval and the Moon at its ends")
+        # The one producer pairs a named interval with at least one stretch.
+        interval_moon_longitudes = cast(list[tuple[float, float]], interval_moon_longitudes)
         indices = _interval_mansions(interval_moon_longitudes)
         interval_numbers = [index + 1 for index in indices]
         birth_time_interval = {

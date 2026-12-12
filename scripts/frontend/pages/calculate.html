@@ -17,6 +17,55 @@
       <p class="status-line" id="bootstrap-status" role="status" aria-live="polite" data-tone="warning" data-message="計算介面正在載入。若這段訊息持續顯示，代表頁面沒有完整載入；請重新載入這一頁，仍有問題請稍後再試一次。"></p>
       <noscript><p class="status-line calc-noscript" data-tone="warning">這個計算器需要 JavaScript 才能計算：請在瀏覽器開啟 JavaScript 後重新載入這一頁。</p></noscript>
 
+      <details class="onboarding" id="onboarding"><summary>第一次來？從「星盤是什麼」讀起（約 5 分鐘）</summary><p class="note ob-gist">五段，各自可收合：星盤是什麼、太陽月亮上升、古典與現代、怎麼用這一頁、接著讀什麼。熟悉的人直接往下填。</p><details class="ob-sec" open><summary>1　星盤是什麼</summary>
+<p>星盤是一張圖：把你出生那一刻、從出生地抬頭看到的天空，畫成一個圓。外圈是十二個星座（太陽一年裡沿著走一圈的那條帶子，叫<b>黃道</b>，等分成十二段），圈裡的符號是太陽、月亮與行星當時落在哪一段；數字 1 到 12 是<b>宮位</b>，也就是以出生地的地平線為準，把天空再切成十二塊。</p>
+<p class="ob-ex">例如：同一天出生的兩個人，太陽多半在同一個星座；但一個早上六點、一個晚上六點出生，東方地平線上升起的星座不同，十二宮的排法就整個不同。</p>
+<details class="more"><summary>為什麼同一天的星盤會不一樣（考據）</summary><p>地球每天自轉一圈，十二個星座在一天裡輪流從東方升起；行星本身移動得慢，所以「行星在哪個星座」一天裡多半不變，「哪個星座在東方」一天換十二次。用一個合成日子實算的例子見〈<a href="/zh-TW/blog/unknown-birth-time">不知道出生時間，能排星盤嗎？</a>〉圖 1。</p></details>
+</details><details class="ob-sec" open><summary>2　太陽、月亮、上升：三個最常聽到的詞差在哪</summary>
+<dl class="ob-trio">
+<dt>太陽星座</dt><dd>白話：出生那天太陽在哪個星座，也就是一般說的「我是什麼座」，看生日大致就知道。古典：判斷<button type="button" class="term" data-term="sect">日盤或夜盤</button>看的就是太陽在地平線上方還是下方。</dd>
+<dt>月亮星座</dt><dd>白話：出生時月亮在哪個星座。月亮走得最快，約兩天半換一個星座，所以要知道出生日期，有時還要知道時間。古典：Ptolemy《占星四書》（Tetrabiblos）把月亮和木星、金星歸為吉星（<button type="button" class="term" data-term="benefic_malefic">吉星與凶星</button>）。</dd>
+<dt>上升星座</dt><dd>白話：出生那一刻，東方地平線上正在升起的那個星座（<button type="button" class="term" data-term="asc">上升星座</button>）。古典：本站預設的<button type="button" class="term" data-term="whole_sign">整宮制</button>裡，上升所在的整個星座就是第一宮，其餘十一宮依序往下排。</dd>
+</dl>
+<p><b>為什麼出生時間這麼重要？</b>太陽、月亮看日期就大致確定；上升星座一天會走完十二個星座，平均約兩小時換一個，時間差幾分鐘就可能換成下一個。宮位跟著上升排，所以上升換了，每顆行星落在第幾宮也跟著換。</p>
+<p class="ob-ex">例如：太陽在雙子、月亮在天蠍、上升在處女的人，常被說成「太陽雙子」；但同一天晚兩小時出生，上升可能就到了天秤，行星落宮全部往前移一宮。</p>
+<details class="more"><summary>時間差幾分鐘會差多少（延伸）</summary><p>上升點在不同緯度、不同星座走得不一樣快，實算見〈<a href="/zh-TW/blog/birth-time-sensitivity">差五分鐘，上升星座與宮位會怎麼變</a>〉；查表為什麼常常不準，見〈<a href="/zh-TW/blog/rising-sign-tables">上升星座查詢表為什麼常常不準</a>〉。這三個詞之外，結果頁還會列中天（黃道在出生地上方子午圈的那一點），一樣要靠出生時間。</p></details>
+</details><details class="ob-sec"><summary>3　古典占星和現代占星有什麼不同</summary>
+<p>兩者用的是同一片天空、同一套天文計算，差在<b>挑哪些天體、用哪些規則、怎麼讀</b>。本站計算的是古典西洋占星：照古書的規則算，結果附出處。</p>
+<table class="ob-compare"><thead><tr><th aria-label="比較項目"></th><th>古典占星（本站的重點）</th><th>現代占星（一般常見的作法）</th></tr></thead><tbody>
+<tr><td>天體</td><td>傳統七顆：太陽、月亮、水星、金星、火星、木星、土星</td><td>多加上天王星、海王星、冥王星等望遠鏡時代才發現的天體</td></tr>
+<tr><td>日夜</td><td>先分<button type="button" class="term" data-term="sect">日盤或夜盤</button>，很多規則依此換用，例如命運點的公式</td><td>多半不分</td></tr>
+<tr><td>行星的狀態</td><td><button type="button" class="term" data-term="domicile_exaltation">廟、旺</button>、<button type="button" class="term" data-term="detriment">陷</button>、<button type="button" class="term" data-term="fall">弱</button>等：古書說行星在哪些星座有力、在哪些星座減損</td><td>較少使用或不使用</td></tr>
+<tr><td>看一生的時期</td><td><button type="button" class="term" data-term="time_lords">時間主星</button>：把一生切成一段段，每段由某顆行星或星座輪值，例如小限、法達</td><td>常用行運、推運（本站目前不做）</td></tr>
+<tr><td>讀法</td><td>本站只照原文列出古書怎麼說，不替你綜合判斷</td><td>常著重心理與性格的描述</td></tr>
+</tbody></table>
+<p class="ob-ex">例如：金星落在牡羊，古書說它在「陷」（金星的廟是金牛與天秤，天秤正對面是牡羊）。結果頁「古典判斷」一章會照書列出這一格，並寫明出自哪本書、哪一頁；它是什麼意思、對你代表什麼，本站不替你下結論。</p>
+<p>兩種沒有誰比較準，是不同的傳統與用途。只想看上升、太陽、月亮，選「快速看盤」就好；想照古書讀，選「古典完整」，它只算七顆行星，會一起算日夜盤、廟旺陷弱、命運點，並接著排時間主星。</p>
+<details class="more"><summary>古書彼此也不一致時怎麼辦（考據）</summary><p>界、面、三分性各家表格不同，本站不替你選一套，「古典完整」預選全部並列，相同的收成一行、不同的才展開；理由與出處見〈<a href="/zh-TW/methods#dignities">方法：面、三分性、廟旺陷弱與外來</a>〉。日夜盤在太陽貼近地平線時怎麼判，見〈<a href="/zh-TW/blog/day-or-night-chart">日盤還是夜盤怎麼判斷？</a>〉與〈<a href="/zh-TW/methods#sect-boundary">方法 §05.3</a>〉。古典占星的吉凶與性格說法沒有經過科學驗證；本站照原典計算與列出，不代表這些說法成立（見〈<a href="/zh-TW/legal/terms">使用條款</a>〉）。</p></details>
+</details><details class="ob-sec"><summary>4　怎麼用這一頁</summary>
+<ol class="howto">
+<li><b>選「你想看到多少」。</b>第一次來選「快速看盤」；三種用同一套計算，之後隨時可以換。</li>
+<li><b>填出生日期。</b>西元年月日，例如 1990-07-03。民國年或昭和年，用日期下方的「換算助手」換算並填入；農曆要先換成國曆。</li>
+<li><b>選你對出生時間有多確定，再填時間。</b>出生證明上有幾點幾分，選「精確到分鐘」；只記得「下午三點左右」，選「只知道約略小時」填 15；完全不知道，選「只知道日期」。照紀錄上的鐘面時間填，夏令時間由本站依時區資料庫換算，不必自己減一小時。</li>
+<li><b>查出生地。</b>在「地名查詢」打城市名，例如「臺南」，從清單選一個。地點決定時區和地平線；目錄查不到時才用「改為手動輸入座標與時區」。</li>
+<li><b>按「開始排盤」。</b>想先看看結果長什麼樣，按「載入合成範例（不是真實生辰）」。</li>
+</ol>
+<p class="ob-ex">例如：1990 年 7 月 3 日、下午三點左右、臺北出生 → 選「快速看盤」、日期填 1990-07-03、選「只知道約略小時」、小時填 15、地名查「臺北」，按「開始排盤」。結果會標出上升點與宮位在這一小時裡有沒有換。</p>
+<p><b>不知道出生時間也能排。</b>只知道日期時，行星的星座多半站得住，但本站不算上升點與宮位，並寫明原因；見〈<a href="/zh-TW/blog/unknown-birth-time">不知道出生時間，能排星盤嗎？</a>〉與〈<a href="/zh-TW/blog/approximate-birth-hour">只知道大概幾點出生，怎麼排盤？</a>〉。</p>
+<p><b>進階選項不確定就不要改。</b>「快速看盤」不顯示這些設定；選「古典完整」或「自訂」才看得到黃道、宮位制與進階選項。每個預設值的理由都寫在〈<a href="/zh-TW/methods">方法</a>〉；改亂了，按「全部回到產品預設」。</p>
+<p><b>結果頁由淺到深讀。</b>「快速看盤」分四章：<b>總覽</b>（星盤圖與太陽、月亮、上升）→ <b>位置</b>（每顆行星在哪個星座幾度）→ <b>宮位與相位</b>（行星落在第幾宮、彼此隔幾度）→ <b>收據與匯出</b>（時間怎麼換算、用哪一版程式，可匯出與驗算）。「古典完整」與「自訂」再多「古典判斷」與「時間主星」兩章，共六章。</p>
+<p><b>看不懂的詞，用「名詞解釋」。</b>頁面上有「名詞解釋」按鈕，會打開術語抽屜；字下有虛線的詞（例如這裡的<button type="button" class="term" data-term="asc">上升星座</button>）點一下，直接跳到那一條。同一份詞條也有公開頁〈<a href="/zh-TW/methods/glossary">名詞解釋</a>〉。</p>
+<details class="more"><summary>隱私：這個導覽不記住你（說明）</summary><p>這些說明只是可以收合的區塊，不用 cookie、不用瀏覽器儲存，也不記錄你打開過沒有；重新整理就回到收合。出生資料只用於本次計算，回應送出後伺服器不留副本。</p></details>
+</details><details class="ob-sec"><summary>5　接著讀什麼</summary>
+<ul>
+<li>〈<a href="/zh-TW/methods/glossary">名詞解釋</a>〉：遇到不懂的詞，從這裡查。</li>
+<li>〈<a href="/zh-TW/blog/day-or-night-chart">日盤還是夜盤怎麼判斷？</a>〉：古典占星的第一步。</li>
+<li>〈<a href="/zh-TW/blog/house-systems-explained">宮位制有哪些</a>〉：同一張盤為什麼宮位會不同（附可以轉的天球示意圖）。</li>
+<li>〈<a href="/zh-TW/blog/time-lords-introduction">年度時間主星入門</a>〉：小限、法達、黃道釋放、十年期差在哪。</li>
+<li>〈<a href="/zh-TW/methods">方法</a>〉：每條規則出自哪本書、哪裡我們自己做了選擇。</li>
+</ul>
+</details></details>
+
       <!-- 三種模式：只是預先勾好的一組選項，送出的仍是同一份選項；收據照舊列出實際生效的每一項。
            不記住選了哪一種（不用任何瀏覽器儲存）；站內連結帶的 ?mode= 由 calculate.js 讀一次就從網址拿掉。
            放在表單外面：「清除」把表單還原時，模式由 calculate.js 自己決定回到哪一種。 -->
@@ -193,6 +242,9 @@
           <details class="manual-place" id="manual-place">
             <summary>改為手動輸入座標與時區</summary>
             <p class="note">目錄查不到、或你握有比目錄更精確的座標時使用。手動輸入的座標不會附帶目錄收據。</p>
+            <!-- 緯度、經度、海拔刻意不設 inputmode：三欄都是 type="number"，南緯、西經與負海拔要輸入負號（min 為負），
+                 iOS 的 inputmode="decimal" 數字鍵盤沒有負號（numeric 同），加了會讓使用者打不出負值；
+                 不設時 iOS 對 type="number" 顯示含負號的數字與標點鍵盤。欄位沒有 N/S、E/W 選擇器，也不解析度分秒。 -->
             <div class="grid three">
               <div class="field">
                 <label for="latitude">緯度</label>
@@ -301,7 +353,7 @@
             <summary><span id="advanced-summary">全部為產品預設</span></summary>
             <div class="advanced-body">
               <div class="options-actions">
-                <button type="button" class="ghost small" id="reset-options">全部回到產品預設</button>
+                <p class="hint">不確定就不要改：每個預設值的理由寫在〈<a href="/zh-TW/methods">方法</a>〉；改亂了，按「全部回到產品預設」。</p><button type="button" class="ghost small" id="reset-options">全部回到產品預設</button>
               </div>
               <div id="option-groups">{{options_catalogue}}</div>
             </div>
@@ -410,11 +462,12 @@
         <div class="print-brief print-brief-tables" id="print-brief-tables"></div>
         <!-- 讀圖的三步說明：寬螢幕排在圖的右邊、常用匯出之下，窄螢幕接在常用匯出之後；首屏留給星盤圖。 -->
         <details class="first-time" id="first-time" open>
-          <summary>第一次看星盤？三步讀這一頁</summary>
+          <summary>第一次看星盤？四步讀這一頁</summary>
           <ol class="howto">
             <li><b>先看圖旁的太陽、月亮與上升三格。</b>上升星座是出生那一刻東方地平線上的星座，需要準確的出生時間。</li>
             <li><b>再看圖。</b>外圈是 12 個星座，裡面的符號是行星，數字 1–12 是宮位。點任何一個符號，會跳到它在「位置」一章的那一列。</li>
-            <li><b>看不懂的詞，按「名詞解釋」。</b>想核對數字怎麼來的，到最後一章「收據與匯出」。</li>
+            <li><b>往下由淺到深。</b>位置 → 宮位與相位 →（古典完整：古典判斷、時間主星）→ 收據與匯出。</li>
+            <li><b>看不懂的詞，按「名詞解釋」。</b>想從頭讀起，回到頁首的「第一次來？」。</li>
           </ol>
           <p class="note">照原典列出。不替你解盤，也不預測。</p>
         </details>
@@ -445,7 +498,7 @@
       <section class="chapter" id="chapter-houses_aspects" data-chapter="houses_aspects" aria-labelledby="chapter-houses_aspects-title" hidden>
         <div class="chapter-head">
           <h2 id="chapter-houses_aspects-title" tabindex="-1">宮位與相位</h2>
-          <p class="chapter-lead">宮位：依出生的時間與地點把天空分成 12 塊，看每顆行星落在哪一塊（例如<span class="term-nb"><button type="button" class="term" data-term="whole_sign">整宮制</button>）</span>。相位：兩顆行星在黃道上相隔接近特定的角度，例如 90 度、120 度；差多少度以內還算數，叫<span class="term-nb"><button type="button" class="term" data-term="orb">容許度</button>。</span>原典替<button type="button" class="term" data-term="aspect">相位</button>分了性質：拱與六分是和諧的，刑與沖是不和諧的（Ptolemy《占星四書》（Tetrabiblos）I.13）。</p>
+          <p class="chapter-lead">宮位：依出生的時間與地點把天空分成 12 塊，看每顆行星落在哪一塊（例如<span class="term-nb"><button type="button" class="term" data-term="whole_sign">整宮制</button>）</span>。相位：兩顆行星在黃道上相隔接近特定的角度，例如 90 度、120 度；差多少度以內還算數，叫<span class="term-nb"><button type="button" class="term" data-term="orb">容許度</button>。</span>原典替<button type="button" class="term" data-term="aspect">相位</button>分了性質：拱與六分是和諧的，刑與沖是不和諧的（Ptolemy《占星四書》I.13）。</p>
         </div>
         <div class="chapter-sections" data-chapter-host="houses_aspects"></div>
       </section>
@@ -538,7 +591,14 @@
       </section>
 
 
+
       <div class="clear-zone">
+        <aside class="il-card" aria-label="付費深度報告">
+          <p class="il-k">想讀懂這張盤？</p>
+          <p class="il-t">數字都在這裡了。如果你想要有人依古典方法，把它一項一項讀成文字——<b>Sebastian 親自撰寫的本命深度報告</b>，約 3 萬字、每週 2–3 位。</p>
+          <a class="il-go" href="/zh-TW/reports">了解深度報告與登記 →</a>
+          <p class="il-fine">付費服務；計算頁的所有功能都免費，不受影響。</p>
+        </aside>
         <p class="note result-support">渾儀不收費，由一個人在工作之外的時間維護。如果這張盤幫上了你，可以看看〈<a href="/zh-TW/support">支持渾儀</a>〉。</p>
         <div class="eyebrow">清除</div>
         <div class="row wrap-row">

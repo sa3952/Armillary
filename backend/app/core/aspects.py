@@ -50,7 +50,7 @@ from .module_state import (
 )
 from .method_status import method_head, profile_period
 from .dignity_tables import SIGNS
-from .formatting import degrees_number, normalize_longitude, zodiac_sign_index
+from .formatting import degrees_into_sign, degrees_number, normalize_longitude, zodiac_sign_index
 from .root_finding import SOLVER_NAME, find_crossings_detailed, wrap_to_signed_180
 from .source_reading import BIBLIOGRAPHIC_ONLY, ORIGINAL_LANGUAGE_READ, TRANSLATION_READ, cited, reference_only
 from .trace import Trace
@@ -321,7 +321,7 @@ def _signed_target(delta: float, angle: float) -> float:
 
 
 def _same_integer_degree(lon_a: float, lon_b: float) -> bool:
-    return int((lon_a % 360.0) % 30.0) == int((lon_b % 360.0) % 30.0)
+    return int(degrees_into_sign(lon_a)) == int(degrees_into_sign(lon_b))
 
 
 PARTILE_NOT_APPLICABLE_TO_MINOR = "partile_profile_not_applicable_to_modern_minor_aspect"

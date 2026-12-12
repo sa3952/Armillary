@@ -57,11 +57,11 @@ from .canonical_json import CANONICAL_JSON_DUMPS_ARGUMENTS, canonical_json_bytes
 from .core import decennials as dec
 from .core import place_zone_policy
 from .core.dignity_tables import SIGNS
-from .core.dossier_warnings import SIGN_BOUNDARY_WARNING_DEGREES
+from .core.dossier_warnings import near_sign_boundary
 from .core.civil_time_sources import CIVIL_TIME_SOURCES, rule_zone
 from .core.dossier import _trace_receipt as trace_receipt
 from .core.firdaria import PERIOD_DISPLAY_PRECISION
-from .core.formatting import normalize_longitude, zodiac_sign_index
+from .core.formatting import zodiac_sign_index
 from .core.frame_compatibility import (
     SOLAR_RETURN_FRAME_REFUSAL_CODES,
     body_longitude_frame_label,
@@ -71,6 +71,7 @@ from .core.houses import HouseSystemUnavailableError, compute_houses
 from .core.method_status import method_receipt
 from .core.module_state import MODULE_COMPUTED, MODULE_NOT_REQUESTED
 from .core.profections import lord_frame_state, profect
+from .core.request_memo import remembered
 from .core.zodiacal_releasing import RELEASING_FROM
 from .core.trace import Trace
 from .core.time_utils import (
@@ -147,11 +148,6 @@ class SolarReturnOutsideSupportedYearRangeError(Exception):
     """The requested year starts after 2399; an end after 2399 is only a status."""
 
     code = "solar_return_outside_supported_year_range"
-
-
-def _near_sign_boundary(longitude: float) -> bool:
-    within = normalize_longitude(longitude) % 30.0
-    return min(within, 30.0 - within) < SIGN_BOUNDARY_WARNING_DEGREES
 
 
 def _natal_anchor_block(req: AnnualRequest, anchor: NatalAnchor) -> JsonObject:
@@ -376,7 +372,7 @@ def _warnings(
     warnings: list[dict[str, Any]] = []
     annual = req.annual
     asc = anchor.houses.asc
-    if asc is not None and _near_sign_boundary(asc):
+    if asc is not None and near_sign_boundary(asc):
         # The monthly profection counts from the same ascendant sign.
         for requested, path in (
             (annual.include_profection, "annual_methods.annual_profection"),
@@ -395,7 +391,7 @@ def _warnings(
     ):
         warnings.append({"code": ANNUAL_WARNING_CODES[5], "path": "annual_methods.decennials"})
     if natal_lots is not None and natal_lots["lots"]:
-        near = [lot["lot_method_id"] for lot in natal_lots["lots"] if _near_sign_boundary(lot["longitude"])]
+        near = [lot["lot_method_id"] for lot in natal_lots["lots"] if near_sign_boundary(lot["longitude"])]
         if near:
             warnings.append({"code": ANNUAL_WARNING_CODES[2], "path": "natal_lots", "lot_method_ids": near})
     # Fortune and Spirit exchange formulas with the sect; the warning is given
@@ -408,7 +404,7 @@ def _warnings(
             for row in rows
         ):
             warnings.append({"code": ANNUAL_WARNING_CODES[6], "path": "annual_methods.zodiacal_releasing"})
-        near_lots = [lot for lot in RELEASING_FROM if _near_sign_boundary(anchor.lots[lot])]
+        near_lots = [lot for lot in RELEASING_FROM if near_sign_boundary(anchor.lots[lot])]
         if near_lots:
             warnings.append({"code": ANNUAL_WARNING_CODES[4],
                              "path": "annual_methods.zodiacal_releasing",
@@ -421,10 +417,18 @@ def _warnings(
     return warnings
 
 
+def _local_date(jd_ut: float, tz_input) -> str:
+    """The civil date at an instant; a period's end is the next one's start, so
+    one computation asks for the same zone and instant again and again."""
+
+    key = (tz_input.mode, tz_input.iana_name, tz_input.utc_offset_hours, jd_ut)
+    return remembered("annual_local_date", key, lambda: civil_date(jd_ut, tz_input).isoformat())
+
+
 def _civil_boundary(jd_ut: float, tz_input) -> JsonObject:
     """A year boundary instant with the birth place's civil date and time."""
 
-    return {**civil_instant(jd_ut, tz_input), "local_date": civil_date(jd_ut, tz_input).isoformat()}
+    return {**civil_instant(jd_ut, tz_input), "local_date": _local_date(jd_ut, tz_input)}
 
 
 def _localize_year_boundary(year_boundary: JsonObject, tz_input) -> None:
@@ -517,7 +521,7 @@ def _date_periods(node: Any, tz_input, dated: list[float]) -> None:
     if isinstance(node, dict):
         if node.get("display_precision") == PERIOD_DISPLAY_PRECISION and "jd_ut" in node:
             jd_ut = node["jd_ut"]
-            node["local_date"] = None if jd_ut is None else civil_date(jd_ut, tz_input).isoformat()
+            node["local_date"] = None if jd_ut is None else _local_date(jd_ut, tz_input)
             if jd_ut is not None:
                 dated.append(jd_ut)
             return
@@ -538,7 +542,7 @@ def _source_table_check(tz_input, instants: list[float]) -> str:
     kept_under = rule_zone(tz_input.iana_name) if tz_input.mode == "iana" else None
     if kept_under is None:
         return LOCAL_DATE_SOURCE_TABLE_CHECKS[2]
-    for jd_ut in instants:
+    for jd_ut in dict.fromkeys(instants):
         utc_value = utc_parts_of_jd(jd_ut)[0]
         local = utc_value.astimezone(ZoneInfo(tz_input.iana_name))
         offset, abbreviation = local.utcoffset(), local.tzname()

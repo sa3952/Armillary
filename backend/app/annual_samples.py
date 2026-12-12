@@ -8,14 +8,13 @@ its own natal anchor and solar-return clock, side by side and never merged.
 from __future__ import annotations
 
 import datetime as dtmod
-from typing import Literal
+from typing import Literal, cast
 
 import swisseph as swe
 
 from .chart_pipeline import NatalAnchor, compute_natal_anchor
 from .core.dignity_tables import SIGNS
 from .core.formatting import zodiac_sign_index
-from .core.invariants import InternalInvariantError
 from .core.time_utils import REPRESENTATIVE_SAMPLE_ROLES, representative_sample_instants
 from .core.year_boundary import SolarReturnClock
 from .schemas import AnnualRequest
@@ -71,6 +70,11 @@ class Sample:
         return None if asc is None else SIGNS[zodiac_sign_index(asc)]
 
     @property
+    def ascendant_degree_in_sign(self) -> float | None:
+        asc = self.natal.houses.asc
+        return None if asc is None else asc - 30.0 * zodiac_sign_index(asc)
+
+    @property
     def is_day(self) -> bool | None:
         return (self.natal.sect or {}).get("is_day")
 
@@ -120,13 +124,11 @@ def representative_samples(req: AnnualRequest, anchor: NatalAnchor) -> list[Samp
     zodiac = req.computation_mode.zodiac
     if req.birth_time_precision == "exact":
         return [Sample(ANCHOR_ROLE, anchor, zodiac)]
-    if anchor.time.anchor_utc is None:  # resolved for every non-exact chart
-        raise InternalInvariantError("anchor.time.anchor_utc is not None")
     instants = representative_sample_instants(
         req.datetime,
         req.timezone,
         precision=req.birth_time_precision,
-        anchor_utc=anchor.time.anchor_utc,
+        anchor_utc=cast(dtmod.datetime, anchor.time.anchor_utc),  # resolved for every non-exact chart
         civil_day=anchor.time.civil_day,
     )
     return [

@@ -7,11 +7,11 @@ calculation.  The rules run in a fixed order and the list keeps that order.
 from __future__ import annotations
 
 from collections.abc import Iterator
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from .invariants import InternalInvariantError
 from ..domain_catalog import PRODUCT_YEAR_RANGE
-from .formatting import dms_text
+from .formatting import dms_text, sign_boundary_distance
 from .method_status import METHOD_STATUS_PROVISIONAL
 from .module_state import EVENT_SEARCH_REASON_CODES, MODULE_COMPUTED
 import datetime as dtmod
@@ -120,6 +120,11 @@ def _warning(
 GEOGRAPHIC_ZONE_INCOHERENCE_HOURS = 3.5
 SIGN_BOUNDARY_WARNING_DEGREES = 1.0
 CUSP_PROXIMITY_WARNING_DEGREES = 1.0
+
+
+def near_sign_boundary(longitude: float) -> bool:
+    """「距星座邊界在 1° 以內」：含恰好 1°。本命與年度的警告都用這一個判斷。"""
+    return sign_boundary_distance(longitude) <= SIGN_BOUNDARY_WARNING_DEGREES
 
 
 def _zone_incoherence_warnings(
@@ -341,17 +346,12 @@ def _near_sign_boundary_warnings(
     bodies: list[dict],
     aspect_participants_present: bool,
 ) -> Iterator[dict]:
-    near_sign_boundary = [
+    near_bodies = [
         body
         for body in bodies
-        if body.get("longitude") is not None
-        and min(
-            body["longitude"] % 30.0,
-            30.0 - (body["longitude"] % 30.0),
-        )
-        <= SIGN_BOUNDARY_WARNING_DEGREES
+        if body.get("longitude") is not None and near_sign_boundary(body["longitude"])
     ]
-    if near_sign_boundary:
+    if near_bodies:
         yield _warning(
             "body_near_sign_boundary",
             "notice",
@@ -361,8 +361,8 @@ def _near_sign_boundary_warnings(
                 "星座歸屬對出生日期／時刻誤差敏感："
                 + "、".join(
                     f"{body['name']}（"
-                    f"{dms_text(min(body['longitude'] % 30.0, 30.0 - (body['longitude'] % 30.0)))}）"
-                    for body in near_sign_boundary
+                    f"{dms_text(sign_boundary_distance(body['longitude']))}）"
+                    for body in near_bodies
                 )
             ),
             "astronomical_data.bodies",
@@ -378,11 +378,9 @@ def _near_sign_boundary_warnings(
                 "bodies": [
                     {
                         "key": body["key"],
-                        "distance_degrees": min(
-                            body["longitude"] % 30.0, 30.0 - (body["longitude"] % 30.0)
-                        ),
+                        "distance_degrees": sign_boundary_distance(body["longitude"]),
                     }
-                    for body in near_sign_boundary
+                    for body in near_bodies
                 ],
             },
         )
@@ -475,9 +473,7 @@ def _ambiguous_time_params(request, time_conversion: dict) -> dict:
         int(stated.second),
     )
     zone = ZoneInfo(timezone.iana_name)
-    other = naive.replace(tzinfo=zone, fold=1 - timezone.fold).utcoffset()
-    if other is None:
-        raise InternalInvariantError("other is not None")
+    other = cast(dtmod.timedelta, naive.replace(tzinfo=zone, fold=1 - timezone.fold).utcoffset())
     return {
         "timezone": timezone.iana_name,
         "fold": timezone.fold,

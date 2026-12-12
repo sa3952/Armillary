@@ -46,7 +46,7 @@ if TYPE_CHECKING:
     from .computation_mode import ComputationContext
 
 
-DOSSIER_VERSION = "0.14.0"
+DOSSIER_VERSION = "0.15.0"
 
 # The six-field vocabulary lives in module_state; the Dossier copies what each
 # producer wrote.  Both names are re-exported for the response's readers.

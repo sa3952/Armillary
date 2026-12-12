@@ -199,8 +199,13 @@ def archive_inventory(payload: bytes, *, repository: str, revision: str) -> Inve
     return observed
 
 
-def anonymous_clone(clone_url: str, destination: Path, revision: str) -> str:
-    """Clone anonymously, check out `revision`, return the default-branch tip."""
+ANONYMOUS_CLONE_TIMEOUT_SECONDS = 900
+
+
+def anonymous_clone(clone_url: str, destination: Path, revision: str,
+                    timeout: int = ANONYMOUS_CLONE_TIMEOUT_SECONDS) -> str:
+    """Clone anonymously, check out `revision`, return the default-branch tip.
+    `timeout` bounds each git step; a slow link to GitHub needs a longer one."""
 
     try:
         config = consumer.anonymous_git_config(clone_url)
@@ -214,7 +219,7 @@ def anonymous_clone(clone_url: str, destination: Path, revision: str) -> str:
                 completed = subprocess.run(
                     ["git", *config, *arguments], cwd=cwd, env=environment,
                     stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                    timeout=900, check=False,
+                    timeout=timeout, check=False,
                 )
             except (OSError, subprocess.TimeoutExpired) as error:
                 raise ReceiptRefusal(f"anonymous git {arguments[0]} failed: {error}") from None
@@ -251,6 +256,7 @@ def produce_receipt(
     output_dir: Path,
     checkout_dir: Path | None = None,
     origin: str = PUBLIC_ORIGIN,
+    clone_timeout: int = ANONYMOUS_CLONE_TIMEOUT_SECONDS,
 ) -> dict[str, str]:
     """`origin` replaces the transport only; recorded URLs stay canonical."""
 
@@ -287,7 +293,7 @@ def produce_receipt(
     )
     with tempfile.TemporaryDirectory(prefix="anonymous-clone-") as raw_clone:
         clone = Path(raw_clone) / "checkout"
-        tip = anonymous_clone(transported(urls["clone_url"]), clone, revision)
+        tip = anonymous_clone(transported(urls["clone_url"]), clone, revision, clone_timeout)
         compare_inventories("anonymous checkout", expected, tree_inventory(clone))
         try:
             checkout_sha256 = observe_publication_tree(clone).index_sha256
@@ -626,6 +632,8 @@ def main(argv: list[str] | None = None) -> int:
     write.add_argument("--release-version", required=True)
     write.add_argument("--output-dir", type=Path, required=True)
     write.add_argument("--checkout-dir", type=Path)
+    write.add_argument("--clone-timeout", type=int, default=ANONYMOUS_CLONE_TIMEOUT_SECONDS,
+                       help="seconds each anonymous git step may take (default %(default)s)")
     compare = commands.add_parser("compare", help="before pushing: the local commit equals the candidate")
     compare.add_argument("--candidate", type=Path, required=True)
     compare.add_argument("--checkout", type=Path, required=True)
@@ -647,7 +655,7 @@ def main(argv: list[str] | None = None) -> int:
                 revision=arguments.revision, candidate=arguments.candidate,
                 verified_tree_sha256=arguments.verified_tree_sha256,
                 release_version=arguments.release_version, output_dir=arguments.output_dir,
-                checkout_dir=arguments.checkout_dir,
+                checkout_dir=arguments.checkout_dir, clone_timeout=arguments.clone_timeout,
             )
             print(f"PUBLICATION RECEIPT WRITTEN: {arguments.output_dir / RECEIPT_NAME}")
         elif arguments.command == "compare":

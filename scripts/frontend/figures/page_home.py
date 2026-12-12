@@ -43,14 +43,6 @@ def _teens(seconds: int) -> str:
         raise RuntimeError(f"the crossing window is {seconds} s, which 「十幾秒」 does not describe")
     return "十幾"
 
-def _plate_inputs(epsilon: float) -> None:
-    """The caption says both ecliptic obliquity and horizon latitude are true values."""
-    from scripts.frontend import gen_armillary
-    latitude = _demo.DEMO["location"]["latitude"]
-    if abs(gen_armillary.EPS - epsilon) > 5e-8 or gen_armillary.PHI != round(latitude, 3):
-        raise RuntimeError(f"the armillary plate draws ε={gen_armillary.EPS}, φ={gen_armillary.PHI}; "
-                           f"the chart has ε={epsilon}, φ={latitude}")
-
 def calculation_sentence(chart: dict) -> str:
     """The demonstration calculation as the home and features pages state it."""
     when, where, mode = _demo.DEMO["datetime"], _demo.DEMO["location"], chart["computation_mode"]
@@ -63,7 +55,7 @@ def build() -> tuple[dict[str, str], list[str]]:
     chart, sidereal = data["chart"], data["sidereal"]
     trace, first, last = _trace_rows(chart)
     epsilon = _demo.step(chart, "黃赤交角與章動 (swe.calc_ut ECL_NUT)")[1]["真黃赤交角ε(度)"]
-    _plate_inputs(epsilon)
+    _demo.plate_inputs(epsilon)
     ayanamsa = _demo.step(sidereal, "計算模式設定")[1]["ayanamsa數值(度)"]
     when, where, mode = _demo.DEMO["datetime"], _demo.DEMO["location"], chart["computation_mode"]
     hour = _demo.hour_summary()

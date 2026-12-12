@@ -1,6 +1,6 @@
 """The public glossary: every entry of the calculator's glossary drawer (scripts/frontend/scripts/glossary.js), in the
-drawer's order and words, so the page and the drawer cannot say two different things; and the entry count its prose
-quotes."""
+drawer's order and words, so the page and the drawer cannot say two different things; then the page-only entries of
+scripts/frontend/glossary_extra.json, which the drawer does not carry; and the entry counts its prose quotes."""
 from __future__ import annotations
 
 import functools
@@ -10,6 +10,8 @@ import json
 from ._common import ROOT, node_json, zh
 
 FRAGMENT = "methods-glossary"
+EXTRA = ROOT / "scripts/frontend/glossary_extra.json"
+EXTRA_TEXT_LIMIT = 150
 GLOSSARY_SCRIPT = ROOT / "scripts/frontend/scripts/glossary.js"
 
 def entries() -> list[dict]:
@@ -83,25 +85,43 @@ def _surfaces() -> dict[str, dict]:
     manifest = json.loads((ROOT / "frontend/surfaces.json").read_text(encoding="utf-8"))
     return {item["surface"]: item for item in manifest["surfaces"]}
 
+def _check_link(who: str, href: str, label: str | None) -> tuple[str, str]:
+    surface, _, anchor = href.partition("#")
+    item = _surfaces().get(surface)
+    if item is None:
+        raise RuntimeError(f"glossary entry {who!r} links to an unpublished page {surface}")
+    if anchor:
+        fragment = (ROOT / "scripts/frontend/pages" / f"{item['key']}.html").read_text(encoding="utf-8")
+        if f'id="{anchor}"' not in fragment:
+            raise RuntimeError(f"glossary entry {who!r} links to a missing anchor {href}")
+    if label is None:
+        label = item["title"].rpartition("｜")[0] or item["title"]
+    return href, label
+
 def further_reading(key: str) -> tuple[str, str] | None:
     """The entry's link and its label; refuses a link to a page the site does not publish or an anchor its fragment
     lacks, so a renamed article or section fails the build instead of shipping a dead link."""
     if key not in FURTHER_READING:
         return None
-    href, label = FURTHER_READING[key]
-    surface, _, anchor = href.partition("#")
-    item = _surfaces().get(surface)
-    if item is None:
-        raise RuntimeError(f"glossary entry {key!r} links to an unpublished page {surface}")
-    if anchor:
-        fragment = (ROOT / "scripts/frontend/pages" / f"{item['key']}.html").read_text(encoding="utf-8")
-        if f'id="{anchor}"' not in fragment:
-            raise RuntimeError(f"glossary entry {key!r} links to a missing anchor {href}")
-    if label is None:
-        label = item["title"].rpartition("｜")[0] or item["title"]
-    return href, label
+    return _check_link(key, *FURTHER_READING[key])
 
-def _entry(entry: dict) -> str:
+def extra_entries() -> list[dict]:
+    """The page-only entries, checked: the fields present, a gloss within the length limit, an English name, a link that
+    resolves, and no key the drawer already has."""
+    found = json.loads(EXTRA.read_text(encoding="utf-8"))
+    keys = [entry["key"] for entry in found]
+    taken = {entry["key"] for entry in entries()}
+    if not found or len(set(keys)) != len(keys) or taken & set(keys):
+        raise RuntimeError("the extra glossary entries are empty or repeat a key of their own or of the drawer")
+    for entry in found:
+        if set(entry) != {"key", "term", "en", "text", "further"} or not all(entry[name] for name in ("term", "en", "text")):
+            raise RuntimeError(f"extra glossary entry {entry.get('key')!r} lacks a field")
+        if len(entry["text"]) > EXTRA_TEXT_LIMIT:
+            raise RuntimeError(f"extra glossary entry {entry['key']!r} is over {EXTRA_TEXT_LIMIT} characters")
+        _check_link(entry["key"], *entry["further"])
+    return found
+
+def _entry(entry: dict, link: tuple[str, str] | None = None, *, drawer: bool = True) -> str:
     term = html.escape(entry["term"])
     if entry.get("en"):
         term += f' <span class="en" lang="en">{html.escape(entry["en"])}</span>'
@@ -109,18 +129,26 @@ def _entry(entry: dict) -> str:
         f'        <div class="gl-item" id="{entry["key"]}">',
         f"          <dt>{term}</dt>",
         f'          <dd><p>{html.escape(entry["text"])}</p>'
-        f'<p class="gl-where">在結果頁：{html.escape(entry["chapter"])}</p>{_further_line(entry["key"])}</dd>',
+        + (f'<p class="gl-where">在結果頁：{html.escape(entry["chapter"])}</p>' if drawer else "")
+        + _further_line(link) + "</dd>",
         "        </div>",
     ])
 
-def _further_line(key: str) -> str:
-    found = further_reading(key)
+def _further_line(found: tuple[str, str] | None) -> str:
     if found is None:
         return ""
     href, label = found
     return f'<p class="gl-where">延伸閱讀：<a href="{html.escape(href)}">{html.escape(label)}</a></p>'
 
+def _list(items: list[str]) -> str:
+    return "\n".join(['      <dl class="gl-list">', *items, "      </dl>"])
+
 def build() -> tuple[dict[str, str], list[str]]:
     found = entries()
-    block = "\n".join(['      <dl class="gl-list">', *(_entry(entry) for entry in found), "      </dl>"])
-    return {"glossary-entries": block}, [f"共{zh(len(found))}條"]
+    extra = extra_entries()
+    blocks = {
+        "glossary-entries": _list([_entry(entry, further_reading(entry["key"])) for entry in found]),
+        "glossary-extra": _list([_entry(entry, _check_link(entry["key"], *entry["further"]), drawer=False)
+                                 for entry in extra]),
+    }
+    return blocks, [f"共{zh(len(found))}條", f"另有{zh(len(extra))}條只在這一頁"]

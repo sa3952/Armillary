@@ -1827,7 +1827,7 @@ main .eyebrow{font-family:var(--zh-text); text-transform:none; letter-spacing:0;
 
 /* 安全頁回到紙面：不加新色，把深底的 token 對回紙面的同義 token。
    「看到黑就是在講機制」的分工因此取消，全站只剩首頁招牌是黑底。 */
-.datasheet{--plate: var(--paper); --plate-fg: var(--ink); --plate-dim: var(--ink-dim); --paper-2: var(--ink-dim);
+.datasheet{--plate: var(--paper); --plate-fg: var(--ink); --plate-dim: var(--ink-dim); --plate-fg-2: var(--ink-dim); --paper-2: var(--ink-dim);
   --stratum-2: var(--hair-soft); --stratum-3: var(--ink-faint); --stratum-4: var(--ink-faint); --accent-rev: var(--accent);
   background:transparent; color:var(--ink)}
 .datasheet > *{max-width:none; margin-left:0; margin-right:0}
@@ -1987,3 +1987,73 @@ figcaption,caption{text-wrap:pretty}
 .lp-faq-q > summary{cursor:pointer; padding:.7rem 0; font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink)}
 .lp-faq-q p{margin:0 0 .8rem; font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-dim)}
 @media print{.lp-faq{display:none}}
+
+/* 深度報告登記頁 */
+.rp-hero h1{font-family:var(--serif);letter-spacing:.02em}
+.rp-hero .lede{max-width:40rem}
+.rp-cta{display:inline-block;font:600 1.125rem/1 var(--sans);padding:1.05rem 1.6rem;border-radius:3px;text-decoration:none;white-space:nowrap}
+.rp-cta.rev{background:var(--accent-rev);color:#fff}
+@media (hover:hover){.rp-cta:hover{filter:brightness(1.08);text-decoration:underline}}
+.rp-cta-note{font-size:.875rem;margin-top:.7rem}
+.rp-band p{color:var(--plate-fg-2)}.rp-hero .rp-cta-note{color:var(--ink-2)}.rp-hero .rp-cta.rev{background:var(--accent);color:var(--on-accent)}.rp-hero .rp-facts{border-top-color:var(--hair);padding-left:0}.rp-hero .rp-facts li{margin:0;padding:0}.rp-band{padding:var(--s5) var(--s3)}
+.rp-facts{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;list-style:none;padding:0;margin:var(--s3) 0 0;border-top:1px solid var(--plate-hair);padding-top:var(--s2);font-size:.95rem}
+.rp-facts b{font-family:var(--serif);font-size:1.15rem;margin-right:.3em}
+.rp-sec{padding:var(--s5) 0 0}
+.rp-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:var(--s3);margin-top:var(--s3)}
+.rp-pillar{border-top:3px solid var(--ink);padding-top:var(--s2)}
+.rp-pillar .n{font:400 .8rem/1 var(--mono);color:var(--accent);letter-spacing:.08em}
+.rp-pillar h3{font-family:var(--serif);margin:.4rem 0 .5rem;font-size:1.25rem}
+.rp-pillar p{margin:.4rem 0}
+.rp-pillar .eg{font-size:.92rem;color:var(--ink-2);border-left:2px solid var(--rule);padding-left:.75rem}
+.rp-toc{columns:2 18rem;column-gap:var(--s4);padding-left:1.4rem;margin-top:var(--s2)}
+.rp-toc li{break-inside:avoid;margin:.35rem 0}
+.rp-cmp{width:100%;border-collapse:collapse;margin-top:var(--s3);font-size:.95rem}
+.rp-cmp th,.rp-cmp td{border-bottom:1px solid var(--rule);padding:.6rem .5rem;text-align:left;vertical-align:top}
+.rp-cmp thead th{font-family:var(--serif);border-bottom:2px solid var(--ink)}
+.rp-cmp td.us{background:var(--paper-2);font-weight:600}
+
+.rp-steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:var(--s2);margin-top:var(--s3)}
+.rp-steps li{counter-increment:s;display:grid;grid-template-columns:2.6rem 1fr;gap:.8rem;align-items:start}
+.rp-steps li::before{content:counter(s);font:400 1.5rem/2.4rem var(--serif);text-align:center;border:1px solid var(--ink);border-radius:50%;width:2.4rem;height:2.4rem}
+.rp-steps b{display:block}
+.rp-band{background:var(--plate);color:var(--plate-fg);margin-top:var(--s5);padding:var(--s5) 0;text-align:center}
+.rp-band h2{color:var(--plate-fg);margin-top:0}
+.rp-band p{max-width:36rem;margin-left:auto;margin-right:auto}
+.rp-legal{margin-top:var(--s4);font-size:.95rem}
+.rp-legal dl{display:grid;grid-template-columns:8rem 1fr;gap:.45rem 1rem;margin:var(--s2) 0}
+.rp-legal dt{font-weight:600}
+.rp-legal dd{margin:0}
+@media (max-width:34rem){.rp-legal dl{grid-template-columns:1fr}.rp-legal dd{margin-bottom:.5rem}.rp-cta{white-space:normal;text-align:center;display:block}}
+.rp-q{list-style:none;padding:0;margin:var(--s2) 0;display:grid;gap:var(--s1)}.rp-q li{border-left:3px solid var(--accent);padding:.25rem 0 .25rem var(--s2)}
+.rp-page{max-width:40rem;margin:var(--s4) auto 0;background:var(--paper);border:1px solid var(--rule);box-shadow:0 1px 0 var(--rule-soft),0 18px 40px -24px var(--scroll-shadow);padding:var(--s5) var(--s5) var(--s4);font-family:var(--serif)}
+.rp-page-head{text-align:center;padding-bottom:var(--s3);margin-bottom:var(--s4);border-bottom:1px solid var(--rule)}
+.rp-page-no{display:block;font-family:var(--sans);font-size:var(--fs-small);letter-spacing:.08em;color:var(--accent)}
+.rp-page-head h3{font-size:var(--fs-h2);line-height:1.45;margin:.35rem 0 .5rem;letter-spacing:.02em}
+.rp-page-tag{font-family:var(--sans);font-size:var(--fs-small);color:var(--ink-3);letter-spacing:.08em}
+.rp-block{margin-bottom:var(--s4)}
+.rp-block h4{font-family:var(--sans);font-size:var(--fs-note);font-weight:600;color:var(--ink-2);letter-spacing:.02em;margin:0 0 var(--s2);display:flex;align-items:center;gap:.5rem}
+.rp-block h4::after{content:"";flex:1;border-top:1px solid var(--rule-soft)}
+.rp-page .mk{color:var(--accent);font-weight:700}
+.rp-page p{font-size:1.0625rem;line-height:1.95;margin:0 0 var(--s2);text-align:justify}
+.rp-page .rp-lead{font-size:1.1875rem;line-height:1.85;color:var(--ink)}
+.rp-quote{margin:0 0 var(--s4);padding:var(--s3) var(--s3) var(--s2);background:var(--paper-2);border-left:3px solid var(--accent)}
+.rp-quote figcaption{font-family:var(--sans);font-size:var(--fs-small);letter-spacing:.08em;color:var(--accent);margin-bottom:var(--s1)}
+.rp-quote blockquote{margin:0;font-size:1.0625rem;line-height:1.9}
+.rp-quote .src{font-family:var(--sans);font-size:var(--fs-small);color:var(--ink-3);margin:var(--s1) 0 0;text-align:left}
+.rp-page-foot{font-family:var(--sans);font-size:var(--fs-small);color:var(--ink-3);border-top:1px solid var(--rule-soft);padding-top:var(--s2);text-align:center}
+@media (max-width:640px){.rp-page{padding:var(--s3) var(--s2);margin-left:calc(-1*var(--s1));margin-right:calc(-1*var(--s1))}.rp-page p{text-align:left}}
+.rp-quote blockquote+.src{margin-bottom:var(--s3)}.rp-quote .src:last-child{margin-bottom:0}
+.rp-note{font-size:var(--fs-note);color:var(--ink-3);margin:var(--s2) 0 0}
+
+/* 站內推薦深度報告的連結 */
+.il-card{border:1px solid var(--rule);border-left:4px solid var(--accent);background:var(--paper-2);padding:var(--s3);max-width:40rem}
+.il-k{font:600 .8rem/1 var(--sans);letter-spacing:.08em;color:var(--accent);margin:0 0 .6rem}
+.il-t{margin:.2rem 0 .8rem;font-family:var(--serif);font-size:1.05rem;line-height:1.8}
+.il-go{font-weight:600}
+.il-fine{font-size:.82rem;color:var(--ink-3);margin:.6rem 0 0}
+.il-line{border-top:1px solid var(--rule);padding-top:.8rem;margin-top:1.4rem;font-size:.95rem;color:var(--ink-2)}
+.il-tag{font:600 .75rem/1 var(--sans);letter-spacing:.08em;border:1px solid var(--accent);color:var(--accent);padding:.2rem .4rem;margin-right:.5rem;vertical-align:.1em}
+.il-strip{margin:var(--s4) 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem 1.2rem;background:var(--plate);color:var(--plate-fg);padding:1rem 1.25rem}
+.il-strip .il-k{color:var(--accent-rev);margin:0}
+.il-strip .il-go{color:var(--plate-fg);margin-left:auto}
+.rp-scroll{overflow-x:auto}

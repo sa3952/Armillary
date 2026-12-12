@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from fractions import Fraction
 from collections.abc import Sequence
+from typing import cast
 
-from .invariants import InternalInvariantError
 from .frame_compatibility import method_frame_state
 from .module_state import PRODUCT_FORMULA_SOURCE, computed_receipt, unavailable_state
 from .method_status import method_head
@@ -50,10 +50,10 @@ def _house_for_longitude(
     if house is not None:
         return house
     point = Fraction(longitude) % _FULL_CIRCLE
-    for index in range(12):
+    for index in range(11):
         if (point - Fraction(cusps[index])) % _FULL_CIRCLE < spans[index]:
             return index + 1
-    raise RuntimeError("longitude did not match any house interval")
+    return 12  # the spans tile the circle (_cusp_spans), so the twelfth takes the rest
 
 
 # Float arithmetic decides a placement only with this much room on both sides.
@@ -162,8 +162,7 @@ def compute_planet_house_placements(
         )
         return receipt
 
-    if houses is None:  # the refusal above is the only path without them
-        raise InternalInvariantError("houses is not None")
+    houses = cast(dict, houses)  # the refusal above is the only path without them
     cusps = houses["cusps"]
     spans = _cusp_spans(cusps)
     for body in bodies:

@@ -7,7 +7,7 @@
 
 from .bodies import memoized_longitudes
 from .dignity_tables import SIGNS
-from .formatting import normalize_longitude
+from .formatting import normalize_longitude, zodiac_sign_index
 from .method_status import method_head
 from .module_state import Applicability, PRODUCT_FORMULA_SOURCE, computed_receipt, frame_table_refusal
 from .moon import (
@@ -33,7 +33,7 @@ LAST_SEPARATION_WINDOW_DAYS = 6.0
 
 
 def _sign(longitude: float) -> str:
-    return SIGNS[int(normalize_longitude(longitude) // 30.0) % 12]
+    return SIGNS[zodiac_sign_index(longitude)]
 
 
 def _event(kind: str, source: dict | None, time_days: float, jd_ut: float, longitude_at, now: dict) -> dict:

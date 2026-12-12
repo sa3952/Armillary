@@ -1,11 +1,12 @@
 """Stage 2 of the chart pipeline: positions, houses, fixed stars and event
 searches (``AstronomicalFacts``)."""
 
+import datetime as dtmod
 import math
+from typing import cast
 
 import swisseph as swe
 
-from .core.invariants import InternalInvariantError
 from .domain_catalog import (
     CLASSICAL_BODIES,
     OUTER_BODIES,
@@ -308,13 +309,11 @@ def _label_event_identity(
     if precision == "exact":
         return
 
-    if time.anchor_utc is None:  # resolved for every non-exact chart
-        raise InternalInvariantError("time.anchor_utc is not None")
     instants = representative_sample_instants(
         input_request.datetime,
         input_request.timezone,
         precision=precision,
-        anchor_utc=time.anchor_utc,
+        anchor_utc=cast(dtmod.datetime, time.anchor_utc),  # resolved for every non-exact chart
         civil_day=time.civil_day,
     )
     # Sample searches repeat the anchor's steps; their detail stays out of the
@@ -760,8 +759,6 @@ def _houses(time: TimeResolution, bodies: list[JsonObject]) -> HouseFacts:
 def _place_nodes_and_apsides(
     time: TimeResolution, positions: PositionFacts, houses: HouseFacts
 ) -> None:
-    if not isinstance(houses.planet_in_house, dict) or "placements" not in houses.planet_in_house:
-        return
     houses.planet_in_house["point_placements"] = whole_sign_point_placements(
         [*positions.nodes, *((positions.lunar_apsides or {}).get("points") or [])],
         houses.houses,

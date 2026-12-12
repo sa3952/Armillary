@@ -248,8 +248,6 @@ class SolarReturnClock:
         """The instant `year` return-years after birth (rule FRACTIONAL_YEAR_RULE)."""
 
         year = Fraction(year)
-        if year < 0:
-            raise ValueError("years after birth start at 0")
         whole = year.numerator // year.denominator
         fraction = year - whole
         start = self.root(whole)

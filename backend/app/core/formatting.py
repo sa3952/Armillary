@@ -47,6 +47,20 @@ def zodiac_sign_index(longitude: float) -> int:
     return int(normalize_longitude(longitude) // 30.0)
 
 
+def degrees_into_sign(longitude: float) -> float:
+    """星座內度數，[0°, 30°)，與 zodiac_sign_index 同一個半開區間；各模組不再自己對 30 取模。"""
+
+    normalized = normalize_longitude(longitude)
+    return normalized - zodiac_sign_index(normalized) * 30.0
+
+
+def sign_boundary_distance(longitude: float) -> float:
+    """到最近星座邊界的度數，[0°, 15°]。"""
+
+    within = degrees_into_sign(longitude)
+    return min(within, 30.0 - within)
+
+
 def negate_without_negative_zero(value: float) -> float:
     """−value，但精確零回 +0.0 而不是 −0.0（理由同 normalize_longitude）。"""
     return 0.0 - value
@@ -136,7 +150,7 @@ def sign_position(longitude: float | None) -> list | None:
         return None
     normalized = normalize_longitude(longitude)
     index = zodiac_sign_index(normalized)
-    in_sign = normalized - index * 30.0
+    in_sign = degrees_into_sign(normalized)
     return [
         index,
         dms_text(in_sign),

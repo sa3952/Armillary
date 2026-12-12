@@ -18,7 +18,7 @@ import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Final, Literal
+from typing import Final, Literal, cast
 
 import swisseph as swe
 
@@ -233,9 +233,8 @@ def classify(
     distance = abs(Fraction(longitude_difference))
     side = _side(longitude_difference)
     if disc_cazimi and profile_has_cazimi(profile):
-        if sun_semidiameter is None:
-            raise ValueError("the solar-disc cazimi needs the Sun's semidiameter")
-        band = "cazimi" if separation <= sun_semidiameter else None
+        # compute_solar_phase closes disc_cazimi when the Sun has no diameter.
+        band = "cazimi" if separation <= cast(float, sun_semidiameter) else None
     else:
         band = "cazimi" if _inside_limit(distance, _limit(profile, "cazimi", key, side, motion)) else None
     if band is None:
@@ -650,10 +649,8 @@ def compute_solar_phase(
             ],
         })
         if interval is not None:
-            if interval_spans is None:
-                raise InternalInvariantError("interval_spans is not None")
             record = _interval_record(
-                sample, body_id, key, interval_spans,
+                sample, body_id, key, cast(list[tuple[float, float]], interval_spans),
                 disc_requested=disc_cazimi, sun_flags=sun_flags,
             )
             for pid in PROFILE_IDS:

@@ -61,7 +61,7 @@ MAX_GRYPE_DB_AGE_HOURS = 72
 MAX_TRIVY_DB_AGE_HOURS = MAX_GRYPE_DB_AGE_HOURS
 # The Trivy release this gate was verified against, and the database schema
 # generation that release reads.
-TRIVY_VERSION = "0.76.2"
+TRIVY_VERSION = "0.77.0"
 # The other scanners Gate D runs, pinned so that every machine reads an image with the same tools.
 GRYPE_VERSION = "0.122.1"
 SYFT_VERSION = "1.57.2"
@@ -102,7 +102,7 @@ def normalized(name: str) -> str:
 def locked_runtime_versions(lock: Path, architecture: str = "amd64") -> dict[str, str]:
     """Distributions the image installs from `lock`: name -> pinned version.
 
-    A line whose PEP 508 marker is false in the image (CPython 3.15.2 on
+    A line whose PEP 508 marker is false in the image (CPython 3.15.3 on
     Linux) is listed in the lock but never installed.
     """
 
@@ -110,7 +110,7 @@ def locked_runtime_versions(lock: Path, architecture: str = "amd64") -> dict[str
     environment.update({
         "os_name": "posix", "platform_system": "Linux", "sys_platform": "linux",
         "platform_machine": {"amd64": "x86_64", "arm64": "aarch64"}[architecture],
-        "python_full_version": "3.15.2", "python_version": "3.15",
+        "python_full_version": "3.15.3", "python_version": "3.15",
     })
     logical = re.sub(r"\\\n", " ", lock.read_text(encoding="utf-8"))
     versions: dict[str, str] = {}

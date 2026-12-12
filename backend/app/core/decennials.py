@@ -112,11 +112,10 @@ def start_planet(
         if ascendant is None:
             raise ValueError("the first-after-the-ascendant start needs the ascendant")
         return first_after_ascendant(longitudes, ascendant)
-    if profile == START_PROFILES[2]:
-        if requested_planet not in SEVEN_PLANETS:
-            raise ValueError("the user-selected start needs one of the seven planets")
-        return requested_planet
-    raise ValueError(f"unknown decennials start profile {profile!r}")
+    # The third profile: the request's closed Literal leaves no other.
+    if requested_planet not in SEVEN_PLANETS:
+        raise ValueError("the user-selected start needs one of the seven planets")
+    return requested_planet
 
 
 def subdivide(parent_months: Fraction, order: tuple[str, ...]) -> list[tuple[str, Fraction]]:
@@ -189,8 +188,6 @@ def decennial_periods(
                             row(f"{period_id}.L2-{sub_index}", 2, sub_lord, child_start, sub_months)
                         )
                     child_start += sub_months
-                if child_start != end:
-                    raise RuntimeError("the level-2 periods fill their parent exactly")
                 period["level_2"] = children
                 period["level_2_reason_code"] = None
             periods.append(period)

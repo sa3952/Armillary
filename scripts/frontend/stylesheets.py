@@ -301,6 +301,7 @@ def split_selector_list(prelude: str) -> list[str]:
     parts.append(prelude[start:])
     return [part.strip() for part in parts]
 
+@lru_cache(maxsize=None)
 def required_names(selector: str) -> frozenset[str]:
     """The class and id names an element tree must contain for `selector` to match anything."""
     plain = _without_functional_pseudos(_ATTRIBUTE.sub("", selector))

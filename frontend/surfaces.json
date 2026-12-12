@@ -221,6 +221,16 @@
       "description": "渾儀的排盤不收費、不需註冊，計算、卷宗與匯出對每個人都一樣；願意分擔開銷的話，本頁說明如何透過 Portaly 支持、點出去之後適用什麼、付款時要填什麼，以及支持不會換到什麼。"
     },
     {
+      "key": "reports",
+      "output": "zh-TW/reports.html",
+      "surface": "/zh-TW/reports",
+      "layers": [
+        "L1"
+      ],
+      "title": "付費深度報告：Sebastian 親自撰寫的古典占星本命報告｜渾儀 Armillary",
+      "description": "約 3 萬字的古典占星本命深度報告，由 Sebastian 親自依古籍逐章撰寫、每個判斷附出處，每週限量 2–3 位；登記等候名單只留 email，免費、不預付。"
+    },
+    {
       "key": "roadmap",
       "output": "zh-TW/roadmap.html",
       "surface": "/zh-TW/roadmap",

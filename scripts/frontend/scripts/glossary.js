@@ -9,17 +9,17 @@
   // 頁面上出現時照舊就地解釋，抽屜是給讀到後面忘了的人回查的。抽屜不擋住結果（不是對話框），
   // 不送出任何請求，不寫任何儲存；詞條是寫在這支程式裡的靜態字。
   //
-  // en：沒有通行中文譯名的詞，第一次出現時並列原文。chapter：在結果頁的哪一章看得到。
+  // en：英文對照（宮位制的人名本身就是原文，不另加）。chapter：在結果頁的哪一章看得到。
   const ENTRIES = Object.freeze([
-    { key: "asc", term: "上升星座", chapter: "總覽、位置",
+    { key: "asc", term: "上升星座", en: "Ascendant", chapter: "總覽、位置",
       text: "出生那一刻，東方地平線上正在升起的那個星座。要知道準確的出生時間；差幾分鐘就可能換成下一個星座。" },
     { key: "whole_sign", term: "整宮制", en: "Whole Sign", chapter: "宮位與相位",
       text: "把上升星座整個當作第 1 宮，下一個星座是第 2 宮，依此類推，每一宮剛好一個星座。這是最古老的分宮法之一；本站另有幾種分宮法，各種平等提供，不排先後。" },
-    { key: "retrograde", term: "逆行", chapter: "位置",
+    { key: "retrograde", term: "逆行", en: "Retrograde", chapter: "位置",
       text: "從地球看，行星有一段時間看起來在星座之間往回走。這是從地球看出去的現象，行星本身沒有倒退。" },
-    { key: "node", term: "月交點", chapter: "位置",
+    { key: "node", term: "月交點", en: "Lunar nodes", chapter: "位置",
       text: "月亮的軌道與太陽在天上走的路（黃道）相交的兩點。北交點是月亮由南往北穿過黃道的那一點，南交點在它正對面。" },
-    { key: "orb", term: "容許度", chapter: "宮位與相位",
+    { key: "orb", term: "容許度", en: "Orb", chapter: "宮位與相位",
       text: "兩顆行星的角距離與精確的相位角度相差多少度以內，還算有這個相位。古書給的度數不只一套，本站寫明這次用哪一套。" },
     { key: "aspect", term: "相位", en: "Aspect", chapter: "宮位與相位",
       text: "兩顆行星在黃道上相隔特定的角度：合相 0 度、六分 60 度、刑 90 度、拱 120 度、沖 180 度。原典替相位分了性質：Ptolemy《占星四書》（Tetrabiblos）I.13 說拱與六分是和諧的，刑與沖是不和諧的；al-Bīrūnī《占星術入門》（Kitāb al-Tafhīm）§374 說六分、拱的星座彼此友好，刑不友好，沖是敵對。" },
@@ -27,7 +27,7 @@
       text: "兩個星座之間不成任何一種古典相位：彼此相鄰，或相隔第 6、第 8 個星座。al-Bīrūnī《占星術入門》§374 說與牡羊不相見的是金牛、處女、天蠍、雙魚。" },
     { key: "benefic_malefic", term: "吉星與凶星", en: "Benefic / Malefic", chapter: "古典判斷",
       text: "Ptolemy《占星四書》I.5：古人把木星、金星與月亮歸為吉星，土星（過冷）與火星（過燥）歸為凶星，太陽與水星兩者兼有。其他作者的歸法略有不同，本站照各書原文分別列出。" },
-    { key: "sect", term: "日盤／夜盤", chapter: "古典判斷",
+    { key: "sect", term: "日盤／夜盤", en: "Sect", chapter: "古典判斷",
       text: "出生時太陽在地平線上方是日盤，在下方是夜盤。古典技法常依此換用不同的規則，例如命運點的公式、法達的起點。" },
     { key: "domicile_exaltation", term: "廟與旺", en: "Domicile / Exaltation", chapter: "古典判斷",
       text: "古書替每顆行星指定它自己的星座（廟）和它受尊崇的星座（旺）。古書把行星在廟、在旺看作有力，在陷（廟對面的星座）、在弱（旺對面的星座）看作減損；Lilly《Christian Astrology》1647 年版 p.115 的表題就叫 Fortitudes and Debilities（力量與減損）。本站判定廟、旺、陷、弱，都只看整個星座。" },
@@ -58,7 +58,7 @@
     { key: "profection", term: "年度小限", en: "Annual profections", chapter: "時間主星",
       text: "（又稱小限法）從上升星座開始，每過一歲往後換一個星座，12 年繞一圈。管那個星座的行星叫年主星。" },
     { key: "monthly_profection", term: "月小限", en: "Monthly profections", chapter: "時間主星",
-      text: "把一年再分成 12 個月，每個月從年度小限的星座往後換一個星座。" },
+      text: "把一年再分成 12 個月，從年度小限的星座起每個月換一個星座，往前或往後依星座類型而定。" },
     { key: "firdaria", term: "法達", en: "Firdaria", chapter: "時間主星",
       text: "（又稱法達星限）把一生依古書定好的年數，輪流分給七顆行星和兩個月交點，一輪 75 年；每顆行星的那一大段再分成七小段。" },
     { key: "zodiacal_releasing", term: "黃道釋放", en: "Zodiacal releasing", chapter: "時間主星",
@@ -95,7 +95,7 @@
       text: "古書說每顆行星在某一宮特別「喜樂」：水星第 1 宮、月亮第 3 宮、金星第 5 宮、火星第 6 宮、太陽第 9 宮、"
         + "木星第 11 宮、土星第 12 宮。這一組通常引 Paulus《導論》（Eisagōgika）第 24 章，本站只讀到轉引；"
         + "Firmicus《Mathesis》卷二第 19 章另說第 8 宮只有月亮喜樂，而且只在夜盤。兩條都列。" },
-    { key: "hayz", term: "hayz 與 halb", chapter: "古典判斷",
+    { key: "hayz", term: "hayz 與 halb", en: "Hayz / Halb", chapter: "古典判斷",
       text: "中世紀阿拉伯語占星書的用詞，沒有通行的中文譯名，照原文寫。說的是一顆行星的所在合不合乎它屬於白天或夜晚一組。"
         + "al-Bīrūnī《占星術入門》第 496 節：白天一組的行星白天在地平上、夜裡在地平下（夜晚一組相反）叫 halb；"
         + "再加上陽性行星在陽性星座、陰性行星在陰性星座，叫 hayyiz。Lilly《Christian Astrology》1647 年版 p.113 只有 hayz，"
@@ -126,15 +126,15 @@
       text: "四分宮制的一種：把上升點所在度數的晝弧與夜弧（在地平上方與下方走的時間）各三等分來切宮。以 10 世紀的 al-Qabīṣī 命名，中世紀阿拉伯與拉丁文獻常用。" },
     { key: "porphyry", term: "Porphyry", chapter: "宮位與相位",
       text: "四分宮制的一種：以上升點、中天為四個角，把每兩個角之間的黃道度數直接三等分。以 3 世紀的 Porphyry 命名，是最簡單的四分宮制。" },
-    { key: "equal_house", term: "等分宮制", en: "Equal", chapter: "宮位與相位",
+    { key: "equal_house", term: "等分宮制", en: "Equal house", chapter: "宮位與相位",
       text: "從上升點的度數起，每 30 度一宮。和整宮制一樣每宮 30 度，差在起點是上升點的度數，不是上升星座的 0°；中天不一定落在第 10 宮的起點。" },
     { key: "campanus", term: "Campanus", chapter: "宮位與相位",
       text: "四分宮制的一種：把天頂、東方、天底、西方連成的大圓（卯酉圈）每 30 度等分，再投影到黃道上定出各宮。以 13 世紀的 Campanus of Novara 命名。" },
-    { key: "iana_timezone", term: "IANA 時區名稱", chapter: "收據與匯出",
+    { key: "iana_timezone", term: "IANA 時區名稱", en: "IANA time zone", chapter: "收據與匯出",
       text: "國際通用的時區資料庫裡每個時區的名字，寫成「洲/城市」，例如 Asia/Taipei（臺灣時間）。名字裡的城市只是代表；同一個名字涵蓋整個使用同一套鐘點歷史的地區。資料庫記下各地歷年的標準時與夏令時間，計算服務用它把出生的鐘面時間換成世界時。" },
-    { key: "representative_instant", term: "代表性時刻", chapter: "總覽、收據與匯出",
+    { key: "representative_instant", term: "代表性時刻", en: "Representative instant", chapter: "總覽、收據與匯出",
       text: "只知道日期時，計算時拿來代表這一天的一個時刻，用來算出一張可以看的盤。它不是出生時刻；在這一天裡會變動的位置（例如月亮的度數），不要當成出生那一刻的位置。" },
-    { key: "receipt", term: "收據", chapter: "收據與匯出",
+    { key: "receipt", term: "收據", en: "Receipt", chapter: "收據與匯出",
       text: "這次計算用了哪個時區、哪一版程式與哪種算法的紀錄，讓別人可以照著重算核對。" },
   ]);
 

@@ -89,6 +89,179 @@ def _run(middleware, scope=None, send=_ignore_send) -> None:
     asyncio.run(middleware(scope or {**HEALTH_SCOPE, "headers": []}, _empty_request, send))
 
 
+def _logged_lines(monkeypatch) -> list[tuple[str, dict]]:
+    """Capture what the real emitters write to the privacy logger, in order."""
+    lines: list[tuple[str, dict]] = []
+
+    def capture(template, payload):
+        lines.append((template.split()[0], json.loads(payload)))
+
+    monkeypatch.setattr(privacy_logging._SECURITY_LOGGER, "info", capture)
+    return lines
+
+
+def _responding(status, *, disconnect=False):
+    """An application that answers `status`, or leaves without answering."""
+    async def app(scope, _receive, send):
+        if disconnect:
+            request_limits.mark_client_disconnected(scope)
+            return
+        await send({"type": "http.response.start", "status": status, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    return app
+
+
+def _request_through_middleware(monkeypatch, method, path, headers, app):
+    """One request through the real middleware and the real emitter; returns the
+    single event written without its request id and duration bucket (both are
+    random or timing-dependent), or None when nothing was written."""
+    lines = _logged_lines(monkeypatch)
+    scope = {"type": "http", "method": method, "path": path, "headers": headers, "state": {}}
+    _run(PrivacyBoundaryMiddleware(app), scope=scope)
+    assert len(lines) <= 1, lines
+    if not lines:
+        return None
+    template, event = lines[0]
+    assert template == "PRIVACY_EVENT"
+    assert len(event["request_id"]) == 32 and int(event["request_id"], 16) >= 0
+    assert event["duration_bucket"] == "lt_1s"
+    return {key: value for key, value in event.items() if key not in ("request_id", "duration_bucket")}
+
+
+def _expected(route, method, status, size, outcome, error_code):
+    return {
+        "event_schema_version": "privacy-request-event-v3", "event": "http_request_completed",
+        "route": route, "method": method, "status_code": status, "request_size_bucket": size,
+        "outcome": outcome, "error_code": error_code, "failure_class": None,
+    }
+
+
+def _length(value: bytes):
+    return [(b"host", b"armillary.test"), (b"content-length", value)]
+
+
+_CHART = "/api/chart"
+# (request, application answer, the whole event).  Size buckets are the closed
+# set of the event schema (tests/backend/privacy_event_oracle.py); a status
+# outside 100-599 is recorded as 0 and means no response was classified.
+_REQUEST_EVENT_CASES = {
+    "health_probe_without_length": (
+        ("GET", "/api/health", []), 204, _expected("/api/health", "GET", 204, "absent", "success", None)),
+    "zero_bytes_is_empty": (
+        ("POST", _CHART, _length(b"0")), 204, _expected(_CHART, "POST", 204, "empty", "success", None)),
+    "one_byte": (
+        ("POST", _CHART, _length(b"1")), 204, _expected(_CHART, "POST", 204, "1_to_1024b", "success", None)),
+    "1024_bytes": (
+        ("POST", _CHART, _length(b"1024")), 204, _expected(_CHART, "POST", 204, "1_to_1024b", "success", None)),
+    "1025_bytes": (
+        ("POST", _CHART, _length(b"1025")), 204,
+        _expected(_CHART, "POST", 204, "1025_to_16384b", "success", None)),
+    "16384_bytes": (
+        ("POST", _CHART, _length(b"16384")), 204,
+        _expected(_CHART, "POST", 204, "1025_to_16384b", "success", None)),
+    "16385_bytes": (
+        ("POST", _CHART, _length(b"16385")), 204,
+        _expected(_CHART, "POST", 204, "16385_to_131072b", "success", None)),
+    "131072_bytes": (
+        ("POST", _CHART, _length(b"131072")), 204,
+        _expected(_CHART, "POST", 204, "16385_to_131072b", "success", None)),
+    "131073_bytes": (
+        ("POST", _CHART, _length(b"131073")), 204,
+        _expected(_CHART, "POST", 204, "gt_131072b", "success", None)),
+    "negative_length_is_invalid": (
+        ("POST", _CHART, _length(b"-1")), 204, _expected(_CHART, "POST", 204, "invalid", "success", None)),
+    "letters_are_not_a_length": (
+        ("POST", _CHART, _length(b"a")), 204, _expected(_CHART, "POST", 204, "invalid", "success", None)),
+    "length_is_read_from_its_own_header_not_the_first": (
+        ("POST", _CHART, [(b"x-before", b"7"), (b"content-length", b"2000")]), 204,
+        _expected(_CHART, "POST", 204, "1025_to_16384b", "success", None)),
+    "status_100": (
+        ("GET", "/api/health", []), 100, _expected("/api/health", "GET", 100, "absent", "unknown", None)),
+    "status_99_is_no_status": (
+        ("GET", "/api/health", []), 99, _expected("/api/health", "GET", 0, "absent", "unknown", None)),
+    "status_600_is_no_status": (
+        ("GET", "/api/health", []), 600, _expected("/api/health", "GET", 0, "absent", "unknown", None)),
+    "status_399_is_success": (
+        ("GET", "/api/health", []), 399, _expected("/api/health", "GET", 399, "absent", "success", None)),
+    "status_400_is_a_rejection": (
+        ("GET", "/api/health", []),
+        400, _expected("/api/health", "GET", 400, "absent", "rejected", "request_rejected")),
+    "status_499_is_a_rejection": (
+        ("GET", "/api/health", []),
+        499, _expected("/api/health", "GET", 499, "absent", "rejected", "request_rejected")),
+    "status_500_is_a_server_error": (
+        ("GET", "/api/health", []),
+        500, _expected("/api/health", "GET", 500, "absent", "error", "server_error")),
+    "status_501_is_a_server_error": (
+        ("GET", "/api/health", []),
+        501, _expected("/api/health", "GET", 501, "absent", "error", "server_error")),
+    "status_599_is_a_server_error": (
+        ("GET", "/api/health", []),
+        599, _expected("/api/health", "GET", 599, "absent", "error", "server_error")),
+    "client_gone_before_any_response_is_status_zero": (
+        ("POST", _CHART, _length(b"300")), None,
+        _expected(_CHART, "POST", 0, "1_to_1024b", "unknown", "client_disconnected")),
+    "an_ordinary_page_is_not_logged": (("GET", "/zh-TW/calculate", []), 200, None),
+}
+
+
+@pytest.mark.parametrize("case", sorted(_REQUEST_EVENT_CASES))
+def test_each_request_is_written_as_exactly_its_one_event(monkeypatch, case):
+    (method, path, headers), status, expected = _REQUEST_EVENT_CASES[case]
+    app = _responding(status, disconnect=status is None)
+    assert _request_through_middleware(monkeypatch, method, path, headers, app) == expected
+
+
+@pytest.mark.parametrize(("status", "recorded", "outcome"), (
+    (99, 0, "unknown"), (100, 100, "unknown"), (199, 199, "unknown"), (200, 200, "success"),
+    (399, 399, "success"), (400, 400, "rejected"), (499, 499, "rejected"),
+    (500, 500, "error"), (501, 501, "error"), (599, 599, "error"), (600, 0, "unknown"),
+))
+def test_the_outcome_of_a_status_without_an_error_code(status, recorded, outcome):
+    """The status classes by themselves: 2xx and 3xx succeeded, 4xx was refused,
+    5xx failed, and a status outside 100-599 is recorded as 0 and unclassified."""
+    event = _event(status_code=status, error_code=None)
+    assert (event["status_code"], event["outcome"], event["error_code"]) == (recorded, outcome, None)
+
+
+def test_refusal_totals_are_flushed_by_a_later_ordinary_request_before_its_event(monkeypatch):
+    """Refused requests write no line of their own; the next request completing
+    in a later second writes their totals, ahead of its own event, and a second
+    without refusals writes none."""
+    lines = _logged_lines(monkeypatch)
+    clock = [100.2]
+    totals = privacy_logging.RefusalTotals(clock=lambda: clock[0])
+    pools = RequestCapacityBoundary(_responding(204), max_concurrent=0, max_compute_concurrent=0)
+    middleware = PrivacyBoundaryMiddleware(pools, refusal_totals=totals)
+
+    def call(method, path):
+        scope = {"type": "http", "method": method, "path": path, "headers": [], "state": {}}
+        asyncio.run(middleware(scope, _empty_request, _ignore_send))
+
+    call("GET", "/zh-TW/calculate")
+    call("GET", "/zh-TW/calculate")
+    call("GET", _CHART)
+    assert lines == []                        # same second: nothing written yet
+    clock[0] = 101.5
+    call("GET", "/api/health")                # exempt from the pools: an ordinary 204
+    flushed, event = lines[0], lines[1]
+    assert flushed == ("PRIVACY_REFUSALS", {
+        "event": "admission_refusals", "second_utc": "1970-01-01T00:01:40",
+        "totals": [
+            {"route": "/api/chart", "error_code": "compute_capacity_exhausted", "count": 1},
+            {"route": "frontend_or_unmatched", "error_code": "request_capacity_exhausted", "count": 2},
+        ],
+    })
+    assert event[0] == "PRIVACY_EVENT"
+    assert {key: value for key, value in event[1].items() if key not in ("request_id", "duration_bucket")} == \
+        _expected("/api/health", "GET", 204, "absent", "success", None)
+    assert len(lines) == 2
+    clock[0] = 103.0
+    call("GET", "/api/health")
+    assert [template for template, _ in lines] == ["PRIVACY_REFUSALS", "PRIVACY_EVENT", "PRIVACY_EVENT"]
+
+
 def test_structured_event_schema_is_closed_and_discards_attacker_controlled_text():
     event = _event(
         request_id=f"server-generated-{CANARY_TEXT}", method=f"POST\r\n{CANARY_TEXT}", path=f"/attacker/{CANARY_TEXT}",
@@ -168,6 +341,71 @@ def test_duration_bucket_rejects_non_finite_values():
         (10_000.0, "gte_10s"),
     ):
         assert _event(duration_ms=duration)["duration_bucket"] == bucket, duration
+
+
+def test_status_code_and_duration_reduce_malformed_values_to_the_closed_fallbacks():
+    """A bool, a string or an out-of-range integer is never a status code, and a
+    bool is never a duration; each reaches the event as its fixed fallback."""
+    safe = privacy_logging._safe_status_code
+    for value in (99, 600, 0, -200, True, False, "200", 200.0, None):
+        assert safe(value) == 0, value
+    assert (safe(100), safe(200), safe(599)) == (100, 200, 599)
+    assert privacy_logging._duration_bucket(True) == "invalid"
+    assert privacy_logging._duration_bucket(False) == "invalid"
+    assert privacy_logging._duration_bucket("5") == "invalid"
+    assert _event(status_code=600)["status_code"] == 0
+
+
+def test_an_unsupported_response_cache_policy_is_refused_at_construction():
+    with pytest.raises(ValueError, match="unsupported response cache policy"):
+        PrivacyBoundaryMiddleware(_no_content_app, cache_policy="public")
+    PrivacyBoundaryMiddleware(_no_content_app, cache_policy="no_store")
+    PrivacyBoundaryMiddleware(_no_content_app, cache_policy="public_split")
+
+
+def test_a_query_on_a_static_suffix_is_never_stored_without_a_version_source():
+    """No `asset_content_version` means no byte-bound digest to compare with:
+    the query is answered `no-store` rather than failing on the missing source."""
+    async def inner(_scope, _receive, send):
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b""})
+
+    middleware = PrivacyBoundaryMiddleware(inner, cache_policy="public_split")
+    sent: list[dict] = []
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {
+        "type": "http", "method": "GET", "path": "/zh-TW/style/home.css",
+        "query_string": b"v=0123456789abcdef", "headers": [], "state": {},
+    }
+    asyncio.run(middleware(scope, _empty_request, send))
+    assert [message["type"] for message in sent] == ["http.response.start", "http.response.body"]
+    headers = {k.lower(): v for k, v in sent[0]["headers"]}
+    assert headers[b"cache-control"] == b"no-store"
+
+
+def test_a_failure_after_the_response_is_complete_sends_nothing_more(monkeypatch):
+    """Once the final body chunk went out, a later exception must not append a
+    second empty body; while the body is still open it is closed exactly once."""
+    _logged_lines(monkeypatch)
+
+    def failing(*, more_body):
+        async def app(_scope, _receive, send):
+            await send({"type": "http.response.start", "status": 200, "headers": []})
+            await send({"type": "http.response.body", "body": b"x", "more_body": more_body})
+            raise RuntimeError("late failure")
+        return app
+
+    for more_body, bodies in ((False, 1), (True, 2)):
+        sent: list[dict] = []
+
+        async def send(message):
+            sent.append(message)
+
+        _run(PrivacyBoundaryMiddleware(failing(more_body=more_body)), send=send)
+        assert [m["type"] for m in sent].count("http.response.body") == bodies, more_body
 
 
 def test_the_duration_bucket_does_not_tell_how_precise_the_birth_time_was():
@@ -558,6 +796,40 @@ def test_public_cache_policy_separates_api_html_and_versioned_assets():
         exact_head = client.head(f"/zh-TW/style/home.css?v={page_css}")
     assert exact.status_code == 200
     assert exact_head.headers["cache-control"] == immutable
+
+
+@pytest.mark.parametrize(
+    ("path", "status_code", "expected_cache_control"),
+    [
+        ("/zh-TW/favicon.svg", 200, "public, max-age=300"),
+        ("/zh-TW/favicon.svg", 304, "public, max-age=300"),
+        ("/zh-TW/favicon.svg", 400, "no-store"),
+        ("/zh-TW/favicon.svg", 401, "no-store"),
+        ("/zh-TW/features", 400, "no-store"),
+        ("/zh-TW/style/home.css", 400, "no-store"),
+    ],
+)
+def test_error_responses_on_static_paths_are_never_stored(path, status_code, expected_cache_control):
+    async def inner(scope, receive, send):
+        await send({"type": "http.response.start", "status": status_code, "headers": []})
+        await send({"type": "http.response.body", "body": b"", "more_body": False})
+
+    middleware = PrivacyBoundaryMiddleware(inner, cache_policy="public_split")
+    sent: list[dict] = []
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {
+        "type": "http",
+        "method": "GET",
+        "path": path,
+        "query_string": b"",
+        "headers": [],
+    }
+    asyncio.run(middleware(scope, _empty_request, send))
+    headers = {k.lower(): v for k, v in sent[0]["headers"]}
+    assert headers[b"cache-control"].decode("ascii") == expected_cache_control
 
 
 def _all_modules_payload(precision: str) -> dict:

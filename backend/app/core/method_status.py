@@ -57,21 +57,20 @@ DECIDED_METHODS: frozenset[str] = frozenset({
     # 互容與月亮的入相序列：現行算法已採用。
     "reception",
     "moon_application_sequence",
-})
-
-# 維持 provisional 的方法：月空亡的入相序列尚未對獨立星表比對。
-PROVISIONAL_METHODS: frozenset[str] = frozenset({
+    # 月空亡：預設與兩種並列定義採用，歸屬照實標未定。
     "void_of_course",
 })
 
+# 維持 provisional 的方法：目前沒有。
+PROVISIONAL_METHODS: frozenset[str] = frozenset()
+
 # The annual route's methods, kept apart so the chart's partition test can name what
-# /api/chart emits.  All are adopted but the monthly profection, whose
-# rule for moving the month's sign is still open.
+# /api/chart emits.  All are adopted.
 ANNUAL_METHODS: frozenset[str] = frozenset({
     "annual_profection", "firdaria", "zodiacal_releasing", "extended_lots", "decennials",
     "monthly_profection", "solar_return_chart",
 })
-ANNUAL_PROVISIONAL_METHODS: frozenset[str] = frozenset({"monthly_profection"})
+ANNUAL_PROVISIONAL_METHODS: frozenset[str] = frozenset()
 ANNUAL_DECIDED_METHODS: frozenset[str] = ANNUAL_METHODS - ANNUAL_PROVISIONAL_METHODS
 
 METHOD_PERIODS: tuple[str, ...] = (

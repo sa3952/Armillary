@@ -56,6 +56,14 @@ def step(answer: dict, title: str) -> tuple[int, dict]:
         raise RuntimeError(f"the trace has {len(found)} steps titled {title!r}")
     return found[0]
 
+def plate_inputs(epsilon: float) -> None:
+    """The caption says both ecliptic obliquity and horizon latitude are true values."""
+    from scripts.frontend import gen_armillary
+    latitude = DEMO["location"]["latitude"]
+    if abs(gen_armillary.EPS - epsilon) > 5e-8 or gen_armillary.PHI != round(latitude, 3):
+        raise RuntimeError(f"the armillary plate draws ε={gen_armillary.EPS}, φ={gen_armillary.PHI}; "
+                           f"the chart has ε={epsilon}, φ={latitude}")
+
 def body(answer: dict, key: str) -> dict:
     (found,) = [item for item in answer["astronomical_data"]["bodies"] if item["key"] == key]
     return found

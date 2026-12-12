@@ -23,6 +23,7 @@ import re
 import stat
 import subprocess
 import tarfile
+import tempfile
 
 from scripts.tools.git import git
 
@@ -253,19 +254,26 @@ def materialize_git_snapshot(
     """Extract `revision` (optionally only `paths` of it) from Git's object store."""
     environment = archive_environment(root)
     destination.mkdir(parents=True)
-    process = subprocess.Popen(
-        ["git", "-c", f"core.attributesFile={os.devnull}", "archive", "--format=tar", revision, *(("--", *paths) if paths else ())],
-        cwd=root,
-        env=environment,
-        stdout=subprocess.PIPE,
-    )
-    if process.stdout is None:
-        raise RuntimeError("cannot read Git archive")
-    try:
-        with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
-            archive.extractall(destination, filter="data")
-    finally:
-        process.stdout.close()
-    if process.wait() != 0:
-        raise RuntimeError("cannot materialize exact Git snapshot")
+    # Git's own error goes to a file, not a pipe: nothing reads it while the archive streams, so a
+    # pipe could fill and stall git.  It is kept so a failure says why git stopped.
+    with tempfile.TemporaryFile() as errors:
+        process = subprocess.Popen(
+            ["git", "-c", f"core.attributesFile={os.devnull}", "archive", "--format=tar", revision, *(("--", *paths) if paths else ())],
+            cwd=root,
+            env=environment,
+            stdout=subprocess.PIPE,
+            stderr=errors,
+        )
+        if process.stdout is None:
+            raise RuntimeError("cannot read Git archive")
+        try:
+            with tarfile.open(fileobj=process.stdout, mode="r|") as archive:
+                archive.extractall(destination, filter="data")
+        finally:
+            process.stdout.close()
+        status = process.wait()
+        if status != 0:
+            errors.seek(0)
+            detail = errors.read(4096).decode("utf-8", "replace").strip()
+            raise RuntimeError(f"cannot materialize exact Git snapshot (git archive exit {status}): {detail}")
     return destination

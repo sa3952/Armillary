@@ -37,10 +37,10 @@ from scripts.verification.verify_docker_context import DockerContextFailure, ver
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-# The buildx-stable-1 index read anonymously 2026-10-06, pinned by digest.
+# The buildx-stable-1 index (BuildKit 0.35.1) read anonymously 2026-12-09, pinned by digest.
 BUILDKIT_IMAGE = (
     "moby/buildkit:buildx-stable-1@sha256:"
-    "cec9f139f45e93c5c69c60f8b07cfad9f43f4ef6b6a6cd917527fea5ff2e3dea"
+    "baf6138eb8c37644800c7c913fba051e840ebb9ba13eaf92d92ef9a1712d0b4c"
 )
 BUILD_PURPOSES = ("diagnostic", "release-candidate")
 

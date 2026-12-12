@@ -1,6 +1,6 @@
-# syntax=docker/dockerfile:1.7@sha256:a57df69d0ea827fb7266491f2813635de6f17269be881f696fbfdf2d83dda33e
+# syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
-FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS builder
+FROM python:3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e AS builder
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -28,15 +28,18 @@ WORKDIR /build
 # Install the toolchain from the same Debian snapshot the pinned base
 # image records in its sources (the commented snapshot URIs of its
 # /etc/apt/sources.list.d/debian.sources), or a later one, not from whatever the
-# mirror serves on build day.  This one is the base's own 20261123T000000Z (Debian 13.8),
-# later than 20261107T144357Z, from which debian-security holds zlib
-# 1:1.3.dfsg+really1.3.1-1+deb13u1 (CVE-2026-85091); the runtime-tree stage
-# pins that version from the same snapshot.  The
+# mirror serves on build day.  The base records 20261123T000000Z (Debian 13.8);
+# this one is 20261208T173612Z (still Debian 13.8; debian-security holds
+# libssl3t64 3.5.10-1~deb13u1 (advisory 6682-1) and libzstd1 1.5.7+dfsg-1+deb13u1
+# (advisory 6657-1) from 20261204T051318Z, and libc6 2.41-12+deb13u6 (advisory
+# 6693-1) from 20261208T173612Z), which the base predates, besides zlib
+# 1:1.3.dfsg+really1.3.1-1+deb13u1 (CVE-2026-85091, from 20261107T144357Z); the
+# runtime-tree stage pins those versions from the same snapshot.  The
 # snapshot's Release files are past their Valid-Until, so that check is off;
 # they are fetched over HTTPS so a party on the path cannot replay an older,
 # still validly signed Release.  pyswisseph is built without swephelp, so it
 # needs neither libsqlite3-dev nor pkg-config.
-ARG DEBIAN_SNAPSHOT=20261123T000000Z
+ARG DEBIAN_SNAPSHOT=20261208T173612Z
 RUN sed -i \
         -e "s|http://deb.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}|" \
         -e "s|http://deb.debian.org/debian|https://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}|" \
@@ -109,7 +112,7 @@ RUN --network=none python -c 'import re,sys; from pathlib import Path; blocks=re
         --no-deps \
         {} + \
     && /opt/venv/bin/python -c \
-        'import platform,sys,swisseph; ok=platform.python_version()=="3.15.2" and swisseph.version=="2.10.03" and not hasattr(swisseph,"contrib"); sys.exit(0 if ok else "Python or Swiss Ephemeris version mismatch, or swephelp is still built in")' \
+        'import platform,sys,swisseph; ok=platform.python_version()=="3.15.3" and swisseph.version=="2.10.03" and not hasattr(swisseph,"contrib"); sys.exit(0 if ok else "Python or Swiss Ephemeris version mismatch, or swephelp is still built in")' \
     && readelf -d /opt/venv/lib/python3.15/site-packages/swisseph.*.so | grep -q 'NEEDED.*libc\.so\.6' \
     && ! readelf -d /opt/venv/lib/python3.15/site-packages/swisseph.*.so | grep -Eq 'NEEDED.*(libstdc\+\+|libsqlite3)' \
     && /opt/venv/bin/python -m pip uninstall --yes pip \
@@ -130,7 +133,7 @@ RUN --network=none mkdir --parents /licenses \
 
 # The pinned base itself, without the compiler: the only source of the files the
 # runtime image holds besides the builder's virtual environment and the application.
-FROM python:3.15.2-slim-trixie@sha256:08a4c22c92b79ec821a7ad49768480039ee5b7accac3955228e75366e30abc8e AS runtime-tree
+FROM python:3.15.3-slim-trixie@sha256:3d798c82cc312c95993cb79b1b22b02c838fc5fa6f43beb5cffe75d067cadc4e AS runtime-tree
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -146,12 +149,20 @@ RUN case "${VCS_REF}" in \
       *) false ;; \
     esac
 
-# The runtime image's Debian files come from this stage, so zlib1g is pinned to
-# the version with the fix for CVE-2026-85091 (the Debian 13.8 base already
-# carries it; the pin keeps a base change from silently going back), installed
-# here, from the same snapshot as the builder (same sources rewrite, same
-# reasons).  The exact version is named: a snapshot without it stops the build.
-ARG DEBIAN_SNAPSHOT=20261123T000000Z
+# The runtime image's Debian files come from this stage, so the security fixes
+# it needs are pinned here, from the same snapshot as the builder (same sources
+# rewrite, same reasons): zlib1g with the fix for CVE-2026-85091 (the Debian 13.8
+# base already carries it; the pin keeps a base change from silently going
+# back), and libssl3t64 and libzstd1 from trixie-security (advisories 6682-1 and
+# 6657-1), which the base does not carry yet.  Only these packages of the
+# OpenSSL and Zstandard sources are copied into the image.  The exact versions
+# are named and read back: a snapshot without them stops the build.  tzdata is
+# pinned to 2026f-0+deb13u1 (trixie and trixie-updates from 20261029T211301Z; the
+# base carries 2026e) because backend/app/civil_time_sources.json
+# tzdb_version_checked is 2026f and Gate D requires the image to match it.
+# libc6 is pinned to 2.41-12+deb13u6 from trixie-security (advisory 6693-1, in
+# the archive from 20261208T173612Z), which the base does not carry yet.
+ARG DEBIAN_SNAPSHOT=20261208T173612Z
 RUN sed -i \
         -e "s|http://deb.debian.org/debian-security|https://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}|" \
         -e "s|http://deb.debian.org/debian|https://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}|" \
@@ -160,9 +171,18 @@ RUN sed -i \
     && ! grep -q 'deb.debian.org' /etc/apt/sources.list.d/debian.sources \
     && ! grep -q '^URIs: http:' /etc/apt/sources.list.d/debian.sources \
     && apt-get -o Acquire::Check-Valid-Until=false update \
-    && apt-get install --yes --no-install-recommends zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
+    && apt-get install --yes --no-install-recommends \
+        zlib1g=1:1.3.dfsg+really1.3.1-1+deb13u1 \
+        libssl3t64=3.5.10-1~deb13u1 \
+        libzstd1=1.5.7+dfsg-1+deb13u1 \
+        tzdata=2026f-0+deb13u1 \
+        libc6=2.41-12+deb13u6 \
     && rm -rf /var/lib/apt/lists/* \
-    && [ "$(dpkg-query --show --showformat='${Version}' zlib1g)" = "1:1.3.dfsg+really1.3.1-1+deb13u1" ]
+    && [ "$(dpkg-query --show --showformat='${Version}' zlib1g)" = "1:1.3.dfsg+really1.3.1-1+deb13u1" ] \
+    && [ "$(dpkg-query --show --showformat='${Version}' libssl3t64)" = "3.5.10-1~deb13u1" ] \
+    && [ "$(dpkg-query --show --showformat='${Version}' libzstd1)" = "1.5.7+dfsg-1+deb13u1" ] \
+    && [ "$(dpkg-query --show --showformat='${Version}' tzdata)" = "2026f-0+deb13u1" ] \
+    && [ "$(dpkg-query --show --showformat='${Version}' libc6)" = "2.41-12+deb13u6" ]
 
 ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONDONTWRITEBYTECODE="1" \
@@ -257,7 +277,7 @@ ENV CLASSICAL_ASTROLOGY_REQUIRE_FRONTEND_RELEASE="1" \
     CLASSICAL_ASTROLOGY_SOURCE_REVISION="${VCS_REF}" \
     LANG="C.UTF-8" \
     PATH="/opt/venv/bin:/usr/local/bin" \
-    PYTHON_VERSION="3.15.2" \
+    PYTHON_VERSION="3.15.3" \
     PYTHONFAULTHANDLER="1" \
     PYTHONUNBUFFERED="1" \
     PYTHONDONTWRITEBYTECODE="1" \

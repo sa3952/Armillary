@@ -293,6 +293,13 @@
   // 年度路由收的出生欄位：與計算頁送出的請求同名的那幾個，其餘（選項）不送。
   const NATAL_KEYS = Object.freeze(["birth_time_precision", "datetime", "timezone", "location", "atmosphere", "computation_mode"]);
 
+  // 兩種年度請求共用：白名單內的出生欄位，各自深拷貝，改請求不動到本命盤的那一份。
+  function natalFields(chartPayload) {
+    const body = {};
+    NATAL_KEYS.forEach((key) => { if (chartPayload[key] !== undefined) body[key] = JSON.parse(JSON.stringify(chartPayload[key])); });
+    return body;
+  }
+
   // 十年期的起點（伺服器的閉集）：預設是 Firmicus 的日夜盤光體，另兩種是 Valens「上升點之後的
   // 第一顆」與自己指定一顆行星。預設不送欄位，回應就記為 defaulted。
   const DECENNIALS_START_PROFILES = Object.freeze(["firmicus_sect_light_v1", "valens_first_after_asc_v1", "user_selected_planet_v1"]);
@@ -341,8 +348,7 @@
   function annualRequestBody(chartPayload, completedYears, scope = {}) {
     if (!chartPayload || typeof chartPayload !== "object") throw new Error("沒有本命盤的請求可用。");
     if (!Number.isInteger(completedYears) || completedYears < 0) throw new Error("年度必須是非負整數。");
-    const body = {};
-    NATAL_KEYS.forEach((key) => { if (chartPayload[key] !== undefined) body[key] = JSON.parse(JSON.stringify(chartPayload[key])); });
+    const body = natalFields(chartPayload);
     const firdariaNode = methodChoice(scope.firdariaNode, FIRDARIA_NODE_PROFILES, "法達夜盤交點的排法");
     const zrYear = methodChoice(scope.zrYear, ZR_YEAR_MODELS, "黃道釋放的一年");
     body.annual = scope.level2Only === true ? {
@@ -1609,8 +1615,7 @@
     if (!chartPayload || typeof chartPayload !== "object") throw new Error("沒有本命盤的請求可用。");
     if (!Number.isInteger(completedYears) || completedYears < 1) throw new Error("太陽回歸盤從第 2 年起才有。");
     if (scope.location && !relocationOffered) throw new Error("太陽回歸盤目前只在出生地起盤。");
-    const body = {};
-    NATAL_KEYS.forEach((key) => { if (chartPayload[key] !== undefined) body[key] = JSON.parse(JSON.stringify(chartPayload[key])); });
+    const body = natalFields(chartPayload);
     body.annual = {
       target_kind: "completed_years", target_value: completedYears, include_profection: false, include_solar_return_chart: true,
       solar_return_house_system: solarReturnChosenHouseSystem(chartPayload, scope.houseSystem),

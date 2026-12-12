@@ -26,9 +26,10 @@ Hipparcos、SIMBAD 的差。星團沒有 HIP 號：記錄對 SIMBAD 與 Cantat-G
 `fstar[41]` 越界候選。
 """
 
+from typing import cast
+
 import swisseph as swe
 
-from .invariants import InternalInvariantError
 from ..domain_catalog import (
     FIXED_STAR_ZH_NAME_CHECKED,
     FIXED_STAR_ZH_NAME_CORRECTIONS,
@@ -215,11 +216,9 @@ def compute_fixed_stars(star_defs: list, jd_ut: float, ctx, atmosphere, trace: T
             retflag_eq, body=FIXED_STAR, flags=equatorial_flags, jd_ut=jd_ut,
         )
         if ctx.horizon_meaningful:
-            if horizontal_retflag is None:  # set in the guarded block above
-                raise InternalInvariantError("horizontal_retflag is not None")
             used_full_ephemeris = used_full_ephemeris and object_used_full_ephemeris(
-                horizontal_retflag, body=FIXED_STAR, flags=ctx.horizontal_source_flags,
-                jd_ut=jd_ut,
+                cast(int, horizontal_retflag),  # set in the guarded block above
+                body=FIXED_STAR, flags=ctx.horizontal_source_flags, jd_ut=jd_ut,
             )
 
         trace.add(

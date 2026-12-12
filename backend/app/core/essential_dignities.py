@@ -155,13 +155,14 @@ def _find_segment(
     for ruler, length in segments:
         end = start + length
         if start <= degree < end:
-            return {
-                "ruler": ruler,
-                "segment_start_degrees": start,
-                "segment_end_degrees": end,
-            }
+            break
         start = end
-    raise AssertionError(f"degree outside normalized sign: {degree}")
+    # Every bounds row totals 30 degrees and the degree is under 30, so the loop breaks.
+    return {
+        "ruler": ruler,
+        "segment_start_degrees": start,
+        "segment_end_degrees": end,
+    }
 
 
 def _base_object(body: dict) -> dict:

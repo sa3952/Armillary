@@ -161,6 +161,103 @@ def sidereal_switch_sentences() -> list[str]:
         sentences.append(f"到 2399 年底差 {_signed(drift, 2)} 秒（換成角度約 {_signed(drift * 15, 1)}″）")
         return sentences
 
+# ΔT sensitivity: Swiss's own ΔT against the NASA polynomials of Espenak & Meeus (2006), whose expressions are typed
+# here from eclipse.gsfc.nasa.gov/SEcat5/deltatpoly.html; y is the decimal year (July 1 is y = year + 0.5).
+DELTA_T_YEARS = (1900, 1950, 2000, 2025, 2050, 2100, 2200, 2300, 2399)
+MOON_ARCSEC_PER_SECOND = 13.176358 * 3600 / 86400   # the Moon's mean daily motion, per second of time
+SIDEREAL_ARCSEC_PER_SECOND = 15.041067               # the sky's turn (and the midheaven's mean motion) per second
+# 1972 to about 2033-09 the input is UTC, so a ΔT error moves UT1 and so the houses; outside it the input is taken as
+# UT1 and the error moves the bodies (the time-scales section of the page).
+UTC_ERA = (1972, 2033)
+
+
+def espenak_meeus_2006(y: float) -> float:
+    if y < 1920:
+        t = y - 1900
+        return -2.79 + 1.494119 * t - 0.0598939 * t ** 2 + 0.0061966 * t ** 3 - 0.000197 * t ** 4
+    if y < 1941:
+        t = y - 1920
+        return 21.20 + 0.84493 * t - 0.076100 * t ** 2 + 0.0020936 * t ** 3
+    if y < 1961:
+        t = y - 1950
+        return 29.07 + 0.407 * t - t ** 2 / 233 + t ** 3 / 2547
+    if y < 1986:
+        t = y - 1975
+        return 45.45 + 1.067 * t - t ** 2 / 260 - t ** 3 / 718
+    if y < 2005:
+        t = y - 2000
+        return (63.86 + 0.3345 * t - 0.060374 * t ** 2 + 0.0017275 * t ** 3 + 0.000651814 * t ** 4
+                + 0.00002373599 * t ** 5)
+    if y < 2050:
+        t = y - 2000
+        return 62.92 + 0.32217 * t + 0.005589 * t ** 2
+    u = (y - 1820) / 100
+    return -20 + 32 * u * u - (0.5628 * (2150 - y) if y < 2150 else 0.0)
+
+
+def _minus(value: float) -> str:
+    return f"{value:.1f}".replace("-", "−")
+
+
+def _angle_text(arcsec: float) -> str:
+    return f"{arcsec:.1f}″" if arcsec < 60 else f"{arcsec / 60:.1f}′"
+
+
+def delta_t_rows() -> str:
+    with backend_on_path():
+        import swisseph as swe
+        from app import ephemeris
+        from app.core.time_utils import _huber_delta_t_sigma_seconds
+        ephemeris.init_ephemeris()
+        rows = []
+        for year in DELTA_T_YEARS:
+            swiss = swe.deltat_ex(swe.julday(year, 7, 1, 0.0), swe.FLG_SWIEPH) * 86400
+            nasa = espenak_meeus_2006(year + 0.5)
+            gap = abs(nasa - swiss)
+            if UTC_ERA[0] <= year <= UTC_ERA[1]:
+                effect = f"宮位與四角約 {_angle_text(gap * SIDEREAL_ARCSEC_PER_SECOND)}"
+            else:
+                effect = f"月亮約 {_angle_text(gap * MOON_ARCSEC_PER_SECOND)}"
+            sigma = "—" if year <= 2028 else f"{_huber_delta_t_sigma_seconds(year + 0.5):.0f} 秒"
+            rows.append(f'          <tr><th scope="row">{year}</th><td class="n">{_minus(swiss)}</td><td class="n">{_minus(nasa)}</td>'
+                        f'<td class="n">{gap:.1f}</td><td>{effect}</td><td class="n">{sigma}</td></tr>')
+        return "\n".join(rows)
+
+
+EPHEMERIS_BODIES = (("sun", "太陽"), ("moon", "月亮"), ("mercury", "水星"), ("mars", "火星"), ("jupiter", "木星"),
+                    ("saturn", "土星"))
+EPHEMERIS_CENTURIES = ((1900, 2000), (2000, 2100), (2100, 2200), (2200, 2300), (2300, 2400))
+# The Moon, Mercury and Mars change their gap within weeks, so they keep the dense step (a synodic month read Mars
+# 0.1" low in two centuries); the Sun, Jupiter and Saturn drift slowly enough that a synodic month gives the same
+# century maxima to a tenth of an arcsecond (checked against the 7.3-day step, 2026-12-01).
+EPHEMERIS_STEP_DAYS = {"moon": 7.3, "mercury": 7.3, "mars": 7.3}
+EPHEMERIS_SLOW_STEP_DAYS = 29.53059
+
+
+def ephemeris_version_rows() -> str:
+    """The largest longitude gap between Swiss's compressed JPL files (the product's ephemeris) and its analytic
+    Moshier fallback, per century, the Moon, Mercury and Mars every 7.3 days and the rest every synodic month, in TT so ΔT
+    plays no part."""
+    with backend_on_path():
+        import swisseph as swe
+        from app import ephemeris
+        ephemeris.init_ephemeris()
+        codes = {"sun": swe.SUN, "moon": swe.MOON, "mercury": swe.MERCURY, "mars": swe.MARS, "jupiter": swe.JUPITER,
+                 "saturn": swe.SATURN}
+        rows = []
+        for first, last in EPHEMERIS_CENTURIES:
+            worst = dict.fromkeys(codes, 0.0)
+            start, end = swe.julday(first, 1, 1, 0.0), swe.julday(last, 1, 1, 0.0)
+            for key, code in codes.items():
+                step, jd = EPHEMERIS_STEP_DAYS.get(key, EPHEMERIS_SLOW_STEP_DAYS), start
+                while jd < end:
+                    gap = swe.calc(jd, code, swe.FLG_SWIEPH)[0][0] - swe.calc(jd, code, swe.FLG_MOSEPH)[0][0]
+                    worst[key] = max(worst[key], abs((gap + 180) % 360 - 180) * 3600)
+                    jd += step
+            cells = "".join(f'<td class="n">{worst[key]:.1f}″</td>' for key, _ in EPHEMERIS_BODIES)
+            rows.append(f'          <tr><th scope="row">{first}–{last - 1}</th>{cells}</tr>')
+        return "\n".join(rows)
+
 def build() -> tuple[dict[str, str], list[str]]:
     mansion_rows, mansion_width = _mansion_rows()
     quoted = [f"每宿 360°÷28＝{mansion_width}", *sidereal_switch_sentences(),
@@ -172,4 +269,5 @@ def build() -> tuple[dict[str, str], list[str]]:
         else:
             quoted.append(f'<div class="sl"><b>{count}</b><span>{label}</span><i>預設　{names[default]}</i></div>')
     return {"lunar-mansions": mansion_rows, "solar-phase-limits": solar_phase_limit_rows(),
-        "dignity-signs": dignity_sign_rows(), "novenaria": novenaria_strip()}, quoted
+        "dignity-signs": dignity_sign_rows(), "novenaria": novenaria_strip(),
+        "delta-t-sensitivity": delta_t_rows(), "ephemeris-version": ephemeris_version_rows()}, quoted

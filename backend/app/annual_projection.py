@@ -5,8 +5,8 @@ unchanged.  `page` is derived from it by pure functions: the module heads and
 dossier narrowed to a closed list of kept paths (the convention of
 `response_projection`), plus `annual_timeline`, the lanes, segments and events
 a time-lord page draws.  Nothing here calculates a boundary, a sign or a lord:
-every segment value is copied from the detailed row its `ref` points at
-(a JSON pointer), and the three `flags` are named readings of copied fields.
+every segment value is copied from the detailed row it stands for, and the
+three `flags` are named readings of copied fields.
 
 Lanes are generic.  A period technique (rows with `start`, an end and an
 optional `level_2` list, sampled as `periods` or `candidates[].periods`) is
@@ -14,7 +14,7 @@ one `_PeriodLane` per level; a later technique adds its lanes to `LANES`
 without touching the builders.
 
 tests/backend/test_annual_projection.py holds that every copied value equals
-the detailed value at its `ref`, that every kept path resolves in a fixture
+the detailed row it stands for, that every kept path resolves in a fixture
 response and that the page stays inside its size budget.
 """
 
@@ -91,7 +91,8 @@ ANNUAL_PAGE_KEPT_PATHS: tuple[str, ...] = (
     "periods_reason_code,sensitivity_state,candidates}",
     "annual_methods.decennials.candidates[].{sample_role,is_day,start_planet,order}",
     f"annual_methods.monthly_profection.{{{_STATE},profile,profile_input,profile_provenance,"
-    "other_profiles,method_status,method_provenance,"
+    "other_profiles,direction_profile,direction_profile_input,direction_profile_provenance,"
+    "other_direction_profiles,method_status,method_provenance,"
     "source_ref,completed_years,year_of_life,month_model,natal_ascendant_sign,"
     "year_sign,sensitivity_state,lords.{applicable,reason_code,table}}",
     "annual_methods.monthly_profection.candidates[].{sample_role,natal_ascendant_sign,year_sign}",
@@ -120,9 +121,8 @@ _PAGE_TREE = _kept_tree(ANNUAL_PAGE_KEPT_PATHS)
 
 @dataclass(frozen=True)
 class _Source:
-    """One list of rows a lane reads, with where it sits and whose sample it is."""
+    """One list of rows a lane reads, and whose sample it is."""
 
-    ref: str
     rows: list[dict]
     sample_role: str | None
 
@@ -131,7 +131,7 @@ class _Source:
 class PeriodLane:
     """A level of a period technique.
 
-    `lists(module, base)` returns the level-1 row lists with the basis they
+    `lists(module)` returns the level-1 row lists with the basis they
     stand on; level 2 reads each level-1 row's `level_2`.  `flags(row)` names
     the flags a row carries (loosing_of_the_bond, truncated, node_period).
     """
@@ -144,7 +144,7 @@ class PeriodLane:
     lord_field: str | None
     end_field: str
     detail_fields: tuple[str, ...]
-    lists: Callable[[dict, str], tuple[list[_Source], str]]
+    lists: Callable[[dict], tuple[list[_Source], str]]
     flags: Callable[[dict], list[str]] = field(default=lambda row: [])
     unit: str | None = None
     # When what one segment measures depends on the module's `profile`: the
@@ -162,31 +162,27 @@ class PeriodLane:
         return self.lane_id.removesuffix(f"_level_{self.level}") + "_level_1"
 
 
-def plain_period_lists(module: dict, base: str) -> tuple[list[_Source], str]:
+def plain_period_lists(module: dict) -> tuple[list[_Source], str]:
     """`periods` when the samples agree (or there is one), else each sample's."""
 
     if module["periods"] is not None:
         basis = SEGMENTS_BASES[0] if module["candidates"] is None else SEGMENTS_BASES[1]
-        return [_Source(f"{base}/periods", module["periods"], None)], basis
-    return [
-        _Source(f"{base}/candidates/{index}/periods", candidate["periods"], candidate["sample_role"])
-        for index, candidate in enumerate(module["candidates"])
-    ], SEGMENTS_BASES[2]
+        return [_Source(module["periods"], None)], basis
+    return [_Source(candidate["periods"], candidate["sample_role"]) for candidate in module["candidates"]], \
+        SEGMENTS_BASES[2]
 
 
-def _releasing_lists(lot: str) -> Callable[[dict, str], tuple[list[_Source], str]]:
-    def lists(module: dict, base: str) -> tuple[list[_Source], str]:
-        def pick(releases: list[dict], prefix: str, role: str | None) -> _Source:
-            index = next(i for i, release in enumerate(releases) if release["releasing_from"] == lot)
-            return _Source(f"{prefix}/releases/{index}/periods", releases[index]["periods"], role)
+def _releasing_lists(lot: str) -> Callable[[dict], tuple[list[_Source], str]]:
+    def lists(module: dict) -> tuple[list[_Source], str]:
+        def pick(releases: list[dict], role: str | None) -> _Source:
+            release = next(release for release in releases if release["releasing_from"] == lot)
+            return _Source(release["periods"], role)
 
         if module["releases"] is not None:
             basis = SEGMENTS_BASES[0] if module["candidates"] is None else SEGMENTS_BASES[1]
-            return [pick(module["releases"], base, None)], basis
-        return [
-            pick(candidate["releases"], f"{base}/candidates/{index}", candidate["sample_role"])
-            for index, candidate in enumerate(module["candidates"])
-        ], SEGMENTS_BASES[2]
+            return [pick(module["releases"], None)], basis
+        return [pick(candidate["releases"], candidate["sample_role"]) for candidate in module["candidates"]], \
+            SEGMENTS_BASES[2]
 
     return lists
 
@@ -292,21 +288,18 @@ def _segment_id(key: str, role: str | None) -> str:
 
 
 def _period_segments(lane: PeriodLane, module: dict) -> tuple[list[dict], str]:
-    sources, basis = lane.lists(module, f"/annual_methods/{lane.technique}")
+    sources, basis = lane.lists(module)
     segments = []
     for source in sources:
-        for index, row in enumerate(source.rows):
+        for row in source.rows:
             if lane.level == 1:
                 under = None if lane.under_field is None else _segment_id(
                     row[lane.under_field], source.sample_role)
-                items: list[tuple[str, dict, str | None]] = [(f"{source.ref}/{index}", row, under)]
+                items: list[tuple[dict, str | None]] = [(row, under)]
             else:
-                items = [
-                    (f"{source.ref}/{index}/level_2/{child_index}", child,
-                     _segment_id(row["period_id"], source.sample_role))
-                    for child_index, child in enumerate(row["level_2"] or ())
-                ]
-            for _ref, item, parent in items:
+                parent_id = _segment_id(row["period_id"], source.sample_role)
+                items = [(child, parent_id) for child in row["level_2"] or ()]
+            for item, parent in items:
                 segments.append(_dated({
                     "id": _segment_id(item["period_id"], source.sample_role),
                     "sample_role": source.sample_role,
@@ -396,6 +389,11 @@ def _jd_in_window(jd: float | None, start: float | None, end: float | None) -> b
     return jd is not None and start is not None and jd >= start and (end is None or jd < end)
 
 
+def _year_sign_agrees(module: dict) -> bool:
+    candidates = module.get("candidates")
+    return not candidates or len({candidate["year_sign"] for candidate in candidates}) == 1
+
+
 def annual_timeline(response: dict) -> dict:
     """The lanes, their segments and the year's events of one detailed response."""
 
@@ -438,6 +436,12 @@ def annual_timeline(response: dict) -> dict:
         computed = module is not None and module["status"] == MODULE_COMPUTED
         built = (*_period_segments(lane, module), f"annual_methods.{lane.technique}") if computed \
             else ([], None, None)
+        if computed and lane.under_field is not None and _year_sign_agrees(module):
+            # The months can differ between samples that share the year's sign (a
+            # double-bodied sign turns at the ascendant's 15th degree); the year
+            # then has one segment, which every sample's months sit under.
+            for segment in built[0]:
+                segment["parent_id"] = segment["parent_id"].split("@")[0]
         unit = lane.unit
         if lane.unit_by_profile is not None and module is not None:
             unit = lane.unit_by_profile[module["profile"]]
@@ -486,24 +490,22 @@ def annual_timeline(response: dict) -> dict:
 def project_annual_response(response: dict[str, Any], projection: str) -> dict[str, Any]:
     if projection == "detailed":
         return response
-    if projection == "page":
-        page = _keep(response, _PAGE_TREE)
-        solar_return_chart = response.get("solar_return_chart")
-        if solar_return_chart is not None:
-            chart = solar_return_chart["chart"]
-            page["solar_return_chart"]["chart"] = (
-                None if chart is None else project_chart_response(chart, "page")
-            )
-        return {
-            "schema_version": page["schema_version"],
-            "projection": {
-                "name": "page",
-                "derived_from": "detailed",
-                # The rule, not the list (ANNUAL_PAGE_KEPT_PATHS, in the output contract).
-                "kept": "module_heads_and_the_annual_timeline",
-                "verification_detail": "projection=detailed",
-            },
-            **{key: value for key, value in page.items() if key != "schema_version"},
-            "annual_timeline": annual_timeline(response),
-        }
-    raise ValueError(f"unsupported annual projection: {projection}")
+    page = _keep(response, _PAGE_TREE)
+    solar_return_chart = response.get("solar_return_chart")
+    if solar_return_chart is not None:
+        chart = solar_return_chart["chart"]
+        page["solar_return_chart"]["chart"] = (
+            None if chart is None else project_chart_response(chart, "page")
+        )
+    return {
+        "schema_version": page["schema_version"],
+        "projection": {
+            "name": "page",
+            "derived_from": "detailed",
+            # The rule, not the list (ANNUAL_PAGE_KEPT_PATHS, in the output contract).
+            "kept": "module_heads_and_the_annual_timeline",
+            "verification_detail": "projection=detailed",
+        },
+        **{key: value for key, value in page.items() if key != "schema_version"},
+        "annual_timeline": annual_timeline(response),
+    }

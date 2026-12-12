@@ -172,6 +172,13 @@ server {
     access_log off;
     error_log /var/log/nginx/error.log emerg;
     ssl_reject_handshake on;
+    # Key exchange: the hybrid post-quantum group first (OpenSSL 3.5+, offered
+    # by current Chrome, Firefox and Safari), X25519 for every other modern
+    # client, and the two NIST curves last for clients without X25519; a TLS 1.2
+    # ECDSA certificate also needs its own curve on this list.  OpenSSL picks
+    # the group from the listener's default server before SNI switches to a
+    # named one, so it is set here and a named server's own would never apply.
+    ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1:secp384r1;
     # A known SNI with another Host lands here after the handshake; without a
     # return nginx would serve its compiled-in welcome page.
     return 421;

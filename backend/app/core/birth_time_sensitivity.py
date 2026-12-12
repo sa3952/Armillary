@@ -5,10 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from collections.abc import Callable
 import datetime as dtmod
-from typing import Any, TypedDict
+from typing import Any, TypedDict, cast
 from zoneinfo import ZoneInfo
 
-from .invariants import InternalInvariantError
 from ..domain_catalog import LUNAR_APSIDES
 from ..ephemeris import require_full_ephemeris, require_object_coverage
 from .bodies import (
@@ -29,6 +28,7 @@ from .formatting import (
     attach_sign_positions,
     degrees_number,
     longitude_number,
+    sign_boundary_distance,
     zodiac_sign_index,
 )
 from .frame_compatibility import method_frame_state
@@ -1459,8 +1459,7 @@ def _hour_sect_summary(
 
     sect_summary = None
     if "derived_methods.sect" in classification_coverage:
-        if representative_sect is None:  # usable, so sect ran
-            raise InternalInvariantError("representative_sect is not None")
+        representative_sect = cast(dict, representative_sect)  # usable, so sect ran
         sect_summary = {
             "representative_is_day": representative_sect["is_day"],
             "sampled_is_day": list(
@@ -1484,8 +1483,7 @@ def _hour_lots_summary(
 
     lots_summary: dict[str, Any] | None = None
     if "derived_methods.lots" in classification_coverage:
-        if representative_lots is None:  # usable, so the Lots ran
-            raise InternalInvariantError("representative_lots is not None")
+        representative_lots = cast(dict, representative_lots)  # usable, so the Lots ran
         lots_summary = {}
         for key in ("fortune", "spirit"):
             houses_at_samples = sorted(
@@ -1532,8 +1530,7 @@ def _hour_voc_summary(
 
     voc_summary = None
     if voc_usable:
-        if representative_void_of_course is None:
-            raise InternalInvariantError("representative_void_of_course is not None")
+        representative_void_of_course = cast(dict, representative_void_of_course)
         sampled = list(
             dict.fromkeys(
                 probe["void_of_course"]["is_void_of_course"]
@@ -2025,7 +2022,7 @@ def build_date_only_sensitivity(
     moon_values = sampled_objects["moon"]["values"]
     moon_transitions = _moon_sign_transitions(moon_values, sample_instants, civil_day)
     minimum_boundary_distance = min(
-        min(value["longitude"] % 30.0, 30.0 - value["longitude"] % 30.0)
+        sign_boundary_distance(value["longitude"])
         for value in moon_values
     )
     # The sum of the date's stretches, not end minus start: between the bounds

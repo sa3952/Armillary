@@ -30,8 +30,8 @@ import sys
 import textwrap
 from zoneinfo import ZoneInfo
 
-from scripts.frontend.page_checks import (_ISO_DATE, check_article_references, check_footer_links, check_site_version,
-    check_surface_manifest, is_article, lastmod_binding_errors, parent_surface, reject_inline_style,
+from scripts.frontend.page_checks import (_ISO_DATE, check_article_references, check_footer_links, check_internal_links,
+    check_site_version, check_surface_manifest, is_article, lastmod_binding_errors, parent_surface, reject_inline_style,
     unclassified_page_paths)
 from scripts.frontend.site_locale import DEFAULT_LOCALE
 
@@ -1002,6 +1002,17 @@ def _with_article_support(body: str) -> str:
         lambda match: f'{match.group(1)}\n        <li><a href="/zh-TW/support">支持渾儀：一個人維護、不收費的網站</a></li>{match.group(2)}',
         body, count=1)
 
+_ARTICLE_REPORT_LINE = ('<p class="il-line"><span class="il-tag">付費報告</span>想要有人把這些技法用在你自己的盤上？〈'
+                        '<a href="/zh-TW/reports">由 Sebastian 親自撰寫的古典占星深度報告</a>〉，開放登記等候名單。</p>\n\n')
+
+def _with_article_report_link(body: str) -> str:
+    """Every article closes with one line pointing at the paid report, before its next-reading block (or, without
+    one, its sources), so a new article needs no copy of the line."""
+    for marker in ('<section class="ar-next"', '<section class="ar-refs"'):
+        if marker in body:
+            return body.replace(marker, _ARTICLE_REPORT_LINE + "  " + marker, 1)
+    return body
+
 def _render_dated(item: dict, origin: str, body: str, headline: str | None,
                   updated: str | None, stamp: bool = True) -> str:
     if updated is not None and not is_dated(item):
@@ -1011,7 +1022,7 @@ def _render_dated(item: dict, origin: str, body: str, headline: str | None,
         raise ValueError("page shell must have exactly one page date placeholder")
     shell = shell.replace(_PAGE_UPDATED_PLACEHOLDER, "" if updated is None else page_updated_line(updated))
     body = fill_method_updated(body, item, updated)
-    body = _with_article_support(body)
+    body = _with_article_report_link(_with_article_support(body))
     metadata = structured_data.metadata_values(item, origin, headline, updated, body)
     og_image, twitter_card = og_image_markup(origin)
     # {{body}} goes in first, then {{assets}} stamps the content version, in that order: fragments need the version key
@@ -1334,11 +1345,17 @@ def main() -> int:
         stylesheets.build_bundles([*payload["surfaces"], *payload["error_pages"]], names_by_audience),
         FRONTEND / stylesheets.BUNDLE_DIRECTORY, "*", check=args.check,
     ))
+    built: dict[str, str] = {}
     for item in payload["surfaces"]:
-        parts[item["key"]] = _render_parts(item, payload["origin"])
         rendered = fill_article_version(_render_dated(item, payload["origin"], *parts[item["key"]],
                                                       recorded_page_date(item, lastmod)), item, lastmod)
         _emit(ROOT / "frontend" / item["output"], rendered, item["key"], drift, check=args.check)
+        built[item["surface"]] = rendered
+    try:
+        check_internal_links(built, ROOT / "frontend")
+    except ValueError as refusal:
+        print(refusal, file=sys.stderr)
+        return 1
     outputs = dict(discovery.discovery_outputs(payload, lastmod))
     outputs[LLMS_FULL] = discovery.llms_full_text(payload, {key: body for key, (body, _) in parts.items()})
     for item in payload["error_pages"]:

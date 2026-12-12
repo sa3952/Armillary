@@ -145,8 +145,8 @@ DEPENDENCY_BUNDLE_PATHS = ("third_party/" "sources", "third_party/" "build_wheel
                            "docs/" "DEPENDENCY_LICENSES.md")
 RECONSTRUCTION_MODES = ("online-clean",)
 RECONSTRUCTION_BUILDER_IMAGE = (
-    "python:3.15.2-trixie@"
-    "sha256:2a01fe7b84cc646c76d6fe8c8c216aef39de2617ad2723ed488e7c4f495a9539"
+    "python:3.15.3-trixie@"
+    "sha256:bf1790018a1e904806f82031ac24158b540ccbafd06f1912f4d9595cc3097861"
 )
 
 

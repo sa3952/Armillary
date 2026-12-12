@@ -65,14 +65,6 @@ def _headers() -> list[str]:
         *(f'<tr><td>{name}</td><td class="num">{headers[name]}</td>' for name in PLAIN_SHOWN),
         f'<tr><td>Strict-Transport-Security</td><td class="num">{_site.edge_hsts()}</td>']
 
-def _plate_inputs(epsilon: float) -> None:
-    """The caption says both ecliptic obliquity and horizon latitude are true values."""
-    from scripts.frontend import gen_armillary
-    latitude = _demo.DEMO["location"]["latitude"]
-    if abs(gen_armillary.EPS - epsilon) > 5e-8 or gen_armillary.PHI != round(latitude, 3):
-        raise RuntimeError(f"the armillary plate draws ε={gen_armillary.EPS}, φ={gen_armillary.PHI}; "
-                           f"the chart has ε={epsilon}, φ={latitude}")
-
 def build() -> tuple[dict[str, str], list[str]]:
     data = _demo.answers()
     chart, sidereal = data["chart"], data["sidereal"]
@@ -80,7 +72,7 @@ def build() -> tuple[dict[str, str], list[str]]:
     library = chart["library_info"]
     jpl, created = _site.ephemeris_header()
     obliquity = _demo.step(chart, "黃赤交角與章動 (swe.calc_ut ECL_NUT)")[1]
-    _plate_inputs(obliquity["真黃赤交角ε(度)"])
+    _demo.plate_inputs(obliquity["真黃赤交角ε(度)"])
     hour = _demo.hour_summary()
     site = _site.product()
     if hour["width_seconds"] > site["transition_resolution_seconds"]:

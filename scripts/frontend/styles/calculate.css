@@ -1545,3 +1545,30 @@ form summary,.results summary{min-height:44px; box-sizing:border-box}
 .house-presets{display:flex; flex-wrap:wrap; gap:var(--s1); margin-top:var(--s1)}
 .house-presets button[aria-pressed="true"]{font-weight:500}
 @media print{ .result-reconcile{display:none} }
+
+/* 計算前的「第一次來？」導覽：原生 details，不記住是否打開過。 */
+.onboarding{margin:var(--s2) 0 var(--s3); border:1px solid var(--rule); border-radius:10px; padding:.2rem var(--s2)}
+.onboarding > summary{font-weight:600; cursor:pointer; padding:.6rem 0}
+.onboarding .ob-gist{margin:.2rem 0 .6rem}
+.onboarding details.ob-sec{border-top:1px solid var(--rule-soft); padding:.15rem 0}
+.onboarding details.ob-sec > summary{cursor:pointer; padding:.5rem 0; font-weight:600}
+.onboarding details.more{margin:.4rem 0 .8rem; font-size:.92em}
+.onboarding details.more > summary{cursor:pointer; color:var(--ink-3)}
+.onboarding .ob-ex{border-left:3px solid var(--rule); padding:.1rem .7rem; margin:.5rem 0}
+.onboarding dl.ob-trio{display:grid; grid-template-columns:max-content 1fr; gap:.35rem .9rem; margin:.5rem 0}
+.onboarding dl.ob-trio dt{font-weight:600}
+.onboarding dl.ob-trio dd{margin:0}
+.onboarding table{border-collapse:collapse; width:100%; font-size:.92em; margin:.5rem 0}
+.onboarding th,.onboarding td{border-bottom:1px solid var(--rule-soft); padding:.35rem .4rem; text-align:left; vertical-align:top}
+.ob-compare td,.ob-compare th{overflow-wrap:anywhere}
+@media (max-width:640px){
+.onboarding dl.ob-trio{grid-template-columns:1fr}
+.onboarding dl.ob-trio dd{margin-bottom:.4rem}
+.ob-compare thead{display:none}
+.ob-compare,.ob-compare tbody,.ob-compare tr,.ob-compare td{display:block; width:100%}
+.ob-compare tr{border-top:1px solid var(--rule); padding:var(--s1) 0}
+.ob-compare td:first-child{font-weight:600}
+.ob-compare td,.ob-compare th{white-space:normal !important; min-width:0 !important; max-width:100%; box-sizing:border-box}
+.ob-compare td:nth-child(2)::before{content:"古典："; color:var(--ink-3)}
+.ob-compare td:nth-child(3)::before{content:"現代："; color:var(--ink-3)}
+}

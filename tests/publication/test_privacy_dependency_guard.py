@@ -130,3 +130,16 @@ def test_the_guard_cli_fails_closed_unless_it_scanned_a_source(tmp_path, state, 
                                capture_output=True, text=True, check=False, timeout=60)
     assert completed.returncode == (0 if verdict == "PASSED" else 1), completed
     assert f"PRIVACY DEPENDENCY CHECK {verdict}" in completed.stdout + completed.stderr
+
+
+@pytest.mark.parametrize("source", [
+    "import importlib\nimportlib.import_module(name)\n",
+    'import importlib\nimportlib.import_module("sentry_" + suffix)\n',
+    "import importlib\nimportlib.import_module()\n",
+    "__import__(build())\n",
+    "from importlib import import_module\nimport_module(7)\n",
+])
+def test_the_guard_refuses_a_dynamic_import_it_cannot_resolve_as_a_refusal(tmp_path, guard, source):
+    (tmp_path / "candidate.py").write_text(source, encoding="utf-8")
+    with pytest.raises(guard.PrivacyDependencyFailure, match="unprovable dynamic import target"):
+        guard.check_python_source(tmp_path / "candidate.py")

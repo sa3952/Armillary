@@ -612,3 +612,85 @@ def test_a_staticfiles_redirect_cannot_bypass_the_canonical_producer(monkeypatch
         response = client.get("/not-an-asset")
     assert response.status_code == 404
     assert "location" not in response.headers
+
+
+@pytest.mark.parametrize(
+    ("environment", "expected"),
+    [
+        ({}, None),
+        ({"CLASSICAL_ASTROLOGY_EXPECTED_HOST": ""}, None),
+        ({"CLASSICAL_ASTROLOGY_EXPECTED_HOST": "   "}, None),
+        ({"CLASSICAL_ASTROLOGY_EXPECTED_HOST": "armillary.test"}, "armillary.test"),
+        ({"CLASSICAL_ASTROLOGY_EXPECTED_HOST": "  armillary.test  "}, "armillary.test"),
+    ],
+)
+def test_settings_parse_expected_host(environment, expected):
+    assert load_settings(environment).expected_host == expected
+
+
+@pytest.mark.parametrize(
+    "digests",
+    [
+        {},
+        {"zh-TW/index.html": "a" * 64, "zh-TW/extra.js": "b" * 64},
+    ],
+)
+def test_runtime_static_rejects_mismatched_asset_digests(tmp_path, digests):
+    frontend = tmp_path / "frontend"
+    (frontend / "zh-TW").mkdir(parents=True)
+    (frontend / "zh-TW/index.html").write_text("<!doctype html>", encoding="utf-8")
+    with pytest.raises(ValueError, match="release digests must name exactly the declared assets"):
+        RuntimeStaticFiles(
+            directory=frontend,
+            html=True,
+            allowed_assets=["zh-TW/index.html"],
+            asset_digests=digests,
+        )
+
+
+def test_held_file_response_strips_pathsend_extension(tmp_path):
+    import asyncio
+
+    frontend = tmp_path / "frontend"
+    (frontend / "zh-TW").mkdir(parents=True)
+    payload = b"<!doctype html><title>held</title>"
+    page = frontend / "zh-TW/index.html"
+    page.write_bytes(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    runtime = RuntimeStaticFiles(
+        directory=frontend,
+        html=True,
+        allowed_assets=["zh-TW/index.html"],
+        asset_digests={"zh-TW/index.html": digest},
+    )
+
+    async def call_asgi():
+        sent: list[dict] = []
+
+        async def receive():
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            sent.append(message)
+
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "GET",
+            "scheme": "http",
+            "path": "/zh-TW/",
+            "raw_path": b"/zh-TW/",
+            "query_string": b"",
+            "headers": [],
+            "extensions": {"http.response.pathsend": {}},
+        }
+        await runtime(scope, receive, send)
+        return sent
+
+    sent = asyncio.run(call_asgi())
+    types = [message["type"] for message in sent]
+    assert "http.response.pathsend" not in types
+    assert types[0] == "http.response.start"
+    assert sent[0]["status"] == 200
+    assert b"".join(m.get("body", b"") for m in sent if m["type"] == "http.response.body") == payload

@@ -50,6 +50,11 @@ MonthlyProfectionProfile = Literal[
     "monthly_profection_solar_30_degree_months_v1",
     "monthly_profection_return_year_twelfths_v1",
 ]
+# And for the direction the months move (core.monthly_profections.DIRECTION_PROFILES).
+MonthlyProfectionDirection = Literal[
+    "monthly_profection_abu_mashar_sign_quality_v1",
+    "monthly_profection_always_forward_v1",
+]
 ClassicalPlanet = Literal["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn"]
 
 
@@ -75,7 +80,8 @@ _ANNUAL_OPTION_RULES: tuple[tuple[str, frozenset[str], str], ...] = (
     ("include_decennials",
      frozenset({"decennials_start_profile", "decennials_start_planet", "decennials_scope"}),
      "decennials_option_not_applicable"),
-    ("include_monthly_profection", frozenset({"monthly_profection_profile"}),
+    ("include_monthly_profection",
+     frozenset({"monthly_profection_profile", "monthly_profection_direction"}),
      "monthly_profection_option_not_applicable"),
     ("include_solar_return_chart",
      frozenset({"solar_return_house_system", "solar_return_natal_house_system", "solar_return_location"}),
@@ -121,6 +127,11 @@ class AnnualInput(StrictInputModel):
     # twelfths of the return year are a named alternative.
     monthly_profection_profile: MonthlyProfectionProfile = (
         "monthly_profection_solar_30_degree_months_v1"
+    )
+    # Abu Ma'shar's direction by the year sign's quality is the default; moving
+    # every month forward is a named alternative.
+    monthly_profection_direction: MonthlyProfectionDirection = (
+        "monthly_profection_abu_mashar_sign_quality_v1"
     )
     # The chart cast at SR_N (annual_pipeline._solar_return_chart).  The
     # calculate page sends the house system its natal chart uses unless the

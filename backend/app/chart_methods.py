@@ -2,6 +2,7 @@
 (``DerivedChart``)."""
 
 import datetime as dtmod
+from typing import cast
 
 import swisseph as swe
 
@@ -42,6 +43,7 @@ from .core.lots import (
 )
 from .core.extended_lots import attach_extended_lots
 from .core.dignity_tables import SIGNS
+from .core.formatting import zodiac_sign_index
 from .core.houses import HouseSystemUnavailableError, compute_houses
 from .core.trace import Trace
 from .core.domicile_lords import SIGN_TO_DOMICILE_LORD, compute_domicile_lords
@@ -205,10 +207,9 @@ def _sect_and_lots(
         lots_frame = time.frame_states["lots"]
         if not lots_frame["applicable"]:
             return sect, lots_not_applicable(lots_frame, sect, trace)
-        if facts.houses.asc is None:
-            raise RuntimeError("the ascendant must exist when lots are applicable")
+        asc = cast(float, facts.houses.asc)  # the frame table applies the Lots only with houses
         lots = compute_lots(
-            facts.houses.asc,
+            asc,
             positions.bodies_by_key["sun"]["longitude"],
             positions.bodies_by_key["moon"]["longitude"],
             sect,
@@ -218,7 +219,7 @@ def _sect_and_lots(
         # The Paulus and Valens lots share the Fortune/Spirit sect candidate
         # and are placed in the same user-selected house division.
         attach_extended_lots(
-            lots, ascendant=facts.houses.asc, bodies_by_key=positions.bodies_by_key,
+            lots, ascendant=asc, bodies_by_key=positions.bodies_by_key,
             houses=facts.houses.houses,
         )
         return sect, lots
@@ -714,15 +715,17 @@ def _ascendant_lord(facts: AstronomicalFacts) -> str | None:
     angles = facts.houses.angles
     if not angles or not angles.get("available") or angles.get("asc") is None:
         return None
-    sign = int(angles["asc"] // 30.0) % 12
+    sign = zodiac_sign_index(angles["asc"])
     instants = _stated_hour_instants(facts.time)
     if instants is not None:
         # The ascendant changes sign inside the stated hour: no one lord of it.
         req = facts.time.request
         try:
             signs = {
-                int(compute_houses(req.options.house_system, instant["reference_jd_ut"], req.location,
-                                   facts.time.context, Trace())["asc"] // 30.0) % 12
+                zodiac_sign_index(
+                    compute_houses(req.options.house_system, instant["reference_jd_ut"], req.location,
+                                   facts.time.context, Trace())["asc"]
+                )
                 for instant in instants
             }
         except HouseSystemUnavailableError:

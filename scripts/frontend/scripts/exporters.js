@@ -100,7 +100,7 @@
 
   const OUTPUT_MODES = Object.freeze({ chart_data_only: "chart_data_only", reproducibility_detail: "reproducibility_detail" });
   const REPRODUCIBILITY_SECTION_IDS = new Set(["trace", "requested_options", "contract", "receipt"]);
-  const SUPPORTED_RESPONSE_CONTRACTS = Object.freeze({ "0.26.0": Object.freeze(["0.14.0"]) });
+  const SUPPORTED_RESPONSE_CONTRACTS = Object.freeze({ "0.27.0": Object.freeze(["0.15.0"]) });
 
   function assertCompatibleSourceResponse(sourceResponse) {
     const apiVersion = sourceResponse && sourceResponse.schema_version;
@@ -390,11 +390,15 @@
     blocks: "區塊", text: "文字", table: (index) => `表 ${index}`,
   });
 
-  // 每一種格式、兩種模式印的注意事項都是這一份。「運算結果」只省略 provisional_method_result
-  // （契約唯一允許省略的一類；畫面也不顯示它），其餘的地理時區、ΔT 外插、重複時刻等
+  // 每一種格式、兩種模式印的注意事項都是這一份。「運算結果」只省略下面明列方法的 provisional_method_result
+  // （provisional 不對外標；畫面也不顯示它），其餘的地理時區、ΔT 外插、重複時刻等
   // 會改變結果讀法的注意事項，四種格式都要帶著，不能只留在畫面與純文字。
+  // 清單是明示的：新的 provisional 方法不在清單裡，它的警告預設就會進匯出；要讓它隱藏，得在這裡加名字，
+  // 並由 tests/backend/test_export_provisional_warnings.py 對照 method_status 釘住。
+  const HIDDEN_PROVISIONAL_MODULES = Object.freeze([]);
   function exportedWarnings(dossier, detailed) {
-    return dossier.warnings.filter((warning) => detailed || warning.code !== "provisional_method_result")
+    return dossier.warnings.filter((warning) => detailed || warning.code !== "provisional_method_result"
+      || !HIDDEN_PROVISIONAL_MODULES.includes(warning.params && warning.params.module))
       .map((warning) => ({ code: warning.code, message: warning.message }));
   }
 
@@ -759,7 +763,7 @@
 
   return {
     EXPORT_CONTRACT_VERSION, INCOMPLETE_RESPONSE, isRecord, incompleteResponse, assertRenderableResponse, OUTPUT_MODES,
-    REPRODUCIBILITY_SECTION_IDS, SECTION_STATES, createDocument, holdsVerificationDetail, bindsToPageDocument,
+    REPRODUCIBILITY_SECTION_IDS, SECTION_STATES, HIDDEN_PROVISIONAL_MODULES, exportedWarnings, createDocument, holdsVerificationDetail, bindsToPageDocument,
     projectOutputDocument, renderSectionText, renderPlainText, renderCsv, renderJson, renderMarkdown, buildDownloadName,
     buildDownloadArtifact, buildWorkingMarkdown, runDownloadAction, printExpansion, TIME_SCALE_ZH, COMPUTATION_MODE_FIELDS,
     contractVersionLines, computationModeLine, inputAssumptionEntries, inputAssumptionText,

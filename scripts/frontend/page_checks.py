@@ -212,6 +212,44 @@ def check_footer_links(payload: dict, labels: Mapping[str, str], pages: Path) ->
     unlinked = [item["surface"] for item in articles if f'href="{item["surface"]}"' not in body]
     if unlinked:
         raise ValueError("article is not linked from the blog page: " + ", ".join(unlinked))
+
+
+_HREF = re.compile(r'\bhref="([^"]*)"')
+_ID = re.compile(r'\bid="([^"]*)"')
+# Addresses the API serves; they have no file under frontend/.
+_SERVED_PREFIXES = ("/api/",)
+
+
+def check_internal_links(pages: Mapping[str, str], frontend: Path) -> None:
+    """Every internal link lands: on a surface and, with a fragment, on an id of that page, or on a shipped file.
+    Every surface is linked from some other surface.  ``pages`` maps a surface address to its built markup.
+
+    A page nothing links to would be reachable only by guessing its address, so no surface is exempt from the second
+    rule; the error pages are not surfaces and are not in ``pages``.
+    """
+    ids = {surface: set(_ID.findall(markup)) for surface, markup in pages.items()}
+    broken: list[str] = []
+    linked: set[str] = set()
+    for surface, markup in pages.items():
+        for href in _HREF.findall(markup):
+            if re.match(r"(?:[a-z][a-z0-9+.-]*:|//)", href, re.IGNORECASE):
+                continue
+            path, _, fragment = href.partition("#")
+            path = path.partition("?")[0] or surface
+            if path in pages:
+                if path != surface:
+                    linked.add(path)
+                if fragment and fragment not in ids[path]:
+                    broken.append(f"{surface} -> {href}")
+            elif not (path.startswith(_SERVED_PREFIXES) or (frontend / path.lstrip("/")).is_file()):
+                broken.append(f"{surface} -> {href}")
+    if broken:
+        raise ValueError("internal link has no target: " + ", ".join(broken))
+    orphans = sorted(set(pages) - linked)
+    if orphans:
+        raise ValueError("surface is linked from no other page: " + ", ".join(orphans))
+
+
 _REFERENCE_LINK = re.compile(r'href="#(ref-\d+)"')
 _REFERENCE_TARGET = re.compile(r'\bid="(ref-\d+)"')
 

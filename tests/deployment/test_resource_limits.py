@@ -73,6 +73,7 @@ def _refusal(sent: list[dict]) -> tuple[int, str]:
     # A quoted value must be quoted on both sides.
     ('application/json; charset="utf-8"', 200), ('application/json; charset="utf-8', 415),
     ('application/json; charset=utf-8"', 415), ('application/json; charset=""utf-8""', 415),
+    ("application/json; foo=utf-8", 415), ("application/json; utf-8", 415),
 ))
 def test_the_chart_takes_only_utf8_json(content_type, status):
     from tests.backend import synthetic_birth_payload
@@ -108,12 +109,76 @@ def test_hosted_endpoints_reject_known_oversize_before_schema_parse(path, body):
     ((JSON, (b"content-length", b"2"), (b"content-length", b"2")),
      ({"type": "http.request", "body": b"{}", "more_body": False},),
      (400, "invalid_content_length")),
+    # Non-ASCII headers and non-decimal lengths (including signs accepted by int()) are refused.
+    (((b"content-type", b"application/json; charset=\xff"),),
+     ({"type": "http.request", "body": b"{}", "more_body": False},),
+     (415, "unsupported_media_type")),
+    ((JSON, (b"content-length", b"\xff")), (), (400, "invalid_content_length")),
+    ((JSON, (b"content-length", b"+2")),
+     ({"type": "http.request", "body": b"{}", "more_body": False},),
+     (400, "invalid_content_length")),
 ))
 def test_the_body_boundary_refuses_before_the_application_runs(headers, messages, expected):
     from app.request_limits import ChartRequestBoundary
 
     sent, called = _drive(ChartRequestBoundary, _scope(*headers), messages)
     assert not called and _refusal(sent) == expected
+
+
+def _chunks(*sizes: int) -> tuple[dict, ...]:
+    return tuple({"type": "http.request", "body": b"x" * size, "more_body": index < len(sizes) - 1}
+                 for index, size in enumerate(sizes))
+
+
+# The body ceiling is 16 KiB = 16384 bytes: the edge's `client_max_body_size 16k`
+# (deploy/staging/nginx-site.conf.template), the 413 row of
+# the output contract and the privacy threat model all say so.
+@pytest.mark.parametrize(("headers", "messages", "accepted"), (
+    pytest.param((JSON, (b"content-length", b"16384")), _chunks(16384), True, id="declared-at-limit"),
+    pytest.param((JSON, (b"content-length", b"16385")), _chunks(16385), False, id="declared-one-over"),
+    pytest.param((JSON,), _chunks(16384), True, id="chunked-at-limit"),
+    pytest.param((JSON,), _chunks(10_000, 6_384), True, id="chunked-in-two-at-limit"),
+    pytest.param((JSON,), _chunks(16385), False, id="chunked-one-over"),
+    pytest.param((JSON,), _chunks(10_000, 6_385), False, id="chunked-in-two-one-over"),
+))
+def test_the_default_body_ceiling_is_exactly_16_kib(headers, messages, accepted):
+    from app.request_limits import ChartRequestBoundary
+
+    sent, called = _drive(ChartRequestBoundary, _scope(*headers), messages)
+    if accepted:
+        assert called and sent == []
+    else:
+        assert not called and _refusal(sent) == (413, "request_body_too_large")
+
+
+def _header_block(count: int, total: int) -> list[tuple[bytes, bytes]]:
+    """`count` header lines that add up to `total` bytes, each counted as the
+    wire line `name: value` plus CRLF (name + value + 4)."""
+    names = [b"x-h%03d" % index for index in range(count)]
+    spare = total - sum(len(name) + 4 for name in names)
+    first, extra = divmod(spare, count)
+    return [(name, b"a" * (first + (1 if index < extra else 0))) for index, name in enumerate(names)]
+
+
+# The header budget is 16 KiB = 16384 bytes (the 431 row of
+# the output contract).  A header line is counted as it is on the
+# wire: name, ": ", value and CRLF.  Many small lines make that overhead matter.
+@pytest.mark.parametrize(("count", "total", "accepted"), (
+    (1, 16384, True), (1, 16385, False),
+    (100, 16384, True), (100, 16385, False),
+    (1000, 16384, True), (1000, 16385, False),
+))
+def test_the_header_budget_is_exactly_16_kib_counted_per_wire_line(count, total, accepted):
+    from app.request_limits import ChartRequestBoundary
+
+    headers = _header_block(count, total)
+    assert sum(len(name) + len(value) + 4 for name, value in headers) == total
+    scope = {**_scope(*headers), "method": "GET", "path": "/zh-TW/calculate", "raw_path": b"/zh-TW/calculate"}
+    sent, called = _drive(ChartRequestBoundary, scope, ())
+    if accepted:
+        assert called and sent == []
+    else:
+        assert not called and _refusal(sent) == (431, "request_headers_too_large")
 
 
 def test_streamed_body_limit_survives_the_assembled_fastapi_stack():

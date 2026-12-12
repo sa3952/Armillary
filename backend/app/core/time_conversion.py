@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import datetime as dtmod
 from types import SimpleNamespace
+from typing import cast
 from zoneinfo import ZoneInfo
 
 from .invariants import InternalInvariantError
@@ -58,10 +59,9 @@ def _wall_clock_text(value: dtmod.datetime) -> str:
 def _reading(fold: int, utc: dtmod.datetime, offset_hours: float, zone: ZoneInfo,
              kept_under: str, repeated: bool) -> dict:
     local = utc.astimezone(zone)
-    offset = local.utcoffset()
-    abbreviation = local.tzname()
-    if offset is None or abbreviation is None:
-        raise InternalInvariantError("offset is not None and abbreviation is not None")
+    # A ZoneInfo reading always has an offset and an abbreviation.
+    offset = cast(dtmod.timedelta, local.utcoffset())
+    abbreviation = cast(str, local.tzname())
     return {
         "fold": fold,
         "utc_iso_8601": _utc_iso(utc),
@@ -80,10 +80,8 @@ def _reading(fold: int, utc: dtmod.datetime, offset_hours: float, zone: ZoneInfo
 def _gap(naive: dtmod.datetime, zone: ZoneInfo, kept_under: str) -> dict:
     # PEP 495: inside a gap fold=0 applies the offset before the transition and
     # fold=1 the one after; the instant the first gives lies after the change.
-    before = naive.replace(tzinfo=zone, fold=0).utcoffset()
-    after = naive.replace(tzinfo=zone, fold=1).utcoffset()
-    if before is None or after is None:
-        raise InternalInvariantError("before is not None and after is not None")
+    before = cast(dtmod.timedelta, naive.replace(tzinfo=zone, fold=0).utcoffset())
+    after = cast(dtmod.timedelta, naive.replace(tzinfo=zone, fold=1).utcoffset())
     period = CIVIL_TIME_SOURCES.period_at(
         kept_under, (naive - before).replace(tzinfo=dtmod.timezone.utc)
     )
@@ -91,9 +89,7 @@ def _gap(naive: dtmod.datetime, zone: ZoneInfo, kept_under: str) -> dict:
     if transition is None:
         raise InternalInvariantError("transition is not None")
     local_after = transition.astimezone(zone)
-    abbreviation = local_after.tzname()
-    if abbreviation is None:
-        raise InternalInvariantError("abbreviation is not None")
+    abbreviation = cast(str, local_after.tzname())
     return {
         "skipped_local_start": _wall_clock_text((transition + before).replace(tzinfo=None)),
         "skipped_local_end": _wall_clock_text((transition + after).replace(tzinfo=None)),

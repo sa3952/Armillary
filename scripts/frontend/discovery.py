@@ -193,21 +193,14 @@ def _title_without_brand(title: str) -> str:
     head, bar, _brand = title.rpartition("｜")
     return head if bar and head else title
 
-def _first_sentence(value: str) -> str:
-    """A description's first sentence (up to its first 。 or ；), for a one-line page entry; the page itself and
-    llms-full.txt hold the rest."""
-    text = _markdown_text(value)
-    ends = [index for index in (text.find("。"), text.find("；")) if index >= 0]
-    return text if not ends else text[:min(ends)] + "。"
-
-# A page whose one-line entry must not drop a disclosure: the support page's first sentence omits that the link to
+# A page whose entry must not drop a disclosure: the support page's description omits that the link to
 # Portaly leaves this site's privacy promise (wording as on the support page).
 LLMS_ENTRY_NOTES = {"support": "點進 Portaly 後，它自己的網站會載入 Meta、Google Tag Manager、Microsoft Clarity 等追蹤腳本並設定 cookie，"
     "本站的隱私承諾到此為止。"}
 
 def llms_text(payload: dict, shell: str | None = None) -> str:
-    """/llms.txt (llmstxt.org): the site's name, summary and pages, each page by title, address and its description's
-    first sentence; the full descriptions and the page text are llms-full.txt's.
+    """/llms.txt (llmstxt.org): the site's name, summary and pages, each page by title, address and its whole description
+    (a limiting second sentence stays); the page text is llms-full.txt's.
 
     A surface the footer does not group fails the build rather than going unlisted.  Head order: the footer's closing
     line (the site's boundary), LLMS_ENTITY_LINE and llms_capabilities before it, llms_facts, llms_strengths, LLMS_CITATION_GUIDANCE, llms_english_summary.
@@ -240,7 +233,7 @@ def llms_text(payload: dict, shell: str | None = None) -> str:
             listed.add(item["surface"])
             lines.append(
                 f"- [{_markdown_text(_title_without_brand(item['title']))}]({origin}{item['surface']}): "
-                f"{_first_sentence(item['description'])}{LLMS_ENTRY_NOTES.get(item['key'], '')}"
+                f"{_markdown_text(item['description'])}{LLMS_ENTRY_NOTES.get(item['key'], '')}"
             )
         lines.append("")
     unlisted = {item["surface"] for item in payload["surfaces"] if item["indexable"]} - listed
