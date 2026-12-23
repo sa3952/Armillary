@@ -430,5 +430,5 @@
     });
   }
 
-  return Object.freeze({ build, buildModel, sectionOption, styleControl, TEXT, FILES, PRESETS: Object.keys(PRESETS) });
+  return Object.freeze({ build, buildModel, sectionOption, TEXT, FILES, PRESETS: Object.keys(PRESETS) });
 });

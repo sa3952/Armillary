@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alois Treindl <alois@astro.ch>
+Date: Sun, 22 Nov 2026 13:53:01 +0100
+Subject: [PATCH 7/7] read_const(): free the segment of every body of the file
+ (from 79d3553, read_const hunk only)
+
+(partial cherry picked from commit 79d3553f5e7ecfaf4fab0862d5d7859421b8cd01)
+---
+ sweph.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/libswe/sweph.c b/libswe/sweph.c
+index 50004f7..50cd376 100644
+--- a/libswe/sweph.c
++++ b/libswe/sweph.c
+@@ -4855,6 +4855,16 @@ fendian, ifno, serr);
+     pdp->dqrot    = doubles[7];
+     pdp->peri     = doubles[8];
+     pdp->dperi    = doubles[9];
++    /* a segment still held from the previous file of this planet is not
++     * valid any more: its tseg0/tseg1 may still contain the next dates, and
++     * then it would be used instead of the new file; also, the new file may
++     * have another ncoe. This applies to all planets of the file, not only
++     * to the planet that caused the switch and not only to planets with a
++     * reference ellipse. */
++    if (pdp->segp != NULL) {
++      free((void *) pdp->segp);
++      pdp->segp = NULL;
++    }
+     /* alloc space for chebyshew coefficients */
+     /* if reference ellipse is used, read its coefficients */
+     if (pdp->iflg & SEI_FLG_ELLIPSE) {

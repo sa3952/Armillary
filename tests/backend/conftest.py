@@ -41,9 +41,10 @@ def quiet_client():
 def bundled_ephemeris() -> None:
     """Bind the product's own ephemeris files before the test.
 
-    Per test: the ephemeris path is process-global Swiss state, and another
-    file's test on the same xdist worker can leave it elsewhere, making Swiss
-    fall back to Moshier (moves a sidereal comparison by ~1e-8 degrees)."""
+    Per test: the ephemeris path is Swiss state that outlives a test (per
+    thread in the shipped build, per process on macOS), and another file's
+    test on the same xdist worker can leave it elsewhere, making Swiss fall
+    back to Moshier (moves a sidereal comparison by ~1e-8 degrees)."""
     from app import ephemeris
 
     ephemeris.init_ephemeris()

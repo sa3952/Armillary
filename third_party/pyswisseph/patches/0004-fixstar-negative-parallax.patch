@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alois Treindl <alois@astro.ch>
+Date: Mon, 17 Mar 2025 17:35:32 +0100
+Subject: [PATCH 4/7] fixed bug for case of negative parallax
+
+(cherry picked from commit 21bd0e76fe2dbdaf654c5cc213c585ec3224f3ff)
+---
+ sweph.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/libswe/sweph.c b/libswe/sweph.c
+index ee009d4..8e22a7c 100644
+--- a/libswe/sweph.c
++++ b/libswe/sweph.c
+@@ -6256,6 +6256,7 @@ int32 fixstar_cut_string(char *srecord, char *star, struct fixed_star *stardata,
+   de_pm = atof(cpos[10]);
+   radv = atof(cpos[11]);
+   parall = atof(cpos[12]);
++  if (parall < 0) parall = -parall;	// to fix bug like old Rasalgheti
+   mag = atof(cpos[13]);
+   /****************************************
+    * position and speed (equinox)

@@ -1,0 +1,558 @@
+{
+ "articles": {
+  "antiscia": {
+   "confidence": "uncertain",
+   "depends": [
+    "file:backend/app/core/antiscia.py",
+    "file:backend/app/core/frame_compatibility.py",
+    "horizon_events"
+   ]
+  },
+  "approximate-birth-hour": {
+   "confidence": "mapped",
+   "depends": [
+    "birth_time_sensitivity/approximate_hour"
+   ],
+   "reviewed": {
+    "birth_time_sensitivity/approximate_hour": "f28d1df2eece"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "ascendant-coordinates": {
+   "confidence": "uncertain",
+   "depends": [
+    "houses/*",
+    "time/sidereal_time_model",
+    "time/delta_t_model",
+    "contract:dossier_version",
+    "contract:export_contract_version"
+   ]
+  },
+  "birth-time-sensitivity": {
+   "confidence": "mapped",
+   "depends": [
+    "birth_time_sensitivity/*",
+    "houses/*",
+    "sect/near_horizon_band",
+    "extended_lots/*",
+    "dodecatemoria",
+    "lots"
+   ],
+   "reviewed": {
+    "birth_time_sensitivity/*": "0947c92f9c49",
+    "dodecatemoria": "52d5f49564aa",
+    "extended_lots/*": "564f76df95db",
+    "houses/*": "7773796c66c5",
+    "lots": "1b6f74a68313",
+    "sect/near_horizon_band": "f9c88a3ad8b6"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "black-moon-lilith-mean-true-natural": {
+   "confidence": "mapped",
+   "depends": [
+    "method:lunar_apsides",
+    "file:backend/app/domain_catalog.py",
+    "file:backend/app/chart_astronomy.py"
+   ],
+   "reviewed": {
+    "file:backend/app/chart_astronomy.py": "398f7a7870d2",
+    "file:backend/app/domain_catalog.py": "bda85b90ebd9",
+    "method:lunar_apsides": "b9d32a5c9d3b"
+   },
+   "reviewed_release": "0.17.0"
+  },
+  "chart-calculation-accuracy": {
+   "confidence": "uncertain",
+   "depends": [
+    "time/delta_t_model",
+    "time/sidereal_time_model",
+    "contract:dossier_version",
+    "contract:export_contract_version",
+    "file:backend/app/civil_time_sources.json",
+    "file:backend/app/ephemeris.py",
+    "file:tests/backend/fixtures/jpl_horizons_positions.json"
+   ]
+  },
+  "chart-settings-reconcile": {
+   "confidence": "uncertain",
+   "depends": [
+    "houses/*",
+    "method:parallax_moon",
+    "contested/bounds_tables",
+    "dignities/ptolemy_bounds_robbins_1940_v1",
+    "dignities/egyptian_bounds_robbins_1940_v1",
+    "dignities/chaldaean_bounds_ptolemy_i_21_v1",
+    "dignities/lilly_received_bounds_1647_v1",
+    "method:essential_dignities",
+    "file:backend/app/domain_catalog.py",
+    "file:backend/app/core/bodies.py",
+    "file:scripts/frontend/scripts/calculate-options.js",
+    "contract:api_schema_version"
+   ]
+  },
+  "choose-astrology-chart-calculator": {
+   "confidence": "uncertain",
+   "depends": [
+    "houses/systems",
+    "houses/availability",
+    "annual_profection",
+    "monthly_profection",
+    "firdaria",
+    "zodiacal_releasing",
+    "decennials",
+    "year_boundary",
+    "motion_states",
+    "birth_time_sensitivity/approximate_hour",
+    "birth_time_sensitivity/date_only",
+    "dignities/chaldaean_bounds_ptolemy_i_21_v1",
+    "dignities/egyptian_bounds_robbins_1940_v1",
+    "dignities/lilly_received_bounds_1647_v1",
+    "dignities/ptolemy_bounds_robbins_1940_v1",
+    "file:backend/app/civil_time_sources.json",
+    "file:backend/app/domain_catalog.py",
+    "contract:dossier_version",
+    "contract:export_contract_version"
+   ]
+  },
+  "combustion-under-beams-cazimi": {
+   "confidence": "mapped",
+   "depends": [
+    "solar_phase",
+    "contested/solar_phase_limits",
+    "aspects/orb/lilly_1647_experience_v1"
+   ],
+   "reviewed": {
+    "aspects/orb/lilly_1647_experience_v1": "3560809aff7f",
+    "contested/solar_phase_limits": "7d7bdddde932",
+    "solar_phase": "08a08d5a391c"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "day-or-night-chart": {
+   "confidence": "mapped",
+   "depends": [
+    "sect",
+    "sect/near_horizon_band",
+    "lots/boundary_policy",
+    "horizon_events",
+    "classical_classifications",
+    "lunar_events/prenatal_syzygy_sect_profile",
+    "birth_time_sensitivity/approximate_hour",
+    "lots",
+    "contested/lot_formulas",
+    "firdaria",
+    "decennials",
+    "dignities/dorothean_triplicity_three_rulers_v1",
+    "contested/hayz_definition"
+   ],
+   "reviewed": {
+    "birth_time_sensitivity/approximate_hour": "f28d1df2eece",
+    "classical_classifications": "99466feeecb5",
+    "contested/hayz_definition": "9a6f8ae3ee10",
+    "contested/lot_formulas": "5dabc1edac91",
+    "decennials": "29f8183680c8",
+    "dignities/dorothean_triplicity_three_rulers_v1": "ac513cafc2b9",
+    "firdaria": "fe9c3517a702",
+    "horizon_events": "2c2ffd0fa75b",
+    "lots": "1b6f74a68313",
+    "lots/boundary_policy": "0f6ace7a7b9c",
+    "lunar_events/prenatal_syzygy_sect_profile": "e014156d36b0",
+    "sect": "d0951cf15a87",
+    "sect/near_horizon_band": "f9c88a3ad8b6"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "dodecatemoria": {
+   "confidence": "mapped",
+   "depends": [
+    "dodecatemoria",
+    "contested/dodecatemoria_formula",
+    "domicile_lords",
+    "lots",
+    "sect/near_horizon_band",
+    "birth_time_sensitivity/approximate_hour",
+    "birth_time_sensitivity/date_only",
+    "file:backend/app/core/frame_compatibility.py"
+   ],
+   "reviewed": {
+    "birth_time_sensitivity/approximate_hour": "f28d1df2eece",
+    "birth_time_sensitivity/date_only": "254ab1e05235",
+    "contested/dodecatemoria_formula": "47436166cb2b",
+    "dodecatemoria": "52d5f49564aa",
+    "domicile_lords": "9eec3bd9e9de",
+    "file:backend/app/core/frame_compatibility.py": "4dd9a9dd316d",
+    "lots": "1b6f74a68313",
+    "sect/near_horizon_band": "f9c88a3ad8b6"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "firdaria-night-node-order": {
+   "confidence": "mapped",
+   "depends": [
+    "firdaria",
+    "planetary_years",
+    "contract:api_schema_version"
+   ],
+   "reviewed": {
+    "contract:api_schema_version": "0536c7b8ea35",
+    "firdaria": "fe9c3517a702",
+    "planetary_years": "af2eef8b289c"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "four-bounds-tables": {
+   "confidence": "mapped",
+   "depends": [
+    "dignities/*",
+    "contested/bounds_tables",
+    "method:essential_dignities"
+   ],
+   "reviewed": {
+    "contested/bounds_tables": "8e6a1d2b07c2",
+    "dignities/*": "36743e44ed81",
+    "method:essential_dignities": "f4adfb7030d8"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "geocentric-vs-topocentric-moon": {
+   "confidence": "mapped",
+   "depends": [
+    "method:parallax_moon",
+    "file:backend/app/chart_astronomy.py",
+    "sect",
+    "method:lunar_apsides"
+   ],
+   "reviewed": {
+    "file:backend/app/chart_astronomy.py": "398f7a7870d2",
+    "method:lunar_apsides": "b9d32a5c9d3b",
+    "method:parallax_moon": "b9d32a5c9d3b",
+    "sect": "d0951cf15a87"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "hong-kong-birth-time": {
+   "confidence": "uncertain",
+   "depends": [
+    "time/hk_1945_1946_observatory_summer_time",
+    "file:backend/app/civil_time_sources.json",
+    "file:backend/app/core/time_conversion.py",
+    "file:backend/app/core/hong_kong_place_aliases.py",
+    "contract:api_schema_version"
+   ],
+   "reviewed": {
+    "contract:api_schema_version": "0536c7b8ea35",
+    "file:backend/app/civil_time_sources.json": "ab2586389102",
+    "file:backend/app/core/hong_kong_place_aliases.py": "942d427e88d0",
+    "file:backend/app/core/time_conversion.py": "7b7191762d6e",
+    "time/hk_1945_1946_observatory_summer_time": "7e881578416e"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "house-systems-explained": {
+   "confidence": "mapped",
+   "depends": [
+    "houses/*",
+    "method:house_division",
+    "file:backend/app/core/houses.py"
+   ],
+   "reviewed": {
+    "file:backend/app/core/houses.py": "ddc09c9182d3",
+    "houses/*": "7773796c66c5",
+    "method:house_division": "b9d32a5c9d3b"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "lot-of-fortune-formula": {
+   "confidence": "mapped",
+   "depends": [
+    "lots",
+    "lots/boundary_policy",
+    "contested/lot_formulas",
+    "extended_lots/*",
+    "sect",
+    "sect/near_horizon_band",
+    "method:planet_in_house",
+    "file:backend/app/core/frame_compatibility.py"
+   ],
+   "reviewed": {
+    "contested/lot_formulas": "5dabc1edac91",
+    "extended_lots/*": "564f76df95db",
+    "file:backend/app/core/frame_compatibility.py": "4dd9a9dd316d",
+    "lots": "1b6f74a68313",
+    "lots/boundary_policy": "0f6ace7a7b9c",
+    "method:planet_in_house": "ba7d368c1c60",
+    "sect": "d0951cf15a87",
+    "sect/near_horizon_band": "f9c88a3ad8b6"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "lunar-mansions": {
+   "confidence": "mapped",
+   "depends": [
+    "lunar_mansions",
+    "method:parallax_moon"
+   ],
+   "reviewed": {
+    "lunar_mansions": "9ae69424a8b8",
+    "method:parallax_moon": "b9d32a5c9d3b"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "macau-birth-time": {
+   "confidence": "uncertain",
+   "depends": [
+    "file:backend/app/civil_time_sources.json",
+    "time/hk_1945_1946_observatory_summer_time"
+   ]
+  },
+  "mean-vs-osculating-node": {
+   "confidence": "uncertain",
+   "depends": [
+    "file:backend/app/domain_catalog.py",
+    "file:backend/app/core/bodies.py",
+    "contract:api_schema_version"
+   ]
+  },
+  "mercury-retrograde-2026": {
+   "confidence": "mapped",
+   "depends": [
+    "motion_states",
+    "contested/mean_motion_values",
+    "solar_phase",
+    "contested/solar_phase_limits"
+   ],
+   "reviewed": {
+    "contested/mean_motion_values": "cb48c5cdbef4",
+    "contested/solar_phase_limits": "7d7bdddde932",
+    "motion_states": "32b9bf70dbef",
+    "solar_phase": "08a08d5a391c"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "mercury-station-direct-2026": {
+   "confidence": "mapped",
+   "depends": [
+    "motion_states",
+    "contested/mean_motion_values"
+   ],
+   "reviewed": {
+    "contested/mean_motion_values": "cb48c5cdbef4",
+    "motion_states": "32b9bf70dbef"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "planetary-hours": {
+   "confidence": "mapped",
+   "depends": [
+    "planetary_hours",
+    "horizon_events"
+   ],
+   "reviewed": {
+    "horizon_events": "2c2ffd0fa75b",
+    "planetary_hours": "949cb3cba7cf"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "prenatal-syzygy": {
+   "confidence": "mapped",
+   "depends": [
+    "lunar_events/*",
+    "eclipses/*",
+    "sect",
+    "sect/near_horizon_band"
+   ],
+   "reviewed": {
+    "eclipses/*": "987562b01920",
+    "lunar_events/*": "18eb03ffd647",
+    "sect": "d0951cf15a87",
+    "sect/near_horizon_band": "f9c88a3ad8b6"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "profection-year-count": {
+   "confidence": "mapped",
+   "depends": [
+    "annual_profection",
+    "year_boundary"
+   ],
+   "reviewed": {
+    "annual_profection": "5f82374c54f2",
+    "year_boundary": "b7949382775d"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "rising-sign-tables": {
+   "confidence": "uncertain",
+   "depends": [
+    "time/sidereal_time_model",
+    "file:backend/app/civil_time_sources.json"
+   ]
+  },
+  "taiwan-era-years-birth-time": {
+   "confidence": "uncertain",
+   "depends": [
+    "file:backend/app/civil_time_sources.json",
+    "file:backend/app/core/time_conversion.py",
+    "file:scripts/frontend/scripts/request-input.js",
+    "contract:api_schema_version"
+   ],
+   "reviewed": {
+    "contract:api_schema_version": "0536c7b8ea35",
+    "file:backend/app/civil_time_sources.json": "ab2586389102",
+    "file:backend/app/core/time_conversion.py": "7b7191762d6e",
+    "file:scripts/frontend/scripts/request-input.js": "187364ab4ff9"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "taiwan-time-zone-history": {
+   "confidence": "uncertain",
+   "depends": [
+    "file:backend/app/civil_time_sources.json",
+    "library_info"
+   ]
+  },
+  "time-lord-reference-cases": {
+   "confidence": "mapped",
+   "depends": [
+    "annual_profection",
+    "firdaria",
+    "zodiacal_releasing",
+    "decennials",
+    "planetary_years",
+    "year_boundary",
+    "lots",
+    "sect",
+    "dignities/traditional_seven_domicile_exaltation_signs_v1"
+   ],
+   "reviewed": {
+    "annual_profection": "5f82374c54f2",
+    "decennials": "29f8183680c8",
+    "dignities/traditional_seven_domicile_exaltation_signs_v1": "4c6e31d10528",
+    "firdaria": "fe9c3517a702",
+    "lots": "1b6f74a68313",
+    "planetary_years": "af2eef8b289c",
+    "sect": "d0951cf15a87",
+    "year_boundary": "b7949382775d",
+    "zodiacal_releasing": "9ac2a40e95a0"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "time-lords-introduction": {
+   "confidence": "uncertain",
+   "depends": [
+    "annual_profection",
+    "monthly_profection",
+    "firdaria",
+    "zodiacal_releasing",
+    "decennials",
+    "planetary_years",
+    "year_boundary",
+    "solar_return_chart",
+    "lots",
+    "sect",
+    "extended_lots/*",
+    "birth_time_sensitivity/approximate_hour",
+    "birth_time_sensitivity/date_only",
+    "contract:export_contract_version"
+   ]
+  },
+  "triplicity-rulers": {
+   "confidence": "mapped",
+   "depends": [
+    "dignities/dorothean_triplicity_three_rulers_v1",
+    "dignities/ptolemy_triplicity_textual_corulership_v1",
+    "dignities/lilly_triplicity_compact_1647_v1",
+    "sect_light_triplicity_lords",
+    "dignities/peregrine_lilly_1647_p112_v1",
+    "method:essential_dignities",
+    "sect"
+   ],
+   "reviewed": {
+    "dignities/dorothean_triplicity_three_rulers_v1": "ac513cafc2b9",
+    "dignities/lilly_triplicity_compact_1647_v1": "93aad3b85324",
+    "dignities/peregrine_lilly_1647_p112_v1": "56e756d99273",
+    "dignities/ptolemy_triplicity_textual_corulership_v1": "dd3c9415f751",
+    "method:essential_dignities": "f4adfb7030d8",
+    "sect": "d0951cf15a87",
+    "sect_light_triplicity_lords": "88c80ce7b036"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "tropical-vs-sidereal-zodiac": {
+   "confidence": "uncertain",
+   "depends": [
+    "file:backend/app/core/frame_compatibility.py",
+    "file:backend/app/domain_catalog.py",
+    "file:backend/app/core/houses.py",
+    "lunar_mansions",
+    "sect",
+    "contested/bounds_tables",
+    "contract:dossier_version"
+   ]
+  },
+  "true-solar-time": {
+   "confidence": "uncertain",
+   "depends": [
+    "time/sidereal_time_model",
+    "time/xinjiang_civil_time_basis",
+    "file:backend/app/civil_time_sources.json"
+   ]
+  },
+  "unknown-birth-time": {
+   "confidence": "uncertain",
+   "depends": [
+    "birth_time_sensitivity/*",
+    "houses/availability",
+    "sect",
+    "sect/near_horizon_band",
+    "lots",
+    "lots/boundary_policy",
+    "extended_lots/*"
+   ],
+   "reviewed": {
+    "birth_time_sensitivity/*": "0947c92f9c49",
+    "extended_lots/*": "564f76df95db",
+    "houses/availability": "bd695359127f",
+    "lots": "1b6f74a68313",
+    "lots/boundary_policy": "0f6ace7a7b9c",
+    "sect": "d0951cf15a87",
+    "sect/near_horizon_band": "f9c88a3ad8b6"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "verify-chart-calculation": {
+   "confidence": "mapped",
+   "depends": [
+    "time/delta_t_model",
+    "contract:api_schema_version",
+    "contract:dossier_version",
+    "contract:export_contract_version"
+   ],
+   "reviewed": {
+    "contract:api_schema_version": "0536c7b8ea35",
+    "contract:dossier_version": "ba6b2629641b",
+    "contract:export_contract_version": "80d9e8f9c584",
+    "time/delta_t_model": "14ddfc13fb51"
+   },
+   "reviewed_release": "0.16.1"
+  },
+  "whole-sign-vs-placidus": {
+   "confidence": "mapped",
+   "depends": [
+    "houses/*",
+    "method:house_division",
+    "method:planet_in_house",
+    "file:backend/app/core/houses.py"
+   ],
+   "reviewed": {
+    "file:backend/app/core/houses.py": "ddc09c9182d3",
+    "houses/*": "7773796c66c5",
+    "method:house_division": "b9d32a5c9d3b",
+    "method:planet_in_house": "ba7d368c1c60"
+   },
+   "reviewed_release": "0.16.1"
+  }
+ },
+ "schema_version": 1
+}

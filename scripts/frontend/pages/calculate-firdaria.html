@@ -25,6 +25,7 @@
       <li><b>夜盤的交點排在哪裡。</b>預設排在水星之後，也就是七顆行星輪完才輪到交點，這是 al-Bīrūnī《占星術入門》表上的排法；另一種把交點放在火星之後、太陽之前，常被說成 Bonatti 的做法，其實是 Zoller 對 Bonatti 的讀法。日盤兩種排法相同。為什麼這樣預設、兩種排法差在哪幾年，見〈<a href="/zh-TW/blog/firdaria-night-node-order">法達夜盤的交點排在哪裡？</a>〉；每一條出處核到哪一層，見方法頁<a href="/zh-TW/methods/time-lords#firdaria">第 03 節</a>。計算頁的「時間主星」一章可以選用哪一種排法（預設排在水星之後），結果上印出用的是哪一種。</li>
       <li><b>子期換成日期。</b>子期是主期年數的七分之一，不是整數年；本站在子期所在的那一個回歸年裡按比例內插。與 al-Bīrūnī 的年、月、日寫法照字面接上去相比，最多相差幾天，說明見方法頁第 03 節。</li>
     </ul>
+    <p class="lp-algo"><b>本站的算法。</b>各段年數以分數精確累加，最後才換成日期：整數年的邊界取<b>太陽回歸</b>的瞬間，用星曆逐步搜尋太陽回到出生時黃經的那一刻；子期的邊界不是整數年，就在它所在的那一個回歸年裡按比例內插。每個主期的七個子期從主期主星起，依<b>迦勒底序</b>（行星由慢到快：土、木、火、日、金、水、月）輪下去。完整規則與出處見〈<a href="/zh-TW/methods/time-lords#firdaria">年度時間主星的規則與出處</a>〉第 03 節。</p>
   </section>
 
   <section class="ds-sec" id="output">
@@ -67,37 +68,41 @@
     <p><a class="cta lp-start" href="/zh-TW/calculate?mode=classical&amp;technique=firdaria">開始排法達 →</a></p>
   </section>
 
-  <!-- 常見問題：問句用讀者搜尋的說法，答案只取本頁與方法頁已寫的事實。只做可見問答，不出 FAQPage 結構化資料，
-       所以 class 不用計算頁的 calc-faq（那個 class 會被 structured_data.py 讀成 FAQPage）。 -->
+  <!-- 常見問題：問句用讀者搜尋的說法，答案先一句直接回答，只取本頁與方法頁已寫的事實。structured_data.py 把每個
+       details.lp-faq-q 讀成 FAQPage 結構化資料，結構保持 summary 接一個 p。 -->
   <section class="ds-sec lp-faq" id="faq" aria-labelledby="lp-faq-heading">
     <h2 class="hdr" id="lp-faq-heading"><span>05</span>常見問題：法達怎麼算、要準備什麼資料</h2>
     <details class="lp-faq-q">
-      <summary>法達怎麼算？</summary>
-      <p>看出生時是日盤還是夜盤：日盤從太陽起，夜盤從月亮起，依古書定好的年數輪流分給七顆行星與兩個月交點，九段輪完是 75 年。行星的主期再平分成七個子期。一年從太陽回歸那一刻算起，不是生日日期。年數與順序見〈<a href="/zh-TW/methods/time-lords#firdaria">年度時間主星的規則與出處</a>〉第 03 節。</p>
+      <summary>法達（Firdaria）是什麼、怎麼算？</summary>
+      <p>法達是一種時間主星法：把人生依古書定好的年數，輪流分給七顆行星與南北交點，九段輪完是 75 年。日盤從太陽起，夜盤從月亮起。行星的主期再平分成七個子期。一年從太陽回歸那一刻算起，不是生日日期。年數與順序見〈<a href="/zh-TW/methods/time-lords#firdaria">年度時間主星的規則與出處</a>〉第 03 節。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>排法達要準備什麼資料？</summary>
-      <p>出生日期、出生時間與出生地點。要有出生時間，才能判斷日盤或夜盤；只知道約略幾點也可以排，本站取那段時間的開頭、中間、結尾各排一次，三者不同就並列。</p>
+      <summary>排法達需要出生時間嗎？</summary>
+      <p>需要。要填出生日期、時間與地點，有了出生時間才能判斷日盤或夜盤；只知道約略幾點也可以排，本站取那段時間的開頭、中間、結尾各排一次，三者不同就並列。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>不知道出生時間，可以排法達嗎？</summary>
-      <p>只知道日期時排不出來，因為要先知道是日盤還是夜盤。</p>
+      <summary>只知道出生日期，可以排法達嗎？</summary>
+      <p>不行。法達的起點取決於日盤或夜盤，只有日期無法判斷，整條順序就排不出來。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>我現在走到哪一段法達？</summary>
-      <p>計算頁的「時間主星」一章會標出今年落在哪一段主期與子期，並畫出一生的時間軸。</p>
+      <summary>怎麼查我現在走到哪一段法達？</summary>
+      <p>在計算頁填出生資料排盤，「時間主星」一章會標出今年落在哪一段主期與子期，並畫出一生的時間軸。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>夜盤的北交點、南交點排在哪裡？</summary>
-      <p>預設排在水星之後，也就是七顆行星輪完才輪到交點（al-Bīrūnī 的排法）；也可以改成排在火星之後。日盤兩種排法相同。差別見〈<a href="/zh-TW/blog/firdaria-night-node-order">法達夜盤的交點排在哪裡？</a>〉。</p>
+      <summary>法達夜盤的北交點、南交點排在哪裡？</summary>
+      <p>本站預設排在水星之後，也就是七顆行星輪完才輪到交點（al-Bīrūnī 的排法）；也可以改成排在火星之後。日盤兩種排法相同。差別見〈<a href="/zh-TW/blog/firdaria-night-node-order">法達夜盤的交點排在哪裡？</a>〉。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>法達的日期可以精確到幾點嗎？</summary>
-      <p>不行，只到日，是出生地的日期。古書只給年數，時、分、秒是假精度。</p>
+      <summary>法達的起訖日期可以精確到幾點幾分嗎？</summary>
+      <p>不行，只精確到日，用出生地的日期。古書只給年數，算到時、分、秒是假精度。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>法達結果可以匯出嗎？</summary>
-      <p>可以存成行事曆檔或時間主星表。本站只列哪一段由哪顆行星輪值，不替你解盤，也不預測。</p>
+      <summary>法達結果可以匯出成行事曆嗎？</summary>
+      <p>可以，存成行事曆檔（.ics）或時間主星表。本站只列哪一段由哪顆行星輪值，不替你解盤，也不預測。</p>
+    </details>
+    <details class="lp-faq-q">
+      <summary>本站怎麼把法達的年數換成日期？</summary>
+      <p>年數先以分數精確累加，再換成日期：整數年取太陽回歸的瞬間，子期在所在的回歸年裡按比例內插。規則與出處見〈<a href="/zh-TW/methods/time-lords#firdaria">年度時間主星的規則與出處</a>〉第 03 節。</p>
     </details>
   </section>
 

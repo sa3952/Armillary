@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alois Treindl <alois@astro.ch>
+Date: Thu, 20 Mar 2025 22:00:58 +0100
+Subject: [PATCH 1/7] declared length of buffer tring in fixstar_cut_string()
+ 20 byte larger
+
+(cherry picked from commit e5025fbee2d99e490582edc545178664a06e6f19)
+---
+ sweph.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libswe/sweph.c b/libswe/sweph.c
+index f20dbe4..ee009d4 100644
+--- a/libswe/sweph.c
++++ b/libswe/sweph.c
+@@ -6210,7 +6210,7 @@ static int CMP_CALL_CONV fstar_node_compare(const void *node1, const void *node2
+ int32 fixstar_cut_string(char *srecord, char *star, struct fixed_star *stardata, char *serr)
+ {
+   int i;
+-  char s[AS_MAXCH];
++  char s[AS_MAXCH + 20];
+   char *sde_d;
+   char *cpos[20];
+   double epoch, radv, parall, mag;

@@ -20,7 +20,8 @@ nothing about anyone.
   source revision (`--revision`, read from GitHub, a channel the host does not
   control) must be served with exactly those bytes.  A page is served at its clean URL (`about.html` at
   `/zh-TW/about`, `index.html` at its directory); the 404 page is compared at
-  a path that does not exist.
+  a path that does not exist.  A stylesheet, script or image is compared a second time at the versioned URL the pages
+  name it by, asked for as a browser does: the edge stores that answer, so it can differ from the bare URL's.
 """
 
 from __future__ import annotations
@@ -28,6 +29,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Callable, Sequence
 from datetime import datetime, timezone
+import gzip
 import hashlib
 from http.client import HTTPException
 import json
@@ -38,26 +40,43 @@ import time
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+import zlib
 
 CANONICAL_HOST = "projectarmillary.com"
 PUBLIC_REPOSITORY = "sa3952/Armillary"
 SERVED_PREFIX = "frontend/zh-TW/"
 MISSING_PAGE_PROBE = "/zh-TW/no-such-page-integrity-probe"
 USER_AGENT = "armillary-public-site-watch"
+# What current browsers send.  NGINX stores one answer per Accept-Encoding, so
+# another value would read a copy visitors do not get.
+BROWSER_ENCODINGS = "gzip, deflate, br, zstd"
+# The kinds pages name by content version and the application calls immutable
+# (backend/app/privacy_logging.py), among those this site ships.
+VERSIONED_SUFFIXES = (".css", ".js", ".png", ".svg")
 
 Fetch = Callable[[str], tuple[int, bytes]]
 
 
-def fetch(url: str) -> tuple[int, bytes]:
-    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": "identity"})
+def fetch(url: str, *, encodings: str = "identity") -> tuple[int, bytes]:
+    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": encodings})
     try:
         with urlopen(request, timeout=30) as response:  # noqa: S310 - fixed https URLs only
-            return response.status, response.read()
+            body = response.read()
+            if encodings != "identity" and response.headers.get("Content-Encoding") == "gzip":
+                try:
+                    body = gzip.decompress(body)
+                except (OSError, EOFError, zlib.error):
+                    pass  # not what it says it is: the raw bytes will not compare equal
+            return response.status, body
     except HTTPError as error:
         return error.code, error.read()
     except (OSError, HTTPException):
         # Status 0 is "no answer": every caller already reports a status it did not expect.
         return 0, b""
+
+
+def fetch_as_browser(url: str) -> tuple[int, bytes]:
+    return fetch(url, encodings=BROWSER_ENCODINGS)
 
 
 def served_path(name: str) -> str:
@@ -68,13 +87,18 @@ def served_path(name: str) -> str:
     return relative
 
 
+def versioned_path(path: str, source: bytes) -> str | None:
+    """The URL pages name an asset by (backend/app/frontend_assets.py `asset_content_version`), None for a page."""
+    return f"{path}?v={hashlib.sha256(source).hexdigest()[:16]}" if path.endswith(VERSIONED_SUFFIXES) else None
+
+
 # The edge's static zone refills at 10 requests a second; a slower pace stays
 # inside it rather than measuring the limiter.
 LIVE_REQUEST_PAUSE_SECONDS = 0.15
 
 
-def integrity_problems(revision: str, *, get: Fetch = fetch, base_url: str = f"https://{CANONICAL_HOST}",
-                       pause: float = LIVE_REQUEST_PAUSE_SECONDS) -> list[str]:
+def integrity_problems(revision: str, *, get: Fetch = fetch, get_as_browser: Fetch = fetch_as_browser,
+                       base_url: str = f"https://{CANONICAL_HOST}", pause: float = LIVE_REQUEST_PAUSE_SECONDS) -> list[str]:
     status, body = get(f"https://api.github.com/repos/{PUBLIC_REPOSITORY}/git/trees/{revision}?recursive=1")
     if status != 200: return [f"integrity: cannot read the public tree at {revision} (HTTP {status})"]
     try:
@@ -92,13 +116,15 @@ def integrity_problems(revision: str, *, get: Fetch = fetch, base_url: str = f"h
             problems.append(f"integrity: cannot read {name} at {revision} (HTTP {source_status})")
             continue
         path = served_path(name)
-        time.sleep(pause)
-        live_status, live = get(base_url + quote(path))
-        expected_status = 404 if path == MISSING_PAGE_PROBE else 200
-        if live_status != expected_status:
-            problems.append(f"integrity: {path} answered HTTP {live_status}, expected {expected_status}")
-        elif hashlib.sha256(live).digest() != hashlib.sha256(source).digest():
-            problems.append(f"integrity: {path} is not the bytes of {name} at {revision}")
+        versioned = versioned_path(quote(path), source)
+        for url, ask in ((quote(path), get), *(((versioned, get_as_browser),) if versioned else ())):
+            time.sleep(pause)
+            live_status, live = ask(base_url + url)
+            expected_status = 404 if path == MISSING_PAGE_PROBE else 200
+            if live_status != expected_status:
+                problems.append(f"integrity: {url} answered HTTP {live_status}, expected {expected_status}")
+            elif hashlib.sha256(live).digest() != hashlib.sha256(source).digest():
+                problems.append(f"integrity: {url} is not the bytes of {name} at {revision}")
     return problems
 
 

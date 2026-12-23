@@ -17,10 +17,7 @@
   .fx-art svg.fx-narrow{display:block}
 }
 /* 正文欄只有 40rem：圖跨到右側空欄，寬版才放得下 */
-.ar-body > .fx{grid-column:2 / -1}
-@media (max-width:60rem){
-  .ar-body > .fx{grid-column:1}
-}
+.ar-body > .fx{grid-column:1 / -1}
 /* 手機上圖版伸到 16px 邊距，直版在 375 px 寬時約 343 px，字不小於 12 px */
 @media (max-width:640px){
   .fx:not(.ar-hero) .fx-art{margin-left:calc(16px - var(--pad)); margin-right:calc(16px - var(--pad))}
@@ -50,7 +47,7 @@
 
 /* SVG 的角色 */
 .fx .fx-off{display:none}
-.fx .fx-t{font-family:var(--fx-face); fill:var(--fx-ink)}
+.fx .fx-t, .fx .fx-small{font-family:var(--fx-face); fill:var(--fx-ink)}
 .fx-wide .fx-t{font-size:17px}
 .fx-wide .fx-small{font-size:15px}
 .fx-narrow .fx-t{font-size:13.5px}
@@ -124,6 +121,19 @@
 .fx .fx-cursor-t{fill:var(--fx-hi); font-weight:500}
 /* 壓在排線上的字加一圈紙色外框，才讀得清楚 */
 .fx .fx-key, .fx .fx-inset-t{paint-order:stroke; stroke:var(--paper); stroke-width:4px; stroke-linejoin:round}
+
+/* 圖版（解剖式說明圖）：字母標籤、引線端點、雕版排線、相位弦、容許度帶、取出的星座 */
+.fx .fx-pl-tag{fill:var(--paper); stroke:var(--fx-ink); stroke-width:1}
+.fx .fx-pl-tag-t{fill:var(--fx-ink); font-weight:600}
+.fx .fx-pl-pin{fill:var(--fx-ink)}
+.fx .fx-pl-term{font-weight:600}
+.fx .fx-pl-hatch{fill:none; stroke:var(--fx-dim); stroke-width:.5}
+.fx .fx-pl-glyph-bg{fill:var(--paper)}
+.fx .fx-pl-step{fill:none; stroke:var(--fx-ink); stroke-width:1.4}
+.fx .fx-pl-chord{stroke:var(--fx-ink); stroke-width:1}
+.fx .fx-pl-chord-on{stroke:var(--fx-ink); stroke-width:2}
+.fx .fx-pl-orb{fill:var(--fx-hi-wash); stroke:var(--fx-ink); stroke-width:.8; stroke-dasharray:3 2}
+.fx .fx-pl-cut{fill:var(--fx-hi-wash); stroke:var(--fx-ink); stroke-width:2}
 
 /* 指著的那一個：朱紅；其餘的字與星改用淡墨（明示的字色 token，不以 opacity 淡化） */
 .fx .fx-row.is-active .fx-mk, .fx .fx-row:focus-visible .fx-mk{stroke:var(--fx-hi); stroke-width:3}

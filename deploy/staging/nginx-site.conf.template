@@ -53,7 +53,8 @@ limit_conn_zone $armillary_client zone=armillary_chart_compute:10m;
 # The edge keeps one copy of each asset whose URL names its content version
 # (`?v=` and nothing else): those bytes never change, so the application is
 # asked once.  Pages, unversioned assets and every API answer bypass the cache;
-# API responses carry birth data and are no-store in any case.
+# API responses carry birth data and are no-store in any case.  A release switch
+# or a rollback empties this directory.
 proxy_cache_path /var/cache/nginx/armillary levels=1:2 keys_zone=armillary_assets:4m
                  max_size=256m inactive=30d use_temp_path=off;
 map $request_uri $armillary_not_versioned_asset {
@@ -66,25 +67,28 @@ map $request_uri $armillary_not_versioned_asset {
 # the application's: it alone can tell a page from an asset whose `?v=`
 # equals the content version of the bytes it serves
 # (backend/app/privacy_logging.py `_cache_control`).  The edge relays that
-# value and owns only the privacy floor beneath it, which holds even if the
-# application regresses: anything under /api (birth data, place queries), any
-# 4xx/5xx, any answer the edge generates itself, and any answer without the
-# header is `no-store`.  The one API answer kept is the daily-visitor 204: the
-# browser's own copy, held until midnight in Taiwan, is what counts each
-# browser once a day, so only its exact `private, max-age=N` is relayed.  The
-# edge-served security.txt revalidates against the ETag/Last-Modified NGINX
-# sends for a static file.
+# value and owns two floors beneath it, which hold even if the application
+# regresses or is not ours any more.  Lifetime: only a versioned URL may be kept
+# longer than the five minutes the application gives other assets, because no
+# later release can reach a page a browser was told to keep.  Privacy: anything
+# under /api (birth data, place queries), any 4xx/5xx, any answer the edge
+# generates itself, and any answer without the header is `no-store`.  The one
+# API answer kept is the daily-visitor 204: the browser's own copy, held until
+# midnight in Taiwan, is what counts each browser once a day, so only its exact
+# `private, max-age=N` is relayed.  The edge-served security.txt revalidates
+# against the ETag/Last-Modified NGINX sends for a static file.
 map $uri $armillary_cache_scope {
     default site;
     ~^/api(?:/|$) api;
     /api/visit/daily daily_visit;
     /.well-known/security.txt edge_file;
 }
-map "$armillary_cache_scope $status $upstream_http_cache_control" $armillary_cache_control {
+map "$armillary_cache_scope $armillary_not_versioned_asset $status $upstream_http_cache_control" $armillary_cache_control {
     default no-store;
-    "~^site [23][0-9][0-9] (?<armillary_relayed_cache_control>.+)$" $armillary_relayed_cache_control;
-    "~^daily_visit 204 (?<armillary_daily_cache>private, max-age=[0-9]+)$" $armillary_daily_cache;
-    "~^edge_file (?:200|304) $" no-cache;
+    "~^site 0 [23][0-9][0-9] (?<armillary_relayed_cache_control>.+)$" $armillary_relayed_cache_control;
+    "~^site 1 [23][0-9][0-9] (?<armillary_short_cache_control>no-cache|public, max-age=300)$" $armillary_short_cache_control;
+    "~^daily_visit 1 204 (?<armillary_daily_cache>private, max-age=[0-9]+)$" $armillary_daily_cache;
+    "~^edge_file 1 (?:200|304) $" no-cache;
 }
 
 # Content-Security-Policy.  A page carries its stylesheet inline, so its
@@ -136,10 +140,11 @@ map $request_uri $armillary_locale_redirect {
 }
 
 # Cross-Origin-Resource-Policy: same-origin everywhere except the files other
-# sites legitimately embed (the share card and the icons).
+# sites legitimately embed (the share cards and the icons).
 map $uri $armillary_resource_policy {
     default same-origin;
     /zh-TW/og-card.png cross-origin;
+    ~^/zh-TW/og/[a-z0-9-]+\.png$ cross-origin;
     /zh-TW/favicon.svg cross-origin;
     /favicon.ico cross-origin;
     /apple-touch-icon.png cross-origin;
@@ -270,6 +275,7 @@ server {
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     add_header Content-Security-Policy "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'self'; require-trusted-types-for 'script'; trusted-types 'none'" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header X-Frame-Options "DENY" always;
     add_header Cache-Control "no-store" always;
     if ($request_method !~ ^(?:GET|HEAD|POST)$) {
         return 405;
@@ -328,6 +334,8 @@ server {
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
     add_header X-Robots-Tag "noindex, nofollow, noarchive" always;  # staging_noindex
     add_header X-Content-Type-Options "nosniff" always;
+    # CSP frame-ancestors 'none' already forbids framing; this is the same for browsers older than CSP 2.
+    add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "no-referrer" always;
     add_header Cross-Origin-Opener-Policy "same-origin" always;
     add_header Cross-Origin-Embedder-Policy "require-corp" always;

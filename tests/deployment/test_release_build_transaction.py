@@ -503,3 +503,19 @@ def test_two_wheels_of_one_locked_entry_do_not_stand_in_for_a_missing_one(tmp_pa
                                  "setuptools-84.0.0-py3-none-any.whl": WHEELS["setuptools-84.0.0-py3-none-any.whl"]})
     with pytest.raises(module.BuildTransactionFailure, match="exactly one wheel per locked entry"):
         module.prepare_wheelhouse(context, "linux/amd64")
+
+
+def test_an_apt_mirror_that_changes_while_it_is_copied_is_refused(tmp_path, monkeypatch):
+    revision = "a" * 40
+    commands = _fake_build(monkeypatch, module, revision=revision, labels={})
+    mirror = tmp_path / "mirror"
+    mirror.mkdir()
+    (mirror / "MANIFEST.json").write_text("{}")
+    digests = iter(("1" * 64, "2" * 64))  # the recorded manifest, then the copy's
+    monkeypatch.setattr(module, "manifest_digest", lambda _path: next(digests))
+    with pytest.raises(module.BuildTransactionFailure, match="apt mirror changed while it was copied"):
+        module.build_image(
+            source_root=tmp_path / "source", image="fixture:latest", platform="linux/amd64",
+            purpose="diagnostic", publication_receipt=None, evidence_dir=tmp_path / "evidence",
+            require_clean=False, apt_mirror=mirror)
+    assert not any(command[:3] == ["docker", "buildx", "build"] for command, _cwd in commands)

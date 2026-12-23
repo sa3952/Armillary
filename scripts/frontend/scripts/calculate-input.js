@@ -549,6 +549,7 @@ function noteFormChanged(target) {
   }
   refreshResultBinding();
   refreshTimeCheckBinding();
+  refreshSettingChips();
 }
 
 form.addEventListener("change", (event) => {

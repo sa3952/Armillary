@@ -1,0 +1,154 @@
+{
+  "cards": {
+    "antiscia": {
+      "png_sha256": "a9840609c166e59ac30a3371089cb70f291379745a8f333a9ba2be24c42414d0",
+      "source_html_sha256": "4b7a09f7b7bb2097682b5563507fba62ef85fd3f4ba73a32f2f8997472905632"
+    },
+    "approximate-birth-hour": {
+      "png_sha256": "0aa40650865b5765a4258ce130c80e084db5f95d4bfee3f9911ce1fddee0e51b",
+      "source_html_sha256": "5847706cb8875537ca17b326b994ce604bc2bfb675aea16b08dbf8fbb1079772"
+    },
+    "ascendant-coordinates": {
+      "png_sha256": "9fd28b7ff3683c49a1889fbc521c14ca443bc46426b52dab285e8b11bd8b0916",
+      "source_html_sha256": "43e25b5801d475fb43ab209ae21c016f272e42373d525d8f28fd802e07295fda"
+    },
+    "birth-time-sensitivity": {
+      "png_sha256": "ef114692841dc4db689d77407eb4bb7fbed23980370f3a82097309ed2abdb46c",
+      "source_html_sha256": "e4938fcd87229e24a9011a35121fc1fed69f41ccf998c8390a4fc5c93d2218ac"
+    },
+    "black-moon-lilith-mean-true-natural": {
+      "png_sha256": "6e5a55771ab24049d35ea528003a900abfb6f1117130d7c336659e896c1058e7",
+      "source_html_sha256": "e688100c212809eacc38e6cf47b0640ff6f6c4e6e2030d33d2e2c8ba46af44d0"
+    },
+    "chart-calculation-accuracy": {
+      "png_sha256": "0ea570acd6298072c0e36cd523514a6cafb8cbf2008ff035c3bd436b60e6cb44",
+      "source_html_sha256": "baa4073bdfdbc32ae8cd9ea96ab29163468676c2b5db99c1b89547a09dabb4bc"
+    },
+    "chart-settings-reconcile": {
+      "png_sha256": "12ef2f9dc490b8c9286dc55e6c577b805b5e9f0a1cfe76f28b6409c9c5c5b89d",
+      "source_html_sha256": "e0fbb1e98e293fd99c9c0c042c5c98b6e174aeddda02174e3d3b9e50a3271620"
+    },
+    "choose-astrology-chart-calculator": {
+      "png_sha256": "fc75fb5e7ef74d85e46fc3137ec9d8912385b8bc2ae76fc8385a548340c1c2d6",
+      "source_html_sha256": "6cb1ecd1f2b089310b60f28759a382b64577f987dc45e2d450e56b324dc0d090"
+    },
+    "combustion-under-beams-cazimi": {
+      "png_sha256": "71a7295839778d31f3038b51da5a2ba2beb0193e87e379bf5d1989e991d42199",
+      "source_html_sha256": "0c47795f6dc77ff2876bfd794c6bf0c5f223c2b86bb56f4e5bd20f234da846aa"
+    },
+    "day-or-night-chart": {
+      "png_sha256": "a2a5dfbdd9385c045c73c4a4c168c05e440b6ff6743a3737cba22b1c5aaf2072",
+      "source_html_sha256": "636ae57b0d609a77f9b49f8bf47549de4d5abfb936e2aef00c2dccac1e67c79b"
+    },
+    "dodecatemoria": {
+      "png_sha256": "85bfd75001bc75c6478b245aeb70303df20153ef864c4daaaeab1f901307fc29",
+      "source_html_sha256": "41205c1760607826192cf7fb2c2a182b8c85ad739fb5cfb4f19ba10157741641"
+    },
+    "firdaria-night-node-order": {
+      "png_sha256": "1c4b5f2d33c64cc113f5358f153951b6eb13052718aa60a3f693687abce9c29d",
+      "source_html_sha256": "bc6824f135341b806ae843cb1bdc2ebf62cddd74f1f890668b8cb3f6cdbe1957"
+    },
+    "four-bounds-tables": {
+      "png_sha256": "e5f8bd1de3746b577719a72476d90176433c9f4e746f64c3487b36132a397215",
+      "source_html_sha256": "55ccbf01a221c400b9ed947ae486a047d43e43ad6e713acfdfa154c0c38725f0"
+    },
+    "geocentric-vs-topocentric-moon": {
+      "png_sha256": "13f27fb99eeb1688e4cc0d0b621639dc40cc6d954d6cb649fa793f6ad9ee7545",
+      "source_html_sha256": "f0918084a6640c83e58f536e952b2b17359e2f61eafd2ed6d5543460ff770965"
+    },
+    "hong-kong-birth-time": {
+      "png_sha256": "9652f46458c3da9a78d6966ca221e4138adc22ed53395994b5bb11d2b8d2807d",
+      "source_html_sha256": "86a31b5528efc3cc4f0f9033fd6a6c9f4b1a29f29ecddae9902bfa2c72c33dda"
+    },
+    "house-systems-explained": {
+      "png_sha256": "4801016136f35cd8378da0e57743032fadaa590d6143ad0aece6b353e24b2800",
+      "source_html_sha256": "3374a2684f0a0a7fdb00de9dcecf26466318df0f6d1330ce3de6ef1e8cc5f99c"
+    },
+    "lot-of-fortune-formula": {
+      "png_sha256": "113a06bf7e36d9f9a47a0dc58921feb367d7dbb7030d0141eb46fdee02946aed",
+      "source_html_sha256": "94d4d7d2ada3daec0e972634ccd03c5079647c11e1087f7a6e2aa3962e6f42d4"
+    },
+    "lunar-mansions": {
+      "png_sha256": "e5c445f5c9888f2389f0e70e237931ad321e91be5d07588ac33613cbc65f676c",
+      "source_html_sha256": "2afd0d84ba5fda2324e4ce5b91703c1c5a2863bcb103b6ee0e7cc689f97099ca"
+    },
+    "macau-birth-time": {
+      "png_sha256": "c196fb7cc00f017058c06f82e81f90854e48f5d6c52ad29e9a64c46063728dfb",
+      "source_html_sha256": "009e42288dbb611beb0e5ac8cc9f797ef969a5f2a7b6273cc0a88ba411813865"
+    },
+    "mean-vs-osculating-node": {
+      "png_sha256": "1c411b221f859b9933f4ea11779d2ccb309cd2deaf7ce7a08efc61e0d57c0323",
+      "source_html_sha256": "3eb56018c82e73b0100c160dc902815ca2640f9821f514959d0347e33f01a18e"
+    },
+    "mercury-retrograde-2026": {
+      "png_sha256": "fd94c8a21f8dd15732705f976e13e22960cd5bd32af9942bc70499ffce6c9fb8",
+      "source_html_sha256": "38e9b57b95cca7a415cbaf9b1513041bb1d020ee9ff32973504c888ac3baa3c1"
+    },
+    "mercury-station-direct-2026": {
+      "png_sha256": "d016baa002560e60ea75f55e6471d0e24fccb72a1a8d97fce055f6564adfdd91",
+      "source_html_sha256": "ddab4823e26beae7413a84a23b5fd4ec2740f8e50894d07129a963f411eee0ae"
+    },
+    "planetary-hours": {
+      "png_sha256": "3784dacc2826f3aba17fe2162b9098c30cac243750ea4a233eeed01252e28899",
+      "source_html_sha256": "201697e40e232f2b864e007813cb80883aa1f02b1c28322e4450e6589dc39276"
+    },
+    "prenatal-syzygy": {
+      "png_sha256": "2cae61c3fdbf35a1a36001443b80652308c70efbeb581910ac778224833b5acb",
+      "source_html_sha256": "56191a0ab57f7b18e024a82bf965f3d91ae4ef107a67c03a22c4e559671800d4"
+    },
+    "profection-year-count": {
+      "png_sha256": "c9ac20d2acfb58a668956f0362e91c2512ece42b5863927c5c607375e5875978",
+      "source_html_sha256": "e679b9ad37e68fd115f50fe1bb705ef372255e756c15807d70d16535bd105622"
+    },
+    "rising-sign-tables": {
+      "png_sha256": "8237fe9e47e7d1707c64e09f0d04efd11e66b5573db54d0057c719e4af81c382",
+      "source_html_sha256": "340e9f86bbe777995877dbdbd25c6e0c9d2dfce852c4b0cae1c43227195632c0"
+    },
+    "taiwan-era-years-birth-time": {
+      "png_sha256": "82cbbfe2691ee422ca1c2a95af9ac3070716c6f1859f1e93ab936661a54dde2a",
+      "source_html_sha256": "d0138a4205525d9a93a855558d4a425862a742b01ea9a06afaaa7cb2b6446bfc"
+    },
+    "taiwan-time-zone-history": {
+      "png_sha256": "e159f4806fbdfe481b44daf9fd57c84ad62bf7b900e8eb4f79780468abad7c35",
+      "source_html_sha256": "a0fefb22038a5eddef684dd5515413de5633286206824f01647c790cbea2396b"
+    },
+    "time-lord-reference-cases": {
+      "png_sha256": "56180fe50cbaa4ca112ae33d20b6c2ce9b1499a53a9daa700f233d61ce7570fb",
+      "source_html_sha256": "3c014e13f898fa6f18cc11dacc903f159163dc1c72be216f27bee75089845b88"
+    },
+    "time-lords-introduction": {
+      "png_sha256": "c7fa8bdca82a2d14e8888ff91195babdbf3f36322720032c9eb1620002406cc1",
+      "source_html_sha256": "ec35dfd298917d9d29ab77c7eaf8b263d34e8022bf13ed24d6431a24443cf225"
+    },
+    "triplicity-rulers": {
+      "png_sha256": "a551ec95c09d38723b74d8ce52ebb446539c4e569985607bfb1eae5bafd47195",
+      "source_html_sha256": "b25ae13895c7cac5b67cf5e0ce95a3c001e33a01171e43264c67ca1d47119749"
+    },
+    "tropical-vs-sidereal-zodiac": {
+      "png_sha256": "cc9839aab13dc813ab5e321ea71876d50c7a60d597ce4fed21d1f58ffceecf2c",
+      "source_html_sha256": "a809e483cf25b7c490936aacc787806c7469a1f744ba89b9bb62e2fa50e08f9f"
+    },
+    "true-solar-time": {
+      "png_sha256": "e51543e61af5117305f2f58e03a1f7fa9559b76bd50bc19e0d2b545d86481246",
+      "source_html_sha256": "d901e78133a588849e72b4546e5fb0092aa52b9207a197cc00c15fc7511c5f88"
+    },
+    "unknown-birth-time": {
+      "png_sha256": "0c068fc37447e6c8d843548e57770e33966f13faaf9c010df1e12e2cd63ea18c",
+      "source_html_sha256": "f9b31158888b7d23dd810d28ed1e46222d9ace103e18e13f6588174c27bcff98"
+    },
+    "verify-chart-calculation": {
+      "png_sha256": "93fd5bd7a0a7684bf0411abb579c51bf3e207d3991320352a40eba9060097d87",
+      "source_html_sha256": "e72988555b01c9fcff409edbd08559fd2a466e2f5cec04113e937b114300ec4b"
+    },
+    "whole-sign-vs-placidus": {
+      "png_sha256": "2b354728e5de345c40bb89d930837802ed5db9dbb6a17dccbf36fbaba1cd1cbc",
+      "source_html_sha256": "0cc20e6fad36ca28a6fe85f349aa1f2965f8ecdebf4827120f59667cb73e3c8c"
+    }
+  },
+  "directory": "zh-TW/og",
+  "height": 630,
+  "renderer": "chromium 159.0.8154.6 darwin",
+  "renderer_script_sha256": "1700c86a5df9f0d00ec3da0d32a5e29570da37fa9f74d2b9a19a0442980f5e40",
+  "schema_version": 1,
+  "width": 1200
+}

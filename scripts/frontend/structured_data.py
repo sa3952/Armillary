@@ -143,8 +143,8 @@ def glossary_entries(body: str) -> list[dict]:
     return entries
 
 class _FaqEntries(HTMLParser):
-    """A page's questions and answers: a `details` in `section.calc-faq` or a `details.tr-faq`, or an article's `h3`
-    after the `h2#faq` heading (the paragraphs up to the next `h3`, `h2`, `aside` or section edge are the answer)."""
+    """A page's questions and answers: a `details` in `section.calc-faq` or the reports page's `section.rp-sec#faq`, a
+    `details.tr-faq` or a time-lord landing page's `details.lp-faq-q`, or an article's `h3` after the `h2#faq` heading (the paragraphs up to the next `h3`, `h2`, `aside` or section edge are the answer)."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -166,9 +166,9 @@ class _FaqEntries(HTMLParser):
         classes = (attributes.get("class") or "").split()
         if tag == "section":
             self._in_article = False
-            if self._calc_depth or "calc-faq" in classes:
+            if self._calc_depth or "calc-faq" in classes or ("rp-sec" in classes and attributes.get("id") == "faq"):
                 self._calc_depth += 1
-        elif tag == "details" and (self._calc_depth or "tr-faq" in classes):
+        elif tag == "details" and (self._calc_depth or "tr-faq" in classes or "lp-faq-q" in classes):
             self._in_details = True
         elif tag == "summary" and self._in_details:
             self._start("question")
@@ -433,7 +433,7 @@ def _json_ld(item: dict, origin: str, headline: str | None = None,
             "isPartOf": {"@id": origin + BLOG_SURFACE + "#webpage"}, "publisher": {"@id": origin + ORGANIZATION_ID},
             "author": {"@id": origin + AUTHOR_ID}}
         post["isAccessibleForFree"] = True
-        image = build_pages.og_image_url(origin)
+        image = build_pages.og_image_url(origin, build_pages.og_image_of(item, headline)[0])
         if image is not None:
             post["image"] = image
         if body is not None:

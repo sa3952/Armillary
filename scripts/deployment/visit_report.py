@@ -16,8 +16,12 @@ scripts.deployment.visit_report`.  `--chart-load` instead prints, per UTC
 hour, the chart requests, how many the service refused with 503 and how many
 took a second or more, from the request events (journal JSON only: the event
 carries no time of its own) and the per-second admission refusal totals (busy
-refusals are written only there).  A line it cannot read stops it: a smaller
-number would look like a quieter day.
+refusals are written only there).  `--latency` prints, per route, the request
+count and the duration bucket holding the 50th, 90th and 99th percentile.  The
+events record only whole-second buckets (under 1 s, 1 to 9 s, 10 s or more), so
+these are bucket bounds, not milliseconds; a local benchmark run on the
+operator's machine gives the millisecond figures.  A line it
+cannot read stops it: a smaller number would look like a quieter day.
 """
 
 from __future__ import annotations
@@ -45,6 +49,9 @@ HOUR = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}")
 SECOND = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}")
 CHART_ROUTES = frozenset({"/api/chart", "/api/chart/annual"})
 SLOW_BUCKETS = frozenset({"1_to_9s", "gte_10s"})
+# The event's duration buckets, fastest first (backend/app/privacy_logging.py _DURATION_BUCKETS).
+DURATION_ORDER = ("lt_1s", "1_to_9s", "gte_10s")
+PERCENTILES = (50, 90, 99)
 
 
 class ReportError(ValueError):
@@ -186,6 +193,41 @@ def chart_load(stream: TextIO) -> dict[str, dict[str, int]]:
     return dict(sorted(hours.items()))
 
 
+def bucket_percentile(counts: dict[str, int], percentile: float) -> str:
+    """The bucket holding the nearest-rank percentile of the counted durations."""
+    total = sum(counts.get(bucket, 0) for bucket in DURATION_ORDER)
+    if total <= 0: raise ReportError("no duration to rank")
+    rank = max(1, -(-total * percentile // 100))   # ceil without float error
+    seen = 0
+    for bucket in DURATION_ORDER:
+        seen += counts.get(bucket, 0)
+        if seen >= rank: return bucket
+    raise AssertionError("unreachable")
+
+
+def latency(stream: TextIO) -> dict[str, dict[str, int]]:
+    """{route: {duration bucket: requests}} from the request events; `invalid` durations are not ranked."""
+    routes: dict[str, dict[str, int]] = {}
+    for message, _stamp in _entries(stream):
+        event = _payload(message, EVENT_MARKER)
+        if event is None: continue
+        route, bucket = event.get("route"), event.get("duration_bucket")
+        if not isinstance(route, str) or not isinstance(bucket, str):
+            raise ReportError(f"PRIVACY_EVENT line is not the event's shape: {message[:120]!r}")
+        if bucket not in DURATION_ORDER: continue
+        counts = routes.setdefault(route, dict.fromkeys(DURATION_ORDER, 0))
+        counts[bucket] += 1
+    if not routes: raise ReportError("no request event in the input")
+    return dict(sorted(routes.items()))
+
+
+def print_latency(routes: dict[str, dict[str, int]], out: TextIO) -> None:
+    out.write("路由	請求數	" + "\t".join(f"p{p}" for p in PERCENTILES) + "\t" + "\t".join(DURATION_ORDER) + "\n")
+    for route, counts in routes.items():
+        ranks = "\t".join(bucket_percentile(counts, p) for p in PERCENTILES)
+        out.write(f"{route}\t{sum(counts.values())}\t{ranks}\t" + "\t".join(str(counts[b]) for b in DURATION_ORDER) + "\n")
+
+
 def print_daily(days: dict[str, tuple[int, int]], out: TextIO) -> None:
     out.write("日期\t瀏覽數\t今日訪客數\n")
     for day, (views, visitors) in days.items():
@@ -203,6 +245,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--chart-load", action="store_true",
                         help="per UTC hour: chart requests, 503 refusals and answers of a second or more")
+    parser.add_argument("--latency", action="store_true",
+                        help="per route: requests and the duration bucket of p50, p90 and p99 (bucket bounds only)")
     parser.add_argument("--archive", type=Path, metavar="FILE",
                         help="add each whole Taiwan day the journal holds to FILE (journal JSON only); never rewrites a day")
     arguments = parser.parse_args(argv)
@@ -210,6 +254,8 @@ def main(argv: list[str] | None = None) -> int:
         if arguments.archive is not None:
             added = archive(sys.stdin, arguments.archive, datetime.now(timezone.utc))
             print(f"[visit archive] added {', '.join(added) if added else 'nothing'}")
+        elif arguments.latency:
+            print_latency(latency(sys.stdin), sys.stdout)
         elif arguments.chart_load:
             print_load(chart_load(sys.stdin), sys.stdout)
         else:

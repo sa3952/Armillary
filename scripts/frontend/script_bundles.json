@@ -7,6 +7,7 @@
     "calculate-sections.js",
     "calculate-tables.js",
     "calculate-export.js",
+    "calculate-workbench.js",
     "calculate.js"
   ],
   "view-model.js": [

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alois Treindl <alois@astro.ch>
+Date: Mon, 16 Nov 2026 16:39:40 +0100
+Subject: [PATCH 5/7] sweph.c: get_new_segment(): position at the last date of
+ a file
+
+At tjd == tfend (allowed by the range check) the segment index was
+iseg == nndx, i.e. the index entry after the last segment, and the
+coefficients were garbage: an asteroid file evaluated exactly at its upper
+limit gave e.g. r = 38 au instead of 3.5 au (10 Hygiea, 3701, 887103,
+136199 Eris). Now the last segment is used, which ends at tfend.
+Planet files were not affected (file switching at the boundaries).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01A4rfPv4EerAaiTa8rmW8EE
+(cherry picked from commit 43c9fe54fc1255a6a83dcb5f4364218ab4034e39)
+---
+ sweph.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/libswe/sweph.c b/libswe/sweph.c
+index 8e22a7c..f8a7bd3 100644
+--- a/libswe/sweph.c
++++ b/libswe/sweph.c
+@@ -4382,6 +4382,12 @@ static int get_new_segment(double tjd, int ipli, int ifno, char *serr)
+   iseg = (int32) ((tjd - pdp->tfstart) / pdp->dseg);
+   /*if (tjd - pdp->tfstart < 0)
+       return(NOT_AVAILABLE);*/
++  /* tjd == tfend passes the range check, but gives iseg == nndx, i.e. the
++   * index entry after the last segment, and garbage coefficients (an
++   * asteroid file at its upper limit gave r = 38 au instead of 3.5 au).
++   * Use the last segment, which ends at tfend. (fixed 2026-11-16) */
++  if (iseg >= pdp->nndx && pdp->nndx > 0)
++    iseg = pdp->nndx - 1;
+   pdp->tseg0 = pdp->tfstart + iseg * pdp->dseg;
+   pdp->tseg1 = pdp->tseg0 + pdp->dseg;
+   /* get file position of coefficients from file */

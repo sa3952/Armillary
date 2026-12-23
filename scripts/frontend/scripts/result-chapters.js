@@ -26,12 +26,14 @@
     quick: Object.freeze({
       id: "quick", label: "快速看盤",
       // 就是產品預設：不多勾任何一項。
-      options: Object.freeze({}), chapters: Object.freeze(["overview", "positions", "houses_aspects", "receipt"]),
+      options: Object.freeze({}), chapters: Object.freeze(["overview", "positions", "houses_aspects", "timelords", "receipt"]),
       // 位置表在畫面上先只顯示常用的四欄；匯出照舊全欄。
       compactPositions: true,
+      // 時間主星一章先給選定那一年的重點，時間軸與年表收在下面。
+      compactTimelords: true,
       // 星盤圖與三個答案是首屏的第一個東西；導覽收成一行，要看再點開。
       firstTimeOpen: false, exportDetail: "chart_data_only", showSettings: false, openSettings: false,
-      timelordsAfterChart: false }), classical: Object.freeze({ id: "classical", label: "古典完整",
+      timelordsAfterChart: true }), classical: Object.freeze({ id: "classical", label: "古典完整",
       options: Object.freeze({
         body_selection_preset: "classical_seven_v1",
         // 日夜盤與命運點、精神點由同一個選項開啟（後端在算阿拉伯點時判定日夜盤）。
@@ -44,7 +46,7 @@
       chapters: CHAPTER_IDS, compactPositions: false, firstTimeOpen: false, exportDetail: "chart_data_only",
       showSettings: true, openSettings: false, timelordsAfterChart: true }), custom: Object.freeze({ id: "custom",
       label: "自訂", options: Object.freeze({}), chapters: CHAPTER_IDS, compactPositions: false, firstTimeOpen: false,
-      exportDetail: "reproducibility_detail", showSettings: true, openSettings: true, timelordsAfterChart: false,
+      exportDetail: "reproducibility_detail", showSettings: true, openSettings: true, timelordsAfterChart: true,
     }),
   });
 
@@ -79,8 +81,10 @@
     { section: "void_of_course", chapter: "classical", enable: ["include_void_of_course"], folded: true },
     { section: "dignities", chapter: "classical", enable: ["include_domicile_exaltation"] },
     { section: "dignity_domicile_exaltation", chapter: "classical" },
-    { section: "dignity_bounds", chapter: "classical" }, { section: "dignity_face_decan", chapter: "classical" },
-    { section: "dignity_triplicity", chapter: "classical" }, { section: "dignity_peregrine", chapter: "classical" },
+    { section: "dignity_bounds", chapter: "classical", folded: true },
+    { section: "dignity_face_decan", chapter: "classical", folded: true },
+    { section: "dignity_triplicity", chapter: "classical", folded: true },
+    { section: "dignity_peregrine", chapter: "classical", folded: true },
     { section: "solar_phase", chapter: "classical", enable: ["include_solar_phase"], folded: true },
     { section: "motion_states", chapter: "classical", enable: ["include_motion_states"] },
     { section: "classical_classifications", chapter: "classical", enable: ["include_classical_classifications"], folded: true },

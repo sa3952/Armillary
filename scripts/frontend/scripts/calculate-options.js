@@ -50,12 +50,16 @@ const warningsHost = el("warnings");
 const warningsFold = el("warnings-fold");
 const samplingCalloutHost = el("sampling-callout");
 const birthTimeNoticeHost = el("birth-time-notice");
-// 速覽排在警告之後、匯出工具列之前（#result-lead 的第一個子元素）：算完不必捲過工具列就看得到。
-// 窄螢幕依序上下排，桌機由 calculate.css 排成左圖右速覽。
+// 速覽在結果最上方那一列（#result-facts），接在出生時刻之後：每一章都看得到。
 const SUMMARY_SECTION_ID = "summary";
 const summaryHost = make("div", "chart-summary");
 summaryHost.hidden = true;
-el("result-lead").prepend(summaryHost);
+el("time-brief").after(summaryHost);
+// 一句話結論：結果最前面一行，照速覽表與日夜盤表的原字組成，不另算、不解讀。
+const conclusionHost = make("p", "result-conclusion");
+conclusionHost.id = "result-conclusion";
+conclusionHost.hidden = true;
+el("result-mode").after(conclusionHost);
 const chartWheelHost = el("chart-wheel-host");
 // 「時間轉換」在畫面上拆成兩處：結果標題下一行重點，完整表格收在結果最後的 <details>。
 // 匯出不受影響：匯出讀 canonical document 的區段順序，這裡只決定畫面上的位置。
@@ -65,7 +69,7 @@ const submitButton = el("submit-button");
 const cancelButton = el("cancel-button");
 const bootstrapStatus = el("bootstrap-status");
 // 只在畫結果時才用得到的 script 不在開機時載入。星盤圖一族（chart-*.js）與 view-model.js（回應 → sections → view tree）
-// 第一次與表單互動時開始抓，送出時與計算請求一起等，兩者都到了才畫。時間主星一區（timelords-model.js、timelords.js）等
+// 第一次與表單互動時開始抓，送出時與計算請求一起等，兩者都到了才畫。時間主星一區（timelords-model.js、timelords-timemap.js、timelords.js）等
 // 第一份結果畫出時才抓。網址（含內容版本）由 build_pages 寫在本 script 的 data-* 上。用 import() 而不是插入 <script>：
 // 同源模組符合 script-src 'self'，也不經過 script.src 這個 Trusted Types 的注入點。
 const lazySource = document.querySelector("script[data-view-model]");
@@ -94,25 +98,27 @@ function lazyScripts(parts) {
     return load;
   };
 }
-const loadResultScripts = lazyScripts([
+// 兩組延後載入的 script 與載入順序只寫在這裡：每一個都排在它讀的全域之後（frontend/tests/module_graph.test.cjs 核對）。
+const RESULT_SCRIPTS = [
   ["chartGlyphs", "ArmillaryChartGlyphs"], ["chartWheelAspects", "ChartWheelAspects"],
   ["chartWheelModel", "ChartWheelModel"], ["chartSquare", "ChartSquare"], ["chartWheel", "ChartWheel"], ["viewModel", "ChartViewModel"],
-]);
-const loadTimelords = lazyScripts([["timelordsModel", "ArmillaryTimelordsModel"], ["timelords", "ArmillaryTimelords"]]);
+];
+const TIMELORD_SCRIPTS = [["timelordsModel", "ArmillaryTimelordsModel"], ["timelordsTimemap", "ArmillaryTimeMap"], ["timelords", "ArmillaryTimelords"]];
+const loadResultScripts = lazyScripts(RESULT_SCRIPTS);
+const loadTimelords = lazyScripts(TIMELORD_SCRIPTS);
 form.addEventListener("focusin", () => { loadResultScripts().catch(() => {}); }, { once: true });
 // 頁面載完、主執行緒閒下來時先把延後的 script 抓進快取（modulepreload 只抓取與編譯，不執行）：送出時 import() 直接取用，
 // 結果不必等 API 回來後再下載。執行仍在需要時才發生。
 function preloadLazyScripts() {
   if (!lazySource) return;
-  ["chartGlyphs", "chartWheelAspects", "chartWheelModel", "chartSquare", "chartWheel", "viewModel", "timelordsModel", "timelords"]
-    .forEach((key) => {
-      const url = lazySource.dataset[key];
-      if (!url) return;
-      const link = document.createElement("link");
-      link.rel = "modulepreload";
-      link.href = url;
-      document.head.appendChild(link);
-    });
+  [...RESULT_SCRIPTS, ...TIMELORD_SCRIPTS].forEach(([key]) => {
+    const url = lazySource.dataset[key];
+    if (!url) return;
+    const link = document.createElement("link");
+    link.rel = "modulepreload";
+    link.href = url;
+    document.head.appendChild(link);
+  });
 }
 const whenIdle = (callback) => (window.requestIdleCallback ? window.requestIdleCallback(callback, { timeout: 3000 }) : window.setTimeout(callback, 1));
 if (document.readyState === "complete") whenIdle(preloadLazyScripts);
@@ -158,12 +164,14 @@ const pageState = {
   positionHouses: new Map(), positionsFull: null,
   // 使用者在圖的工具列上換圓盤／方盤時記下來，重新計算後沿用；按「清除本頁敏感資料」時回到圓盤。
   chartStyle: "wheel",
+  density: "standard",  // 表格的疏密，標準或緊湊；與圓盤／方盤一樣只在這一頁
   // 結果與表單的綁定：畫面上的結果只對它送出當下的輸入成立。表單任何一處改動後，結果標為 stale、複製與下載停用；改回原
   // 值則綁定又成立。飛行中改動也一樣：回來的結果在渲染那一刻就會被比對。
   boundInputSignature: null,  // null = 畫面上沒有結果
   currentViewTree: null,  // 畫面上那棵 view tree；清除結果時一併放掉
   // 這一份結果是用哪一種模式算的（章節欄、位置表的預設欄數、算完要不要接著排時間主星都看它）。
   resultMode: null, spyFrame: 0,
+  recomputing: false,  // 「計算設定」改了、正要或正在原地重算
   // 「加算」：按下時記下要打開的選項；送出時移到 resultFocusOptions（只屬於那一次送出），結果到了
   // 由 revealResults 把焦點與捲動交給新加的那一區的標題，不回到頁首。
   addRequested: null, resultFocusOptions: null, pendingPrintMode: null, restorePrintExpansion: null, printView: null,
@@ -426,7 +434,7 @@ el("reset-options").addEventListener("click", () => {
 });
 
 // 模式只是一組預先勾好的選項（result-chapters.js 的 MODES），換模式＝把選項換成那一組：快速看盤就是產品預設，表單只留出
-// 生資料與一行「這次會算什麼」；古典完整另有第一層的勾選、三個流派選單與「算完接著排時間主星」；自訂把計算口徑與進階選
+// 生資料與一行「這次會算什麼」；古典完整另有第一層的勾選與三個流派選單；三種模式都預設算完接著排時間主星，取消勾選後換模式不改回；自訂把計算口徑與進階選
 // 項全部攤開，匯出預設帶驗算資料。送出的仍是同一份選項，收據照舊列出實際生效的每一項。模式不寫任何儲存，站內連結帶的
 // mode 只在載入時讀一次（linkedMode）。
 
@@ -527,7 +535,6 @@ function applyMode(id) {
   el("advanced").open = mode.openSettings;
   el("plan-classical").hidden = mode.id !== "classical";
   el("plan-house-switch").hidden = mode.id !== "quick";
-  el("plan-timelords").checked = mode.timelordsAfterChart;
   // 「附驗算資料」是匯出選單裡的一個勾選框；模式只決定它的預設。
   const verify = el("export-verify");
   const wantVerify = mode.exportDetail === "reproducibility_detail";

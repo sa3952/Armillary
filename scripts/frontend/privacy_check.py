@@ -45,22 +45,23 @@ SCRIPT_ROLES = {
     "chart-square.js": "把同一份位置依宮位排成方盤（方形的星盤），在你的瀏覽器裡計算版面",
     "chart-wheel.js": "畫出星盤圖、放大檢視與 SVG／PNG 下載，在你的瀏覽器裡產生",
     "timelords-model.js": "把年度回應整理成時間主星的時間軸、年表、行事曆檔與時間主星表，在你的瀏覽器裡計算版面",
+    "timelords-timemap.js": "畫出時間主星的時間軸與期間樹；你選的那一天只留在頁面上，不寫網址、不送出",
     "timelords.js": (
-        "畫出時間主星一區；按「排出時間主星」，或在「古典完整」模式勾著接著排出時算完星盤，才送出年度請求"
+        "畫出時間主星一區；算完星盤接著送出年度請求（「快速看盤」「古典完整」「自訂」都預設勾著），或按「排出時間主星」時送出"
     ),
     "result-chapters.js": "三種模式各預先勾哪些選項、結果的每一區放在哪一章",
     "glossary.js": "名詞解釋的詞條與抽屜，不送出任何請求",
     "calculate.js": "頁面本身的程式：收表單、送出請求、畫出結果",
-    "view-model.js": "把回應整理成畫面；第一次按「計算」時才載入",
+    "view-model.js": "把回應整理成畫面",
     "visit-count.js": "網站的瀏覽數與每日訪客數計數：送出兩個沒有內容的請求，伺服器只把計數器加一",
 }
 
-# When the browser fetches each script calculate.js imports later.  A deferred script without a line here fails the
-# build.
-MODULE_WHEN = {"chart-glyphs.js": "第一次操作表單時預先載入", "chart-wheel-aspects.js": "第一次操作表單時預先載入",
-    "chart-wheel-model.js": "第一次操作表單時預先載入", "chart-square.js": "第一次操作表單時預先載入",
-    "chart-wheel.js": "第一次操作表單時預先載入", "view-model.js": "第一次操作表單時預先載入",
-    "timelords-model.js": "第一份結果畫出時", "timelords.js": "第一份結果畫出時"}
+# When the browser fetches each script calculate.js imports later: all of them once the page is idle
+# (`preloadLazyScripts`; frontend/tests/e2e/first-interaction.spec.cjs counts them).  A deferred script without a line
+# here fails the build.
+MODULE_WHEN = dict.fromkeys((
+    "chart-glyphs.js", "chart-wheel-aspects.js", "chart-wheel-model.js", "chart-square.js", "chart-wheel.js",
+    "view-model.js", "timelords-model.js", "timelords-timemap.js", "timelords.js"), "頁面載完、瀏覽器閒下來時預先載入")
 
 # The calculator's own API calls (frontend/zh-TW/calculate.js `postJson`): method, address, whether every calculation
 # makes it, when it is sent and what it carries.
@@ -100,9 +101,9 @@ API_CALLS = (
 GATED_API_CALLS = (
     ApiCall(
         "POST", "/api/chart/annual?projection=page", False,
-        "按「排出時間主星」，或在「古典完整」模式勾著「算完星盤後，接著排出時間主星」時算完星盤；"
+        "算完星盤，而「算完星盤後，接著排出時間主星」勾著（「快速看盤」「古典完整」「自訂」都預設勾著），或按「排出時間主星」；"
         "之後每換到一個還沒取過月小限的年度，就再取那一年的月小限（同一個請求也帶回那一年"
-        "所在大期的第二層）；捲到另一個大期或打開另一段十年時，再取那一段的第二層（黃道釋放的小期、十年期的第二層）",
+        "所在大期的第二層）；捲到另一個大期、打開另一段十年或按「載入這一段」時，再取那一段的第二層（黃道釋放的小期、十年期的第二層）",
         "與「計算」相同的出生資料，加上要查的年份、技法與十年期的起點；選填太陽回歸盤的另一個地點時，"
         "也會送出該地點的緯度與經度。回應是一生的分期與那一年"
         "由哪顆行星或哪個星座輪值（小限、月小限、法達、黃道釋放、十年期）與計算卷宗",

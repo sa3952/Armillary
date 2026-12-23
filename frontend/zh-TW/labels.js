@@ -7,6 +7,6 @@ function keyForName(table,name){const found=Object.entries(table).find(([,backen
 const houseSystemCodeForName=(name)=>keyForName(VOCABULARIES.house_system_backend_name,name);function houseSystemText(givenCode,name){const code=givenCode||houseSystemCodeForName(name);if(!code)return name||null;const zh=label("house_system",code);return name&&name!==zh?`${zh}（${name}）`:zh;}
 function timezoneText(name){const place=ownLabel(VOCABULARIES.timezone_place,name);return place?`${place}（${name}）`:name;}
 function regionName(code){if(typeof code!=="string"||!code)return null;try{const names=new Intl.DisplayNames(["zh-TW"],{type:"region",style:"short",fallback:"none"});return names.of(code)||code;}catch(_error){return code;}}
-const SIGNED_NUMBER=/^-(?=\d+(?:\.\d+)?(?:°\d+′\d+(?:\.\d+)?″)?$)/;function displayNumber(text){return typeof text==="string"?text.replace(SIGNED_NUMBER,"\u2212"):text;}
+const SIGNED_NUMBER=/^-(?=\d+(?:\.\d+)?(?:°(?:\d+′\d+(?:\.\d+)?″)?)?$)/;function displayNumber(text){return typeof text==="string"?text.replace(SIGNED_NUMBER,"\u2212"):text;}
 const PLACE_ZONE_REASON_ZH=Object.freeze({catalogue_zone:"地名目錄的時區",override:"這個日期服務推定使用另一個時區",alternative_chosen:"請求選了這個日期可用的替代時區",});function placeZoneRows(policy){if(!policy)return[];return[["請求的時區",policy.requested_zone],["套用的時區",policy.applied_zone],["時區套用原因",closedLabel(policy.reason,PLACE_ZONE_REASON_ZH,"時區套用原因")],];}
 return Object.freeze({VOCABULARIES,ROLES,label,ownLabel,closedLabel,sourceLine,houseSystemCodeForName,houseSystemText,timezoneText,regionName,displayNumber,placeZoneRows,});});

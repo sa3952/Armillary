@@ -1,8 +1,12 @@
 """Verify both bundled immutable datasets, then become the given command.
 
 The place catalog is opened with immutable=1 at runtime, which instructs SQLite
-to trust the file, so its integrity gate is not optional.  The image carries no
-catalogue producer; producer freshness is bound in the repository.
+to trust the file, so its integrity gate is not optional.  The image build runs
+that gate in full (SQLite integrity_check and the row read-back) and fails on
+any error; here only size and SHA-256 are compared with the manifest pinned in
+the same read-only image, which proves the bytes are the ones the build checked.
+The image carries no catalogue producer; producer freshness is bound in the
+repository.
 """
 
 import os
@@ -11,7 +15,7 @@ import sys
 
 CHECKS = (
     ("/app/scripts/verification/verify_ephemeris_integrity.py", "--check"),
-    ("/app/scripts/verification/verify_place_catalog.py", "--check", "--installed-image"),
+    ("/app/scripts/verification/verify_place_catalog.py", "--check", "--installed-image", "--identity-only"),
 )
 
 

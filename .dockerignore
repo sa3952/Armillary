@@ -32,6 +32,8 @@
 
 # Exact native source archive consumed by the builder.
 !third_party/pyswisseph/pyswisseph-2.10.3.2.tar.gz
+# The upstream Swiss Ephemeris fixes the builder applies to it, and their manifest.
+!third_party/pyswisseph/patches/**
 
 # The hash-checked wheels build_release_image writes into the snapshot.
 !wheelhouse/*.whl

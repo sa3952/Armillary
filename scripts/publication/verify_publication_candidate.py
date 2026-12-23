@@ -90,7 +90,10 @@ SECRET_PATTERNS = {
     "AWS access key": re.compile(rb"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b"),
     "Google API key": re.compile(rb"\bAIza[A-Za-z0-9_-]{35}\b"),
     "Slack token": re.compile(rb"\bxox[baprs]-[A-Za-z0-9-]{20,}\b"),
-    "Stripe live key": re.compile(rb"\bsk_live_[A-Za-z0-9]{20,}\b"),
+    "Stripe live key": re.compile(rb"\b[rs]k_live_[A-Za-z0-9]{20,}\b"),
+    "GitLab token": re.compile(rb"\bglpat-[A-Za-z0-9_-]{20,}"),
+    "Hugging Face token": re.compile(rb"\bhf_[A-Za-z0-9]{30,}\b"),
+    "JSON Web Token": re.compile(rb"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
     "generic API token": re.compile(rb"\bsk-[A-Za-z0-9_-]{20,}\b"),
     # A literal assigned to a password, secret, token or key name: a whole line,
     # as an env file, shell profile or config writes it (`DB_PASSWORD=...`), or
@@ -121,7 +124,10 @@ CREDENTIAL_PATTERN_TEXT = {
     "AWS access key": (b"akia", b"asia"),
     "Google API key": (b"aiza",),
     "Slack token": (b"xox",),
-    "Stripe live key": (b"sk_live_",),
+    "Stripe live key": (b"sk_live_", b"rk_live_"),
+    "GitLab token": (b"glpat-",),
+    "Hugging Face token": (b"hf_",),
+    "JSON Web Token": (b"eyj",),
     "generic API token": (b"sk-",),
     "credential assignment": (
         b"pass" b"word", b"passwd", b"sec" b"ret", b"tok" b"en",

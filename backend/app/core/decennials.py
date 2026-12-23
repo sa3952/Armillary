@@ -3,7 +3,8 @@
 - 起點是具名 profile，由請求選擇、收據照印：
   `firmicus_sect_light_v1`（預設）：日盤太陽、夜盤月亮，無條件（Firmicus II.26）；
   `valens_first_after_asc_v1`：上升點之後黃道順序上的第一顆行星（Valens VI.6 在兩個光體
-  都不好時的起點）；`user_selected_planet_v1`：請求指定七星之一。
+  都不好時的起點；行星黃經恰等於上升點時算距離 0、即為第一顆，這是產品慣例，原文未明說）；
+  `user_selected_planet_v1`：請求指定七星之一。
   Valens 要求光體「狀態好」；這是判斷，不自動化。三個 profile 都不評估光體狀態，回應以
   `start_condition_assessment` 標明這是現代的簡化。
 - 順序：從起點那顆星的本命黃經起，依黃經遞增（跨 0° 回繞）排列七星（Valens VI.6 例、

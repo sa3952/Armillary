@@ -1120,6 +1120,8 @@
       // cw-label-shared 標出，另一點的索引在 labels[].sharedWith。
       { group: "labels", children: items.map((item) => ({
         group: "label", items: sceneOf.get(item), ...(partnerOf.has(item) ? { shared: true } : {}),
+        // 滑過符號時的提示：名稱、星座與度分（與符號對照同字），逆行另註。
+        title: `${item.name}：${SIGN_NAMES[item.sign]} ${item.deg}${item.min}${item.retro ? "，逆行" : ""}`,
       })) },
       { group: "footer", items: foot.items },
     ];

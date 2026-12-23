@@ -9,8 +9,9 @@ the service never tells two visitors apart.
 
 Neither request is logged on its own.  Each worker keeps two integers and
 writes one aggregate line for each clock hour that had any count, at the
-latest FLUSH_INTERVAL_SECONDS after the hour ends (sooner if the next hour's
-first request arrives), or when the worker stops: the hour and the two counts.  No address, user agent, referrer, page or request time is kept.  A day's
+latest FLUSH_INTERVAL_SECONDS after the hour ends, or when the worker stops:
+the hour and the two counts.  A request never causes the line: the journal
+stamps each line, and that stamp would be the request's time.  No address, user agent, referrer, page or request time is kept.  A day's
 figures are the sum of its hours over every worker.
 """
 
@@ -69,6 +70,7 @@ class VisitCounter:
         self._clock = clock
         self._hour = self._hour_of(clock())
         self._counts = {PAGE_VIEW: 0, DAILY_VISITOR: 0}
+        self._finished: list[dict] = []
 
     @staticmethod
     def _hour_of(now: datetime) -> datetime:
@@ -85,29 +87,30 @@ class VisitCounter:
             "daily_visitors": counts[DAILY_VISITOR],
         }
 
+    def _advance(self) -> None:
+        """Set the counted hour aside if it has ended; nothing is written here."""
+
+        hour = self._hour_of(self._clock())
+        if hour != self._hour:
+            line = self._take()
+            self._hour = hour
+            if line is not None:
+                self._finished.append(line)
+
     def count(self, kind: str) -> None:
         if kind not in (PAGE_VIEW, DAILY_VISITOR):
             raise ValueError(kind)
         with self._lock:
-            hour = self._hour_of(self._clock())
-            finished = None
-            if hour != self._hour:
-                finished = self._take()
-                self._hour = hour
+            self._advance()
             self._counts[kind] += 1
-        if finished is not None:
-            self._emit(finished)
 
     def flush_finished(self) -> None:
-        """Write the counted hour if it has ended, without waiting for a request."""
+        """Write every hour that has ended; only the timer and the stop call it."""
 
         with self._lock:
-            hour = self._hour_of(self._clock())
-            if hour == self._hour:
-                return
-            line = self._take()
-            self._hour = hour
-        if line is not None:
+            self._advance()
+            lines, self._finished = self._finished, []
+        for line in lines:
             self._emit(line)
 
     async def flush_finished_periodically(self) -> None:
@@ -118,6 +121,7 @@ class VisitCounter:
     def flush(self) -> None:
         """Write the current hour's counts now (the worker is stopping)."""
 
+        self.flush_finished()
         with self._lock:
             line = self._take()
         if line is not None:

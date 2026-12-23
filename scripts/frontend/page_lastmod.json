@@ -1,140 +1,140 @@
 {
   "pages": {
     "about": {
-      "content_sha256": "d6d5aefbc0b2166ff9516cec5f5f2b0039342e9df468ee3aa34102eb6808365a",
-      "lastmod": "2026-11-16"
+      "content_sha256": "7d610693a57bdd095e10c963c1a9d81dedf1be932b3759a4b6ce453f716bf765",
+      "lastmod": "2026-12-21"
     },
     "accessibility": {
-      "content_sha256": "18b4d3876a7955234315e46994ab23ded44354ce73807ccbd97800af8e1a016f",
-      "lastmod": "2026-10-28"
+      "content_sha256": "d4b4687c37b23723f2a42a86438e703331afd8c2c5b72f57bad01d0c37c3f8c0",
+      "lastmod": "2026-12-15"
     },
     "blog": {
-      "content_sha256": "71b2a657b5c11ca93ab29adb66362bf5df05023d3def78256ed975f68ee0523b",
-      "lastmod": "2026-11-12"
+      "content_sha256": "f5441e644939544fee891435695793d87cb8ea13459a59ed13b8d80b77f7cf9b",
+      "lastmod": "2026-12-15"
     },
     "blog-antiscia": {
       "content_sha256": "7910dca48c550e2d454c1eff3d9b7202fb21f649bb3d6f4621620e7a86d5043d",
       "lastmod": "2026-12-09"
     },
     "blog-approximate-birth-hour": {
-      "content_sha256": "6479ef2e23c85456a25092c281c9faf612789ac8b3815aa9ff2e8ed0e4eecf5d",
-      "lastmod": "2026-12-09"
+      "content_sha256": "dbe4906b6877439000d733da38ec47aee0d60480e50d13cc0072a4a06032ffab",
+      "lastmod": "2026-12-15"
     },
     "blog-ascendant-coordinates": {
-      "content_sha256": "1027f5f11be2ca0c8c6614cdcec2292a5b1600daa30890009dc9bed9a860d5ec",
-      "lastmod": "2026-12-09"
+      "content_sha256": "e24ed0fcdc861e20469d2fbfaa7db0463faa35c74f425fc1126d3d9ccec616c6",
+      "lastmod": "2026-12-15"
     },
     "blog-birth-time-sensitivity": {
-      "content_sha256": "7fb96a20aaa89bd393e8b415e3aed9ffb04ef316f0e2d29b3bf562129ee6285b",
-      "lastmod": "2026-12-09"
+      "content_sha256": "919f918327c143bd90d5685db44fa94645d6d5be484dae8c4b19f219e5e8e8cc",
+      "lastmod": "2026-12-15"
     },
     "blog-black-moon-lilith-mean-true-natural": {
-      "content_sha256": "1076084740c08a116962fef75284daae5f7a22853341ec1b9f6e150985f04612",
-      "lastmod": "2026-12-09"
+      "content_sha256": "44fc70f5794787176631240a7f7f5efebe166afd479c472e4621ec261089a8a6",
+      "lastmod": "2026-12-15"
     },
     "blog-chart-calculation-accuracy": {
-      "content_sha256": "0bab06dfbb3b8c3f44bf34eaf8b03e8c955431da5fe3c448311f78f322e2c1eb",
-      "lastmod": "2026-12-09"
+      "content_sha256": "0b666809831c14207bc490c77da82d859fd840dd392dd263f699e52754d3a161",
+      "lastmod": "2026-12-15"
     },
     "blog-chart-settings-reconcile": {
-      "content_sha256": "7a0aef51a172bdd7847b38447cc4d18d2cc0c702b05fcd29c5fd33affca0372f",
-      "lastmod": "2026-12-09"
+      "content_sha256": "891536e339d608f8d6e3d00c37afc794ea702f6aef85af514d39ebb15ab44be2",
+      "lastmod": "2026-12-15"
     },
     "blog-choose-astrology-chart-calculator": {
-      "content_sha256": "7e60099d20140e7f03d6502755f59fe9e2f0a1dea1f6d0684ee373d66b5659e5",
-      "lastmod": "2026-12-09"
+      "content_sha256": "19fb6477cae4b499cb30ab16d71303dd935f621bd062bd8a4242b246bcc88229",
+      "lastmod": "2026-12-15"
     },
     "blog-combustion-under-beams-cazimi": {
-      "content_sha256": "e3ceba1f1384e266218d3afe99f4b5deedd872d259dc662d1e0f4a1dd07ae059",
-      "lastmod": "2026-12-09"
+      "content_sha256": "ab61c097bc814d1f8405b00b88638d0fc2ce135b260623b9f6a02aabc7f0d3a3",
+      "lastmod": "2026-12-14"
     },
     "blog-day-or-night-chart": {
-      "content_sha256": "725a48fc416b8836c312955a392240c67bcb03f26c1800b408a31a4f621c28dc",
-      "lastmod": "2026-12-09"
+      "content_sha256": "9ce9a5ed200d646ecf4932f964942c062583643454d4d366671ca9fd0d042974",
+      "lastmod": "2026-12-14"
     },
     "blog-dodecatemoria": {
-      "content_sha256": "ea74f95314f7a6a17ae022d93656bb6f9403bcaea66cc3517bd036c4830b4dfd",
-      "lastmod": "2026-12-09"
+      "content_sha256": "d8004ceac70d88f8787b16b1111fc05fff677a109a08db76745c5729dc444978",
+      "lastmod": "2026-12-15"
     },
     "blog-firdaria-night-node-order": {
-      "content_sha256": "4f3be7fd90bd320ece747c375440c323d32f27548bb47bc9d0a9cb9d4592ca51",
-      "lastmod": "2026-12-09"
+      "content_sha256": "689bc24afb7164df14cbb5ea81a1664a43e20b656f38710e10eb16c41721d436",
+      "lastmod": "2026-12-22"
     },
     "blog-four-bounds-tables": {
-      "content_sha256": "f1032f2947ba57d4cc516cf56584a211f4e127a811f4c564bc3f625cc2561205",
-      "lastmod": "2026-12-09"
+      "content_sha256": "cd8fe89385b289e2923f132dcd7f671e367aa224faf66abde37d1d7712929749",
+      "lastmod": "2026-12-15"
     },
     "blog-geocentric-vs-topocentric-moon": {
-      "content_sha256": "40d8332777ed4ed745b8656b6e385574e9f1c6a1c33dd96aefd8eaf34844f55e",
-      "lastmod": "2026-12-09"
+      "content_sha256": "873405142f2ad2ee658d13f9e3d7e2aa67deccec8b6ad2077870f0f0c6e9530e",
+      "lastmod": "2026-12-15"
     },
     "blog-hong-kong-birth-time": {
-      "content_sha256": "b5ef3d5f27b920878634e61539847f3a91c5931cd6bfc8b0b450feca203978c5",
-      "lastmod": "2026-12-09"
+      "content_sha256": "520913430d8a3472e72c83c36b71ea48654f00a31118f28dce658a6ea4490f32",
+      "lastmod": "2026-12-15"
     },
     "blog-house-systems-explained": {
-      "content_sha256": "bbd90fad19f6da50b343f37004c92e3eb4aab3c1d4e956f3f4fd94b8ceb84d5d",
-      "lastmod": "2026-12-09"
+      "content_sha256": "b77faa847faf10d0c5cdd886aa5792e40b07dde0365f14f1602dc2f2d84d1280",
+      "lastmod": "2026-12-22"
     },
     "blog-lot-of-fortune-formula": {
-      "content_sha256": "c284f08e14e26a665340554793d98b5afcdcfc47ea6a5255cf94bdf8344312e0",
-      "lastmod": "2026-12-09"
+      "content_sha256": "74bbe070153f7d97c6561fdfc388f06e32d6876dc43091e9186ff02f8fa9ec0f",
+      "lastmod": "2026-12-14"
     },
     "blog-lunar-mansions": {
-      "content_sha256": "24f0597c1ddae0d274130ebe728bda99efe353616695e1ee31544cf97db732ab",
-      "lastmod": "2026-12-09"
+      "content_sha256": "9f066b665576db0a201794c73b4dd6c6b8bf0dd9c0a6a4d6934f8f6e8adce161",
+      "lastmod": "2026-12-14"
     },
     "blog-macau-birth-time": {
       "content_sha256": "9eb2a253ddd243e2ed740c04056602895247445070b6c8654a5dc213a03d8c5b",
       "lastmod": "2026-12-09"
     },
     "blog-mean-vs-osculating-node": {
-      "content_sha256": "dc3d68ab3ce83cd1cf8b57473c184abe70881eec40f4af66acf90a303418c413",
-      "lastmod": "2026-12-09"
+      "content_sha256": "a40995a27a90aba4121bcb241e5a929d40e420ef08f1144694e46351f9eeaf35",
+      "lastmod": "2026-12-15"
     },
     "blog-mercury-retrograde-2026": {
-      "content_sha256": "125a4762c5723fcd80dea371f708b04bb7afa0eaa8bf9496cef1ff6db26120ca",
-      "lastmod": "2026-12-09"
+      "content_sha256": "58b15e333182532d90cf198d4fa6b242e604efd09d2a7dfc2461c9ebd8388228",
+      "lastmod": "2026-12-15"
     },
     "blog-mercury-station-direct-2026": {
       "content_sha256": "00077ecc9a07e143f36069977953085ea894b8caea7e9ce6e2c322cda684ba84",
       "lastmod": "2026-12-09"
     },
     "blog-planetary-hours": {
-      "content_sha256": "208f587cf81d8510e4257986df1a26811557217fd4c3d1e2bb2d3babd6e1ac51",
-      "lastmod": "2026-12-09"
+      "content_sha256": "ddaaec361bc838bbf110bd79f45e9ab15b03ed8fde693472fa6161c3744486d7",
+      "lastmod": "2026-12-15"
     },
     "blog-prenatal-syzygy": {
-      "content_sha256": "9036d10fa68e61ff234119793f20cc45636ff3c1e61c40944d638845bb09424b",
-      "lastmod": "2026-12-09"
+      "content_sha256": "f6ae49a30dfb23fb09e7e162e8c04cd2252a07a71469f30b90870d55d9594daf",
+      "lastmod": "2026-12-15"
     },
     "blog-profection-year-count": {
-      "content_sha256": "ff99159dc1a39466dd6b9c3a40b60de4595c0ca2e1da9fc52673f20a31a8440f",
-      "lastmod": "2026-12-09"
+      "content_sha256": "8f85cb8c3b49c2108d2b3562e36e40532bdb6839c3306bde0b9805387ea7e1e7",
+      "lastmod": "2026-12-15"
     },
     "blog-rising-sign-tables": {
-      "content_sha256": "7c753284225fb67bdcdb59b7acfbdadb2b6d3ba08a5a4fc8e511f4bfc1e3dc02",
-      "lastmod": "2026-12-09"
+      "content_sha256": "2b857c6c84ae2497c61f15ec0c2b5478e47f15493842ce2ab2f9dd3a4acf5f7c",
+      "lastmod": "2026-12-15"
     },
     "blog-taiwan-era-years-birth-time": {
-      "content_sha256": "92765114951f7b110dca101f03458c020c9cb5b7651d118c298fcde3c117b1e8",
-      "lastmod": "2026-12-09"
+      "content_sha256": "01f8832c912f4deb0ea3fc43548de4062f5a34c8dc926f978ebfecdbf0514767",
+      "lastmod": "2026-12-15"
     },
     "blog-taiwan-time-zone-history": {
-      "content_sha256": "2627e7edaa55f80dc946c981be165332ecc5dc603b8c303497e051d2f024b5d7",
-      "lastmod": "2026-12-09"
+      "content_sha256": "b584e44b9ef4ac37073a0155dc68986deb1b116885232ceebe2566f29ce60e73",
+      "lastmod": "2026-12-15"
     },
     "blog-time-lord-reference-cases": {
-      "content_sha256": "a9bf958512bdb34f0c45e393f1302a26404d1c0c873ebcb81a7c26f577d78d7f",
-      "lastmod": "2026-12-09"
+      "content_sha256": "db5631924119dc804b8a03792d46b2ebbe89c6615f64dd8f7b0a854c7f59f908",
+      "lastmod": "2026-12-22"
     },
     "blog-time-lords-introduction": {
-      "content_sha256": "ff2719d33048578d37076da0535b1f5ce9d7be943ce0097c69f22811b9c80b75",
-      "lastmod": "2026-12-09"
+      "content_sha256": "7646a37987704d182376106896ae348fd2702bb5e62b51cc9c42747e82b4c14a",
+      "lastmod": "2026-12-22"
     },
     "blog-triplicity-rulers": {
-      "content_sha256": "4df602a3114576298e48370ebe8937ae22bf9430fa1e4e681f019343bc488f6e",
-      "lastmod": "2026-12-09"
+      "content_sha256": "3974a9d34461980a4231d9ebb5e31e2e85adc57343eeb0db09eea58c7a86a3a2",
+      "lastmod": "2026-12-15"
     },
     "blog-tropical-vs-sidereal-zodiac": {
       "content_sha256": "04888dc831cd0cfb8ddbf18e5b8cbd80a1d2f2399a2532c9ae898b54d055f3bd",
@@ -145,108 +145,108 @@
       "lastmod": "2026-12-09"
     },
     "blog-unknown-birth-time": {
-      "content_sha256": "1f34dcd430dbf01fea633917b468f4240a6e24be1f861a2a14b8f2ae51bbe001",
-      "lastmod": "2026-12-09"
+      "content_sha256": "d1446dcfff84f70a5f5f0c8dcc92636d32a9e807c03cdffa5c255bba00e8949b",
+      "lastmod": "2026-12-15"
     },
     "blog-verify-chart-calculation": {
-      "content_sha256": "92e0d76e96ba6536e754ef41fd79da7e183e4ae89d31796ba329a332a6c66db6",
-      "lastmod": "2026-12-09"
+      "content_sha256": "59da6f60968f998eae1207ea1118a46a7063ff3b4a5315be0f452e93569837a8",
+      "lastmod": "2026-12-15"
     },
     "blog-whole-sign-vs-placidus": {
-      "content_sha256": "b311aa9d213eb06c639e53c2c7dc0992f5f82ca7008fd83f010bcb768bf694c2",
-      "lastmod": "2026-12-09"
+      "content_sha256": "4405ae9d034f4708e1493387dc28e2c5ebef98103d10e43f70c35f21a90e8901",
+      "lastmod": "2026-12-15"
     },
     "calculate": {
-      "content_sha256": "c2a6cb983888c6c9a394d32bf1294d4d6216b70f136a7229001e2fc1b7762336",
-      "lastmod": "2026-12-09"
+      "content_sha256": "a60b77d901cd4f45e30092e18fbfe4a8eff727b5a649ade31dc3073926cf5a42",
+      "lastmod": "2026-12-23"
     },
     "calculate-decennials": {
-      "content_sha256": "55801ab7f66584978cec3192c276928ff666be37df4cbfa7423e6fc67e32ac07",
-      "lastmod": "2026-11-15"
+      "content_sha256": "479cce9a6b10a70596f91b6e716acc0853c6ae6e437469c9ec79de43a53a006b",
+      "lastmod": "2026-12-14"
     },
     "calculate-firdaria": {
-      "content_sha256": "4476471755198c8c6e545e81e4b6ae9435a14083c1ed72d5109ebe8dee6a4d49",
-      "lastmod": "2026-11-04"
+      "content_sha256": "9e9002180012b281727d3124dbeefb7662214da1d738faccd573d27c2fe1759f",
+      "lastmod": "2026-12-14"
     },
     "calculate-profections": {
-      "content_sha256": "7dd5e6178195d00aa7083bcbe28319b02bbfc79f817e0ac21f0471fc718b9b13",
-      "lastmod": "2026-12-01"
+      "content_sha256": "6820c275025bc783f8fee82ec233741f3a8f8a4e3cae9bc7bd89a3a549c680b4",
+      "lastmod": "2026-12-14"
     },
     "calculate-zodiacal-releasing": {
-      "content_sha256": "b94a7c449e6b1334876f45e8ab79d9d77ff6cad56dffdbc5ed605991c3f694c7",
-      "lastmod": "2026-11-03"
+      "content_sha256": "c14d86ce89168e4b634788d117bf49eb4efbe0cbb8a7f2e614cc4809d703a04b",
+      "lastmod": "2026-12-14"
     },
     "changelog": {
-      "content_sha256": "1691e72a7c56f23d18e1842aa067c01f386965a91c8495ad22a85d7e3d1aacb6",
-      "lastmod": "2026-12-12"
+      "content_sha256": "c2c09b8a84276a52020bdc1bc8315fcc80c05e51faf9f6300eddc60cd09e728f",
+      "lastmod": "2026-12-23"
     },
     "contact": {
-      "content_sha256": "599e818a2768b35eb41bb6445581e4d9a448ed6b750eea647946c4ba9f11ad60",
-      "lastmod": "2026-12-09"
+      "content_sha256": "10e56059e4850bb6f1cd40b453beb9310712c1ddc176ab0227e10d1e4b3c82f9",
+      "lastmod": "2026-12-15"
     },
     "features": {
-      "content_sha256": "f59359a5434d33b0c33b6c586612bef9f3518f561114dd8c61183ef0cafbc92b",
-      "lastmod": "2026-12-09"
+      "content_sha256": "25d83a8f650f31fd464212eaea272a56507147788f54a8301f39c0d768fd0710",
+      "lastmod": "2026-12-15"
     },
     "home": {
-      "content_sha256": "c4388c240c09cc2327876573efa4d146211ac034519eccb724d236ae1acfb4cb",
-      "lastmod": "2026-12-09"
+      "content_sha256": "728cdeb3c0038f24076c07dd6f1f09f1139bb6d0bb41e6054c757b3653dc2003",
+      "lastmod": "2026-12-23"
     },
     "legal-copyright": {
-      "content_sha256": "4e4f80ec67c9fc5b87e119ef89fe188cd3719e14b55a9a9372871d6f79708b10",
-      "lastmod": "2026-12-09"
+      "content_sha256": "823598b998646d8e98e9c523eab81d3a3197ce16312020c0fed8d7ee4ffd4749",
+      "lastmod": "2026-12-15"
     },
     "legal-privacy": {
-      "content_sha256": "726f9f0ff94120f536d1a34873e4f54a3d10bf631877a6d63eb132904c298969",
-      "lastmod": "2026-12-12"
+      "content_sha256": "40fbc8c3afa1c2b75952377a32d8bb9ff26044a64ff794bb002ebab7dd9e7c14",
+      "lastmod": "2026-12-15"
     },
     "legal-terms": {
-      "content_sha256": "d3c80891ad307035199369b92eacdb64a8473686532c536c862063e145750125",
-      "lastmod": "2026-12-12"
+      "content_sha256": "0c2ec007d7a164447c688298c8ba72caec12819ba5d1aac62a156df336cde3d0",
+      "lastmod": "2026-12-15"
     },
     "methods": {
-      "content_sha256": "e0c89b733c426d6e4f73f372dcd4e23ab3506a0d6acdb809c5f06d7356d78fba",
-      "lastmod": "2026-12-09"
+      "content_sha256": "f2fd0f538ffd9c55ae3893bab88a8c05c5c83dffa7823ce09140bed0f0dced94",
+      "lastmod": "2026-12-22"
     },
     "methods-birth-time-conversion": {
-      "content_sha256": "83fd5045879eb80604062fffb009606b6e609946f8deb879d3f3c5a6287fddd1",
-      "lastmod": "2026-11-13"
+      "content_sha256": "dc9fcec911d81704281410aeb3baab31958d5a6009e1e542caed3a7fd8d102b7",
+      "lastmod": "2026-12-15"
     },
     "methods-decennials": {
-      "content_sha256": "a1f82ff9d72a8e0f2f6da0c450a829ffa0ac03bb7b19702b3acd5f95fc1f7ee0",
-      "lastmod": "2026-11-15"
+      "content_sha256": "2361f383f5b96ddb1e3bc09cae512001b4a213449283955addeef18e00fb5060",
+      "lastmod": "2026-12-15"
     },
     "methods-glossary": {
-      "content_sha256": "86f47d9a6c31bf057c7eea3536ed9d0316d1b93f8811147bdfcb7c8316721670",
-      "lastmod": "2026-12-06"
+      "content_sha256": "2d2ccce27bf016a5df0399f68284fbede4422f98294fcf659557804cad4d21cd",
+      "lastmod": "2026-12-15"
     },
     "methods-time-lords": {
-      "content_sha256": "35c92b6c245a0a9850846a8834ceef516a67b04802939269ac92323c901404d3",
-      "lastmod": "2026-12-01"
+      "content_sha256": "a33a098468661ccfe4a0d4278a1e2a4686d63ba8c1eb8d387e3dab5bbf2c9e2d",
+      "lastmod": "2026-12-15"
     },
     "reports": {
-      "content_sha256": "1b07de77557ed6f69ae39a5c008eeba2f894f99e765ebc23995bee18fca4b0e0",
-      "lastmod": "2026-12-12"
+      "content_sha256": "79089b0fdd1e5e65e6bf0c5976e391e682e9969b08f7e2c349adaa18ecac2c83",
+      "lastmod": "2026-12-15"
     },
     "roadmap": {
-      "content_sha256": "ebc17543522294dd5ba35a5a0006c9ddf7862a99cad5a8da808b9d8f3148224c",
-      "lastmod": "2026-12-09"
+      "content_sha256": "4c8e7338b97ec8f3f007520ee15545c7bb559c7c2e88b333a7616d612bc2e8e3",
+      "lastmod": "2026-12-15"
     },
     "security": {
-      "content_sha256": "e08e312019131e69858d799418bb333ad5fc3030e6ebeb5dc2a485bbb2143143",
-      "lastmod": "2026-11-06"
+      "content_sha256": "4ff685d532a269adfe8af5055245e730843e4d7590e843dcdd5d3b1a47585a1b",
+      "lastmod": "2026-12-15"
     },
     "security-verify": {
-      "content_sha256": "1e84b586819bd6b0dec51361f72b0f40530831f0d0c01932886b8f8a26f33e06",
-      "lastmod": "2026-10-29"
+      "content_sha256": "b87a444976ee105f35887ca5e5a410a256e5477031b0d1833d96349b0fd64eb1",
+      "lastmod": "2026-12-23"
     },
     "support": {
-      "content_sha256": "eca55472ae9107319cdea2343bcb4df928cb9118ef92f89ee643dff70cb2600e",
-      "lastmod": "2026-11-09"
+      "content_sha256": "cda681dfc7e44cb12ab905447d6eb98d9682df4553993c824d0c7f2acaadf5ad",
+      "lastmod": "2026-12-15"
     },
     "trust": {
-      "content_sha256": "aa459a7205482799d9254d81562b191c9c7e054a47de7d12be0b83c4f3306710",
-      "lastmod": "2026-11-09"
+      "content_sha256": "bcdc07f20f0f36a03eb1db4ea1be2e9d9a42fa11e468cf7574e615e199b26179",
+      "lastmod": "2026-12-15"
     },
     "validation": {
       "content_sha256": "1c53cb6416ce296385cb68a1ca8751896585ec9f9f34008ac6c5909304c2c81a",

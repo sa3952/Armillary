@@ -28,6 +28,7 @@
       <li><b>從命運點數第幾個星座。</b>每一段都標出它從命運點數是第幾個星座，以及屬於角宮、續宮或果宮（Valens IV.7 以命運點為參照）；不標現代的「高峰期」，那近於解讀。</li>
     </ul>
     <p>每一條出處核到哪一層，見方法頁<a href="/zh-TW/methods/time-lords#releasing">第 04 節</a>。</p>
+    <p class="lp-algo"><b>本站的算法。</b>各星座的年數照 Valens 的表（多數取守護行星的小年，但摩羯 27、水瓶 30，十二星座一圈 211 年）；第二層用同一組數字，單位換成月（一年的十二分之一），子期到父期終點就截斷。每段的起訖是出生時刻加上累計的日數，預設一年 360 日，以分數精確累加，不經日曆，也不用太陽回歸。完整規則與出處見〈<a href="/zh-TW/methods/time-lords#releasing">年度時間主星的規則與出處</a>〉第 04 節。</p>
   </section>
 
   <section class="ds-sec" id="output">
@@ -66,37 +67,41 @@
     <p><a class="cta lp-start" href="/zh-TW/calculate?mode=classical&amp;technique=releasing">開始排黃道釋放 →</a></p>
   </section>
 
-  <!-- 常見問題：問句用讀者搜尋的說法，答案只取本頁與方法頁已寫的事實。只做可見問答，不出 FAQPage 結構化資料，
-       所以 class 不用計算頁的 calc-faq（那個 class 會被 structured_data.py 讀成 FAQPage）。 -->
+  <!-- 常見問題：問句用讀者搜尋的說法，答案先一句直接回答，只取本頁與方法頁已寫的事實。structured_data.py 把每個
+       details.lp-faq-q 讀成 FAQPage 結構化資料，結構保持 summary 接一個 p。 -->
   <section class="ds-sec lp-faq" id="faq" aria-labelledby="lp-faq-heading">
     <h2 class="hdr" id="lp-faq-heading"><span>05</span>常見問題：黃道釋放怎麼算、要準備什麼資料</h2>
     <details class="lp-faq-q">
-      <summary>黃道釋放怎麼算？</summary>
-      <p>從命運點或精神點所在的星座開始，每個星座輪值古書定好的年數，輪完換下一個星座。本站算兩層：大期以年計，小期以月計；一年預設 360 日。規則見〈<a href="/zh-TW/methods/time-lords#releasing">年度時間主星的規則與出處</a>〉第 04 節。</p>
+      <summary>黃道釋放（Zodiacal Releasing）是什麼、怎麼算？</summary>
+      <p>黃道釋放是 Vettius Valens 記載的時間主星法：從命運點或精神點所在的星座開始，每個星座輪值古書定好的年數，輪完換下一個星座。本站算兩層：大期以年計，小期以月計；一年預設 360 日。規則見〈<a href="/zh-TW/methods/time-lords#releasing">年度時間主星的規則與出處</a>〉第 04 節。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>黃道釋放要準備什麼資料？</summary>
-      <p>出生日期、出生時間與出生地點。命運點與精神點都由上升點和太陽、月亮的位置算出，所以一定要有出生時間。</p>
+      <summary>排黃道釋放需要出生時間嗎？</summary>
+      <p>需要。命運點與精神點都由上升點和太陽、月亮的位置算出，所以要填出生日期、時間與地點。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>不知道出生時間，可以排黃道釋放嗎？</summary>
-      <p>只知道日期時排不出來，因為兩個點都需要上升點。只知道約略幾點時，本站取那段時間的開頭、中間、結尾各排一次，三者不同就並列。</p>
+      <summary>只知道出生日期，可以排黃道釋放嗎？</summary>
+      <p>不行，因為命運點和精神點都需要上升點。只知道約略幾點時，本站取那段時間的開頭、中間、結尾各排一次，三者不同就並列。</p>
     </details>
     <details class="lp-faq-q">
       <summary>黃道釋放要從命運點還是精神點起？</summary>
-      <p>本站不替你選，兩條都列、並列。Valens 的選擇規則要判斷吉凶與性別，本站不做這種判斷。</p>
+      <p>本站兩條都排出來並列，不替你選。Valens 的選擇規則要判斷吉凶與性別，本站不做這種判斷。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>什麼是解鎖（loosing of the bond）？</summary>
-      <p>小期輪完十二個星座而大期還沒結束時，跳到這一圈起點的對宮繼續。計算頁的結果會標出解鎖。</p>
+      <summary>黃道釋放的解鎖（loosing of the bond）是什麼？</summary>
+      <p>解鎖是換起點的規則：小期輪完十二個星座而大期還沒結束時，跳到這一圈起點的對宮繼續。計算頁的結果會標出解鎖。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>一年算 360 天還是 365.25 天？</summary>
+      <summary>黃道釋放一年算 360 天還是 365.25 天？</summary>
       <p>預設 360 日，依 Valens 的明文；部分現代軟體用 365.25 日。計算頁的「時間主星」一章可以切換，結果印出用的是哪一種。</p>
     </details>
     <details class="lp-faq-q">
-      <summary>為什麼和其他網站排的黃道釋放不一樣？</summary>
-      <p>常見原因是一年的天數不同、出生時間不同，或命運點靠近星座邊界：差幾分鐘就可能換到相鄰的星座，整條順序跟著變。本站在這時另附警告，並列出鄰近星座起算的比較起點。</p>
+      <summary>為什麼我的黃道釋放和其他網站排的不一樣？</summary>
+      <p>最常見的原因有三個：一年的天數設定不同、輸入的出生時間不同，或命運點靠近星座邊界。差幾分鐘就可能換到相鄰的星座，整條順序跟著變。本站在這時另附警告，並列出鄰近星座起算的比較起點。</p>
+    </details>
+    <details class="lp-faq-q">
+      <summary>本站的黃道釋放怎麼換成日期？</summary>
+      <p>每段的起訖是出生時刻加上累計日數，預設一年 360 日、一個月 30 日，不經日曆，也不用太陽回歸。星座年數表與出處見〈<a href="/zh-TW/methods/time-lords#releasing">年度時間主星的規則與出處</a>〉第 04 節。</p>
     </details>
   </section>
 

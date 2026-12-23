@@ -1,14 +1,16 @@
 (function attachTimelords(root, factory) {
   const commonJs = typeof module === "object" && module.exports;
-  // 畫面模型在 timelords-model.js，符號在 chart-glyphs.js，清除與中止在 privacy-lifecycle.js；頁面在本檔之前載入三者。
+  // 畫面模型在 timelords-model.js，時間軸檢視在 timelords-timemap.js，符號在 chart-glyphs.js，清除與中止在
+  // privacy-lifecycle.js；頁面在本檔之前載入這四者。
   const api = factory(
     commonJs ? require("./timelords-model.js") : root.ArmillaryTimelordsModel,
     commonJs ? require("./chart-glyphs.js") : root.ArmillaryChartGlyphs,
     commonJs ? require("./privacy-lifecycle.js") : root.PrivacyLifecycle,
+    commonJs ? require("./timelords-timemap.js") : root.ArmillaryTimeMap,
   );
   if (commonJs) module.exports = api;
   if (root) root.ArmillaryTimelords = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function buildTimelords(Model, Glyphs, Lifecycle) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function buildTimelords(Model, Glyphs, Lifecycle, TimeMap) {
   "use strict";
 
   // 計算頁「年度時間主星」一區的畫面與接線。
@@ -19,17 +21,22 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const REQUEST_TIMEOUT_MS = 30000;
-  const SCROLL_SETTLE_MS = 250;
   // 與 timelords.css 的抽屜斷點相同。
   const NARROW_QUERY = "(max-width: 1100px)";
   const MOBILE_QUERY = "(max-width: 640px)";
-  const ZOOMS = Object.freeze([["life", "一生"], ["decade", "前後十年"], ["year", "本年度"]]);
   const VIEWS = Object.freeze([["timeline", "時間軸"], ["yearbook", "逐年年表"]]);
-  const DAYS_PER_DECADE_VIEW = 3653;
   // 換了年度之後等一下才取：連按「下一年」時只取最後停下的那一年。
   const YEAR_FETCH_DELAY_MS = 300;
+  const PRINT_SETTLE_MS = 300;
   // 暫時的失敗（伺服器忙、請求太多、連線斷了）稍後自動再試，間隔逐次加長，最多三次；其他失敗不再試。
   const RETRY_DELAYS_MS = Object.freeze([2000, 4000, 8000]);
+  // 伺服器在 Retry-After 給的秒數；沒有給、讀不懂或長得不合理時當作沒有。
+  const RETRY_AFTER_LIMIT_S = 3600;
+  function retryAfterMs(result) {
+    const raw = result.response ? String(result.response.headers.get("Retry-After") || "").trim() : "";
+    const seconds = /^\d+$/.test(raw) ? Number(raw) : 0;
+    return seconds <= RETRY_AFTER_LIMIT_S ? seconds * 1000 : 0;
+  }
   const MONTHS_PREFIX = "annual_profection/";
   // 排隊的按需請求以期間 id 為鍵：月小限掛在年度小限的期間下，其他是黃道釋放與十年期的大期。
   const isMonths = (id) => id.startsWith(MONTHS_PREFIX);
@@ -83,18 +90,29 @@
       openDecades: new Map(),
       // 手機年表裡使用者自己展開或收起的年度（以年度索引為鍵）；預設只展開選定的那一年。
       openYears: new Map(), solar: freshSolar(),
+      // 快速看盤：先給選定那一年的重點，其餘收在一個摺疊裡（moreOpen 是使用者開或關過的狀態）。
+      compact: false, moreOpen: false, printing: false,
+      // 沒有排出來：再試一次的鈕要等到 retryAt（伺服器的 Retry-After）才能按。
+      failed: false, retryAt: 0,
     };
     const solarReturn = createSolarReturn({ doc, win, state, el, node, titledSection, post, failureMessage, codeNote });
     const life = createLifeOverview({ doc, win, state, node, titledSection, onOpen: (id, trigger) => select(id, trigger) });
+    const timeMap = TimeMap.create({
+      doc, win, state, body, node, glyph, titledSection, segmented, codeNote, matches, onZoom: pickZoom, onVisible: queueLevel2, onFetch: fetchPeriod,
+      // 沒有觸發的格子（期間樹）時只換並排的細節欄；窄螢幕的抽屜不因此打開。
+      onSelect: (id, trigger) => { if (trigger || !matches(NARROW_QUERY)) select(id, trigger); },
+    });
     // 伺服器沒有開年度路由（回 404／405）：這是部署狀態，不是這次輸入的問題。記住它，之後同一頁
     // 的每一張盤都直接顯示「尚未開放」，不再送出。
     let routeUnavailable = false;
-    let scrollTimer = null;
     // 換年度後的延遲取用，與暫時失敗後的再試（期間 id → 計時器）。
     let yearTimer = null;
     const retryTimers = new Map();
     // 「今天」是裝置的日期：過了午夜、或頁面在背景放到隔天再回來，就換成新的一天。
     let midnightTimer = null;
+    let retryTimer = null;
+    // 伺服器要求等待的那段時間裡換了一張盤：新的這一張也等到那時才送。
+    let holdOff = { until: 0, message: "" };
     function node(tag, className, text) {
       const element = doc.createElement(tag);
       if (className) element.className = className;
@@ -157,7 +175,7 @@
         .finally(() => { win.clearTimeout(timer.handle); channel.finishRequest(ticket); });
     }
     /** 使用者看得懂的失敗訊息；其他例外（程式錯誤）只顯示通用的一句，不把例外原文放上畫面。 */
-    function plainFailure(message) { const error = new Error(message); error.plain = true; return error; }
+    function plainFailure(message, waitMs = 0) { const error = new Error(message); return Object.assign(error, { plain: true, waitMs }); }
     /** 停掉所有按需的第二層：排隊的丟掉、路上的中止，之後回來的回應因 generation 不符而忽略。 */
     function stopLevel2() {
       state.level2Generation += 1;
@@ -226,6 +244,16 @@
       syncOptionLabels();
       refreshDecennialsControls();
       if (!state.model || state.loading) return;
+      const changed = changedChoices();
+      // 已排出的結果就地重排：換了選項直接重算，不必再按一次按鈕；重排中的舊結果留在畫面上，算完才替換。
+      startNote.hidden = true;
+      if (!changed.length) { setStatus("", "info"); return; }
+      // load() 先寫「計算中…」；說明改了什麼的這一句蓋在它上面。
+      load();
+      setStatus(`${changed.join("、")}改了；重新排出中…`, "info");
+    }
+    /** 選單上與目前結果不同的選項（名稱）；重排進行中又改了的，算完後由這裡接著再排。 */
+    function changedChoices() {
       const choice = decennialsChoice();
       const methods = methodChoices();
       const changed = [];
@@ -234,11 +262,12 @@
       }
       if (methods.firdariaNode !== state.firdariaNode) changed.push("法達夜盤交點的排法");
       if (methods.zrYear !== state.zrYear) changed.push("黃道釋放的一年");
-      startNote.hidden = !changed.length;
-      setStatus(changed.length ? `${changed.join("、")}改了；按「排出時間主星」重新排出。` : "", "info");
+      return changed;
     }
     function load() {
       if (!state.payload || state.stale || state.loading) return;
+      const wait = holdOff.until - now().getTime();
+      if (wait > 0) { clearFailure(); showFailure(holdOff.message, wait); refreshControls(); return; }
       // 舊起點的第二層與這次重排無關，先停掉；重排進行中也不送新的第二層（pumpLevel2）。
       stopLevel2();
       const generation = state.generation;
@@ -248,17 +277,19 @@
       const birth = state.payload.datetime;
       const estimate = Model.estimateCompletedYears(birth, todayDate);
       state.loading = true;
+      clearFailure();
       // 停用中的按鈕會丟掉鍵盤焦點（焦點掉回頁首）；算完後把焦點還給按鈕，或交給這一章的標題。
       const keyboardWasHere = document.activeElement === startButton;
       startButton.disabled = true;
       setStatus("計算中…", "info");
+      renderNow();
       const request = (years) => post(lifecycle, Model.annualRequestBody(state.payload, years, { decennials, ...methods }));
       async function fetchYear() {
         let years = estimate;
         for (let attempt = 0; ; attempt += 1) {
           const result = await request(years);
           if (!result.error && (result.response.status === 404 || result.response.status === 405)) return { unavailable: true };
-          if (result.error || !result.response.ok || !result.body) throw plainFailure(failureMessage(result));
+          if (result.error || !result.response.ok || !result.body) throw plainFailure(failureMessage(result), retryAfterMs(result));
           const data = Model.adaptAnnualSource(result.body);
           if (attempt > 0) return { data, body: result.body };
           // 民用生日估的年度可能差一年（生日前後一天）：今天落在相鄰年度時，改請求那一年一次。
@@ -276,6 +307,8 @@
           if (outcome.failure) throw outcome.failure;
           if (outcome.unavailable) { routeUnavailable = true; showUnavailable(); return; }
           showLoaded(outcome.data, decennials, methods, todayDate, outcome.body);
+          // 重排進行中又改了選單：那時的改動被略過，這裡照目前的選單再排一次。
+          if (changedChoices().length) onChoiceChange();
         } catch (error) {
           // 畫到一半失敗的區塊不留在畫面上；程式例外的原文不上畫面。
           Object.assign(state, { data: null, model: null, sources: [], selected: null, yearIndex: -1 });
@@ -286,7 +319,7 @@
           else if (error && typeof error.message === "string" && error.message.startsWith("年度回應形狀不符")) {
             message = "這個版本的頁面無法呈現這次的年度回應。請重新載入頁面。";
           }
-          setStatus(message, "error");
+          showFailure(message, (error && error.waitMs) || 0);
         } finally {
           refreshControls();
           if (keyboardWasHere && (!document.activeElement || document.activeElement === document.body)) {
@@ -300,7 +333,35 @@
         }
       });
     }
+    /**
+     * 沒有排出來：本命盤不受影響，這一章照實說原因，「再試一次」就在旁邊。伺服器說了要等幾秒（Retry-After）時，
+     * 那段時間鈕不能按；不自動重送。
+     */
+    function showFailure(message, waitMs) {
+      state.failed = true;
+      state.retryAt = waitMs ? now().getTime() + waitMs : 0;
+      holdOff = { until: state.retryAt, message };
+      startNote.hidden = false;
+      const reason = `時間主星沒有排出來：${message}本命盤的結果不受影響。`;
+      setStatus(`${reason}${waitMs ? `約 ${Math.ceil(waitMs / 1000)} 秒後可以再試一次。` : ""}`, "error");
+      if (waitMs) {
+        retryTimer = win.setTimeout(() => {
+          retryTimer = null;
+          state.retryAt = 0;
+          holdOff.until = 0;
+          setStatus(`${reason}可以再試一次了。`, "error");
+          refreshControls();
+        }, waitMs);
+      }
+    }
+    function clearFailure() {
+      state.failed = false;
+      state.retryAt = 0;
+      if (retryTimer !== null) { win.clearTimeout(retryTimer); retryTimer = null; }
+    }
     function showLoaded(data, decennials, methods, todayDate, sourceBody) {
+      // 第一次排出才把今年捲進視窗；換選項的重排留在讀者正在看的地方。
+      const firstLoad = !state.model;
       const model = Model.buildModel(data, todayDate);
       // 一生視窗裡沒有任何算得出的年界（例如出生在可計算範圍的最後一年）：沒有年度可以畫。
       if (!model.years.length) {
@@ -315,9 +376,13 @@
       const requested = model.years.findIndex((year) => year.n === data.requestedYears);
       state.yearIndex = model.currentIndex >= 0 ? model.currentIndex : Math.max(0, requested);
       state.selected = defaultSelection();
-      state.view = matches(MOBILE_QUERY) ? "yearbook" : "timeline";
+      if (firstLoad) {
+        state.view = matches(MOBILE_QUERY) ? "yearbook" : "timeline";
+        state.zoom = "decade";
+      }
       renderAll();
       setStatus("年度時間主星已算出。", "info");
+      if (firstLoad) scrollToCurrent();
       startNote.hidden = true;
       queueLevel2ForYear();
       armMidnight();
@@ -371,6 +436,13 @@
     function queueLevel2(startDay, endDay) {
       if (!state.model || state.stale) return;
       enqueueMissing(Model.missingLevel2(state.model, startDay, endDay));
+      pumpLevel2();
+    }
+    /** 使用者按了「取這一段」：只取那一段大期的第二層；先前沒有取到的也再試一次。 */
+    function fetchPeriod(id, day) {
+      if (!state.model || state.stale) return;
+      state.level2Failed.delete(id);
+      enqueueMissing(Model.missingLevel2(state.model, day, day + 1).filter((missing) => missing.id === id));
       pumpLevel2();
     }
     function queueLevel2ForYear() {
@@ -438,7 +510,7 @@
             const tries = state.level2Retries.get(next.id) || 0;
             if ((result.error || code === 429 || code >= 500) && tries < RETRY_DELAYS_MS.length) {
               state.level2Retries.set(next.id, tries + 1);
-              retryLater(next, RETRY_DELAYS_MS[tries]);
+              retryLater(next, Math.max(RETRY_DELAYS_MS[tries], retryAfterMs(result)));
               setStatus(`${what}沒有取到，稍後會自動再試：${failureMessage(result)}`, "error");
             } else {
               state.level2Failed.add(next.id);
@@ -512,8 +584,8 @@
       const bookWraps = [...body.querySelectorAll("details.tl-decade")].map((details) => [details.dataset.start,
         details.querySelector(".tl-book-wrap") ? details.querySelector(".tl-book-wrap").scrollLeft : 0]);
       oldSummary.replaceWith(summary());
-      main.replaceChildren(state.view === "timeline" ? timeline() : yearbook());
-      if (state.view === "timeline") positionTimeline(keepLeft);
+      main.replaceChildren(...mainSections());
+      if (state.view === "timeline") timeMap.position(keepLeft);
       bookWraps.forEach(([start, left]) => {
         const wrap = body.querySelector(`details.tl-decade[data-start="${start}"] .tl-book-wrap`);
         if (wrap) wrap.scrollLeft = left;
@@ -529,6 +601,14 @@
       }
       refreshControls();
     }
+    // 算出後把「今年」那一列捲進視窗（年表檢視；時間軸檢視已橫向置中在今天）。只在算出那一刻做一次，之後不搶捲動。
+    function scrollToCurrent() {
+      if (state.view !== "yearbook") return;
+      const row = body.querySelector("tr.is-current");
+      if (row && typeof row.scrollIntoView === "function") {
+        row.scrollIntoView({ block: "center", inline: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
+      }
+    }
     function renderAll(opts = {}) {
       const scroller = body.querySelector(".tl-scroll");
       const keepLeft = opts.keepScroll && scroller ? scroller.scrollLeft : null;
@@ -537,25 +617,56 @@
       const model = state.model;
       if (!model.lanes.length) { life.stop(); renderUnavailableOnly(); return; }
       const lifeBox = life.section();
-      if (lifeBox) body.appendChild(lifeBox);
-      body.append(viewSwitch(), yearNav(), summary(), node("p", "tl-reference note", Model.referenceNote(model, state.yearIndex)));
-      warnings().forEach((notice) => body.appendChild(notice));
-      const samples = sampleBox();
-      if (samples) body.appendChild(samples);
-      const layout = node("div", "tl-layout");
+      const essentials = [yearNav(), summary(), node("p", "tl-reference note", Model.referenceNote(model, state.yearIndex)),
+        ...warnings(), sampleBox()].filter(Boolean);
+      const rest = state.compact ? moreFold() : body;
+      if (state.compact) body.append(...essentials);
+      if (lifeBox) rest.appendChild(lifeBox);
+      rest.appendChild(viewSwitch());
+      if (!state.compact) rest.append(...essentials);
+      const layout = node("div", `tl-layout${state.view === "timeline" ? " is-map" : ""}`);
       const main = node("div", "tl-main");
-      main.appendChild(state.view === "timeline" ? timeline() : yearbook());
+      main.append(...mainSections());
       const detail = node("aside", "tl-detail");
       detail.id = "annual-detail";
       detail.setAttribute("aria-labelledby", "annual-detail-title");
       layout.append(main, detail);
-      body.append(layout, ...(Model.supportsSolarReturn(state.sources[0]) ? [solarReturn.box()] : []),
+      rest.append(layout, ...(Model.supportsSolarReturn(state.sources[0]) ? [solarReturn.box()] : []),
         exportBox(), tableExportBox(), conventionsBox());
+      if (state.compact) body.appendChild(rest);
+      placeDetail();
       renderDetail();
       refreshControls();
       if (lifeBox) life.draw();
-      if (state.view === "timeline") positionTimeline(keepLeft);
+      if (state.view === "timeline") timeMap.position(keepLeft);
     }
+    /** 快速看盤的摺疊：時間軸、年表、匯出與約定。打開時才量得到寬度，圖在那時排位置。 */
+    function moreFold() {
+      const fold = node("details", "tl-more");
+      fold.open = state.moreOpen;
+      fold.appendChild(node("summary", null, "完整的時間軸、逐年年表與匯出"));
+      fold.addEventListener("toggle", () => {
+        if (!state.printing) state.moreOpen = fold.open;
+        placeDetail();
+        reveal();
+      });
+      return fold;
+    }
+    /** 細節欄跟著看得到的那一邊：摺疊收著時接在重點之後，打開時回到時間軸旁邊。 */
+    function placeDetail() {
+      const fold = body.querySelector(".tl-more");
+      const detail = el("annual-detail");
+      if (!fold || !detail) return;
+      if (fold.open) fold.querySelector(".tl-layout").appendChild(detail);
+      else fold.before(detail);
+    }
+    /** 這一章剛看得到（換到這一章、打開摺疊）：收著時量不到寬度，現在才排圖的位置。 */
+    function reveal() {
+      if (!state.model || !state.model.lanes.length) return;
+      if (state.view === "timeline" && body.querySelector(".tl-scroll")) timeMap.position(null);
+    }
+    /** 主欄：時間軸（含期間樹）或逐年年表。 */
+    function mainSections() { return state.view === "timeline" ? timeMap.sections() : [yearbook()]; }
     // 換年：只換掉跟著年度變的部分（年度列、摘要卡、參考說明、主欄、細節欄、行事曆檔與回歸盤兩格），
     // 呈現方式、注意事項、取樣說明、時間主星表、慣例與延伸點不動。
     function refreshForYear(opts) {
@@ -569,16 +680,17 @@
       nav.replaceWith(yearNav());
       oldSummary.replaceWith(summary());
       reference.replaceWith(node("p", "tl-reference note", Model.referenceNote(state.model, state.yearIndex)));
-      main.replaceChildren(state.view === "timeline" ? timeline() : yearbook());
+      main.replaceChildren(...mainSections());
       const detail = node("aside", "tl-detail");
       detail.id = "annual-detail";
       detail.setAttribute("aria-labelledby", "annual-detail-title");
       oldDetail.replaceWith(detail);
+      placeDetail();
       if (solar) solar.replaceWith(solarReturn.box());
       ics.replaceWith(exportBox());
       renderDetail();
       refreshControls();
-      if (state.view === "timeline") positionTimeline(keepLeft);
+      if (state.view === "timeline") timeMap.position(keepLeft);
     }
     function renderUnavailableOnly() {
       const [box, heading] = titledSection("tl-box tl-unavailable", "annual-unavailable-title", "這張盤沒有畫出時間軸");
@@ -611,6 +723,7 @@
       wrap.appendChild(node("span", "tl-dim", "呈現方式"));
       wrap.appendChild(segmented("呈現方式", VIEWS, state.view, (value) => {
         if (state.view === value) return;
+        timeMap.pause();
         state.view = value;
         renderAll();
         const pressed = body.querySelector(`.tl-view-switch button[data-value="${value}"]`);
@@ -659,6 +772,7 @@
       if (target < 0 || target >= state.model.years.length || delta === 0) return;
       solarReturn.stop();
       state.yearIndex = target;
+      timeMap.followYear();
       state.openDecades.delete(target - (target % 10));
       state.openYears.delete(target);
       const pick = Model.preferredSelection(state.model, target, preferredTechnique);
@@ -674,25 +788,21 @@
       grid.setAttribute("role", "group");
       grid.setAttribute("aria-label", state.yearIndex === state.model.currentIndex ? "今年" : Model.yearTitle(state.model, state.yearIndex));
       Model.summaryTiles(state.model, state.yearIndex).forEach((tile) => {
-        const card = node(tile.select ? "button" : "div", "tl-tile");
+        // 按鈕只包「技法：主星」：其下的期間與名詞解釋是它的描述，不併進名稱（否則一顆按鈕念兩百字）。整張卡都點得到。
+        const card = node("div", "tl-tile");
+        const face = node(tile.select ? "button" : "div", "tl-tile-face");
+        face.append(node("span", "tl-tile-key", tile.title), doc.createTextNode(" "), runs(node("span", "tl-tile-value"), tile.value));
+        const details = [runs(node("span", "tl-tile-sub"), tile.sub), ...(tile.gloss ? [node("span", "tl-tile-gloss", tile.gloss)] : [])];
         if (tile.select) {
-          card.type = "button";
-          card.dataset.item = tile.select;
-          card.setAttribute("aria-controls", "annual-detail");
-          card.addEventListener("click", () => select(tile.select, card));
+          face.type = "button";
+          face.dataset.item = tile.select;
+          face.setAttribute("aria-controls", "annual-detail");
+          details.forEach((part, index) => { part.id = `annual-tile-${tile.key}-${index}`; });
+          face.setAttribute("aria-describedby", details.map((part) => part.id).join(" "));
+          card.classList.add("is-pick");
+          card.addEventListener("click", () => select(tile.select, face));
         }
-        const parts = [
-          node("span", "tl-tile-key", tile.title), runs(node("span", "tl-tile-value"), tile.value),
-          runs(node("span", "tl-tile-sub"), tile.sub),
-        ];
-        if (tile.gloss) parts.push(node("span", "tl-tile-gloss", tile.gloss));
-        card.append(...parts);
-        if (tile.select) {
-          // 按鈕的名稱只是「技法：主星」；其下的期間與名詞解釋是描述，不併進名稱（否則一顆按鈕念兩百字）。
-          parts.forEach((part, index) => { part.id = `annual-tile-${tile.key}-${index}`; });
-          card.setAttribute("aria-labelledby", parts.slice(0, 2).map((part) => part.id).join(" "));
-          if (parts.length > 2) card.setAttribute("aria-describedby", parts.slice(2).map((part) => part.id).join(" "));
-        }
+        card.append(face, ...details);
         grid.appendChild(card);
       });
       return grid;
@@ -722,222 +832,16 @@
       }
       return box;
     }
-    function timeline() {
-      const model = state.model;
-      const [section, heading] = titledSection("tl-timeline", "annual-timeline-title", "一生的時間軸");
-      const head = node("div", "tl-panel-title");
-      head.append(heading, node("span", "note", "橫向捲動瀏覽；點任何一段看起訖、主星與算法。鍵盤：左右鍵換一段，上下鍵換到上一排或下一排。"));
-      section.appendChild(head);
-      const toolbar = node("div", "tl-toolbar");
-      toolbar.appendChild(node("span", "tl-dim", "範圍"));
-      toolbar.appendChild(segmented("時間軸範圍", ZOOMS, state.zoom, (value) => {
-        state.zoom = value;
-        renderAll();
-        const pressed = body.querySelector(`.tl-toolbar button[data-value="${value}"]`);
-        if (pressed) pressed.focus();
-      }));
-      section.appendChild(toolbar);
-      const frame = node("div", "tl-frame");
-      const labels = node("div", "tl-labels");
-      labels.setAttribute("aria-hidden", "true");
-      const axisLabel = node("div", "tl-axis-label", "足歲");
-      axisLabel.append(doc.createElement("br"), doc.createTextNode("年界日期"));
-      labels.appendChild(axisLabel);
-      const scroll = node("div", "tl-scroll");
-      const canvas = node("div", "tl-canvas");
-      // 刻度只是畫面上的尺：每一段的名稱已寫明起訖日期，報讀器不必再念一串「0 1990 1 1991」。
-      const axisRow = node("div", "tl-axis");
-      axisRow.setAttribute("aria-hidden", "true");
-      canvas.appendChild(axisRow);
-      let previousGroup = null;
-      model.lanes.forEach((lane) => {
-        const first = lane.group !== previousGroup;
-        previousGroup = lane.group;
-        const label = node("div", `tl-lane-label level-${Math.min(lane.level, 2)}${first ? " first" : ""}`);
-        const name = node("b");
-        name.append(node("span", "tl-long", lane.title), node("span", "tl-short", lane.short));
-        label.append(name, node("small", null, lane.subtitle));
-        labels.appendChild(label);
-        const row = node("div", `tl-lane level-${Math.min(lane.level, 2)}${first ? " first" : ""}`);
-        row.setAttribute("role", "group");
-        row.setAttribute("aria-label", lane.title);
-        row.dataset.lane = lane.id;
-        lane.items.forEach((item, index) => row.appendChild(segmentButton(lane, item, index)));
-        canvas.appendChild(row);
-      });
-      scroll.appendChild(canvas);
-      frame.append(labels, scroll);
-      section.appendChild(frame);
-      scroll.addEventListener("scroll", onTimelineScroll, { passive: true });
-      canvas.addEventListener("keydown", onTimelineKey);
-      const legend = node("div", "tl-legend");
-      [
-        ["tl-lg-today", "今天"], ["tl-lg-year", "年界（每年太陽回到出生位置的時刻）"],
-        ["tl-lg-loose", "解鎖（輪完一圈跳到對宮）"], ["tl-lg-trunc", "被上一層截斷"], ["tl-lg-node", "交點期不分子期"],
-      ].forEach(([className, text]) => {
-        const entry = node("span");
-        entry.append(node("i", className), doc.createTextNode(text));
-        legend.appendChild(entry);
-      });
-      section.appendChild(legend);
-      section.appendChild(node("p", "note", `底色只用兩種紙色交替，分辨相鄰兩段；顏色不代表任何好壞。期間起訖只到「日」：原典只給年數，分秒是假精度。日期是${Model.DATE_NOTE}。`));
-      return section;
+    function pickZoom(value) {
+      state.zoom = value;
+      renderAll();
+      const pressed = body.querySelector(`.tl-toolbar button[data-value="${value}"]`);
+      if (pressed) pressed.focus();
     }
-    function segmentButton(lane, item, index) {
-      const button = node("button", `tl-seg-item${index % 2 ? " alt" : ""}${item.kind === "node" ? " node" : ""}${item.truncated ? " trunc" : ""}${item.kind === "loosing" ? " loose" : ""}`);
-      button.type = "button";
-      button.dataset.item = item.id;
-      button.dataset.start = String(item.startDay);
-      button.dataset.end = String(item.endDay);
-      button.tabIndex = -1;
-      button.setAttribute("aria-pressed", String(item.id === state.selected));
-      button.setAttribute("aria-controls", "annual-detail");
-      const marks = [item.kind === "loosing" ? "解鎖" : "", item.truncated ? "被上一層截斷" : ""].filter(Boolean);
-      button.setAttribute("aria-label", `${lane.title}：${item.label}，${item.start.localDate} 到 ${item.end.open ? "超出本站能計算的範圍（到 2399 年為止）" : item.end.localDate}${marks.length ? `，${marks.join("，")}` : ""}`);
-      const label = node("span", "tl-seg-label");
-      const svg = glyph(item.glyph);
-      if (svg) label.appendChild(svg);
-      label.appendChild(node("span", "tl-seg-text", item.label));
-      button.dataset.labelLength = String([...(item.label || "")].length);
-      button.appendChild(label);
-      if (item.kind === "loosing") {
-        button.appendChild(node("span", "tl-loose-mark"));
-        button.appendChild(node("span", "tl-loose-text", "解鎖"));
-      }
-      if (item.startDay <= state.model.todayDay && state.model.todayDay < item.endDay) button.classList.add("now");
-      button.addEventListener("click", () => select(item.id, button));
-      return button;
-    }
-    function pixelsPerDay(width) {
-      const model = state.model;
-      if (state.zoom === "life") return width / Math.max(1, model.domain.endDay - model.domain.startDay);
-      if (state.zoom === "decade") return width / DAYS_PER_DECADE_VIEW;
-      const year = model.years[state.yearIndex];
-      return width / Math.max(1, (year.endDay - year.startDay) * 1.16);
-    }
-    /** 量出捲動區寬度後才排位置；排版只用日序，不換算任何日期。 */
-    function positionTimeline(keepLeft) {
-      const model = state.model;
-      const scroll = body.querySelector(".tl-scroll");
-      const canvas = body.querySelector(".tl-canvas");
-      if (!scroll || !canvas) return;
-      const width = Math.max(240, scroll.clientWidth || 0);
-      const ppd = pixelsPerDay(width);
-      const domain = model.domain;
-      const x = (day) => (Math.min(Math.max(day, domain.startDay), domain.endDay) - domain.startDay) * ppd;
-      const total = Math.ceil((domain.endDay - domain.startDay) * ppd);
-      canvas.style.width = `${total}px`;
-      const axis = canvas.querySelector(".tl-axis");
-      // 刻度先每年畫一個，量出最寬的標籤（字型由瀏覽器決定，Linux 的 Noto 比 macOS 寬），再只留每 step 年一個：
-      // 相鄰兩個標籤之間至少放得下一個標籤。固定的「每 10 年一格」在窄的主欄或寬的字型下會讓年份疊成「1981988199…」。
-      axis.replaceChildren();
-      const ticks = model.years.map((year) => {
-        const tick = node("div", "tl-tick");
-        tick.style.left = `${x(year.startDay)}px`;
-        tick.appendChild(node("b", null, `${year.n}`));
-        tick.appendChild(doc.createElement("br"));
-        tick.appendChild(doc.createTextNode(state.zoom === "year"
-          ? `${year.start.localDate} ${year.start.localTime || ""}`.trim() : year.start.localDate.slice(0, 4)));
-        axis.appendChild(tick);
-        return [year, tick];
-      });
-      const widest = Math.max(0, ...ticks.map(([, tick]) => tick.scrollWidth || 0));
-      // 量不到寬度（尚未排版）時以字數估：數字約 0.6em。
-      const labelPx = widest > 0 ? widest + 6 : (state.zoom === "year" ? 17 : 5) * 14 * 0.6 + 6;
-      const yearPx = 365.25 * ppd;
-      const step = [1, 2, 5, 10, 20, 25, 50].find((every) => every * yearPx >= labelPx) || 50;
-      ticks.forEach(([year, tick]) => { if (year.n % step) tick.remove(); });
-      canvas.querySelectorAll(".tl-seg-item").forEach((button) => {
-        const start = Number(button.dataset.start);
-        const end = Number(button.dataset.end);
-        const visible = start < domain.endDay;
-        button.hidden = !visible;
-        if (!visible) return;
-        const left = x(start);
-        const w = Math.max(1, x(end) - left);
-        button.style.left = `${left}px`;
-        button.style.width = `${w}px`;
-        button.dataset.size = Model.segmentSize(w, Number(button.dataset.labelLength) || 0);
-      });
-      canvas.querySelectorAll(".tl-vline").forEach((line) => line.remove());
-      const vline = (className, day, text) => {
-        const line = node("div", `tl-vline ${className}`);
-        line.style.left = `${x(day)}px`;
-        line.setAttribute("aria-hidden", "true");
-        if (text) line.appendChild(node("span", null, text));
-        canvas.appendChild(line);
-      };
-      if (state.zoom !== "life") model.years.forEach((year) => vline("year", year.startDay, null));
-      const year = model.years[state.yearIndex];
-      vline("selected", year.startDay, `第 ${year.n + 1} 年起`);
-      vline("selected", year.endDay, null);
-      if (model.todayDay >= domain.startDay && model.todayDay <= domain.endDay) vline("today", model.todayDay, `今天 ${model.today}`);
-      refreshRovingStops();
-      if (keepLeft !== null && keepLeft !== undefined) { scroll.scrollLeft = keepLeft; } else if (state.zoom === "life") {
-        scroll.scrollLeft = 0;
-      } else {
-        const centre = state.yearIndex === model.currentIndex && state.zoom !== "year" ? model.todayDay : (year.startDay + year.endDay) / 2;
-        scroll.scrollLeft = Math.max(0, x(centre) - width / 2);
-      }
-    }
-    // 每條泳道只有一個 Tab 停點：選取中的那段，否則是參考日那一段，否則第一段。
-    function refreshRovingStops() {
-      const model = state.model;
-      const reference = Model.referenceDay(model, state.yearIndex);
-      body.querySelectorAll(".tl-lane").forEach((row) => {
-        const buttons = [...row.querySelectorAll(".tl-seg-item:not([hidden])")];
-        buttons.forEach((button) => { button.tabIndex = -1; });
-        const stop = buttons.find((button) => button.dataset.item === state.selected)
-          || buttons.find((button) => Number(button.dataset.start) <= reference && reference < Number(button.dataset.end)) || buttons[0];
-        if (stop) stop.tabIndex = 0;
-      });
-    }
-    function onTimelineKey(event) {
-      const button = event.target.closest && event.target.closest(".tl-seg-item");
-      if (!button) return;
-      const row = button.closest(".tl-lane");
-      const buttons = [...row.querySelectorAll(".tl-seg-item:not([hidden])")];
-      const index = buttons.indexOf(button);
-      let target = null;
-      if (event.key === "ArrowRight") target = buttons[index + 1];
-      else if (event.key === "ArrowLeft") target = buttons[index - 1];
-      else if (event.key === "Home") target = buttons[0];
-      else if (event.key === "End") target = buttons[buttons.length - 1];
-      else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        const rows = [...body.querySelectorAll(".tl-lane")];
-        const other = rows[rows.indexOf(row) + (event.key === "ArrowDown" ? 1 : -1)];
-        if (other) {
-          const day = Number(button.dataset.start);
-          const candidates = [...other.querySelectorAll(".tl-seg-item:not([hidden])")];
-          target = candidates.find((candidate) => Number(candidate.dataset.start) <= day && day < Number(candidate.dataset.end))
-            || candidates.find((candidate) => Number(candidate.dataset.start) >= day) || candidates[candidates.length - 1];
-        }
-      } else { return; }
-      event.preventDefault();
-      if (!target) return;
-      row.querySelectorAll(".tl-seg-item").forEach((candidate) => { candidate.tabIndex = -1; });
-      target.closest(".tl-lane").querySelectorAll(".tl-seg-item").forEach((candidate) => { candidate.tabIndex = -1; });
-      target.tabIndex = 0;
-      button.tabIndex = row.contains(target) ? -1 : 0;
-      target.focus({ preventScroll: true });
-      if (typeof target.scrollIntoView === "function") {
-        target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reducedMotion() ? "auto" : "smooth" });
-      }
-    }
-    function onTimelineScroll() {
-      if (scrollTimer !== null) win.clearTimeout(scrollTimer);
-      scrollTimer = win.setTimeout(() => {
-        scrollTimer = null;
-        if (!state.model || state.zoom === "life") return;
-        const scroll = body.querySelector(".tl-scroll");
-        if (!scroll) return;
-        const width = Math.max(240, scroll.clientWidth || 0);
-        const ppd = pixelsPerDay(width);
-        const from = state.model.domain.startDay + scroll.scrollLeft / ppd;
-        queueLevel2(Math.floor(from), Math.ceil(from + width / ppd));
-      }, SCROLL_SETTLE_MS);
-    }
-    function yearbook() {
+    /**
+     * 逐年年表。onlyDecade（列印用）：只有選定年度所在的那十年，整段攤開；時間軸檢視時，紙上靠它列出每一年。
+     */
+    function yearbook({ onlyDecade = false } = {}) {
       const model = state.model;
       const [section, heading] = titledSection("tl-yearbook", "annual-yearbook-title", "逐年年表");
       const head = node("div", "tl-panel-title");
@@ -953,7 +857,9 @@
       // 手機上一年的格子要好幾個螢幕高：只展開選定的那一年，其他年度只留年度列，點一下展開。
       // 列印與桌機照舊全部展開（收起只在窄螢幕的畫面上生效，見 timelords.css）。
       const collapsible = matches(MOBILE_QUERY);
-      for (let start = 0; start < model.years.length; start += 10) {
+      const firstStart = onlyDecade ? state.yearIndex - (state.yearIndex % 10) : 0;
+      const lastStart = onlyDecade ? firstStart : model.years.length - 1;
+      for (let start = firstStart; start <= lastStart; start += 10) {
         const years = model.years.slice(start, start + 10);
         const indexes = years.map((_, offset) => start + offset);
         const details = node("details", "tl-decade");
@@ -962,7 +868,8 @@
         const first = years[0];
         const last = years[years.length - 1];
         details.appendChild(node("summary", null, `${first.n}–${last.n} 足歲（${first.start.localDate.slice(0, 4)}–${(last.end.open ? last.start : last.end).localDate.slice(0, 4)}）`));
-        details.addEventListener("toggle", () => {
+        // 印出來的那一份不聽開合：打開一段十年會去取它的第二層，列印不送請求。
+        if (!onlyDecade) details.addEventListener("toggle", () => {
           state.openDecades.set(start, details.open);
           if (details.open) queueLevel2(first.startDay, last.endDay);
         });
@@ -979,6 +886,7 @@
         indexes.forEach((index) => {
           const year = model.years[index];
           const row = node("tr", index === model.currentIndex ? "is-current" : "");
+          if (index === model.currentIndex) row.setAttribute("aria-current", "date");
           if (index === state.yearIndex) row.classList.add("is-selected");
           const th = node("th", "tl-book-year");
           th.scope = "row";
@@ -1009,7 +917,9 @@
       }
       section.appendChild(node("p", "note", `日期是${Model.DATE_NOTE}。`));
       // 只在紙上出現：列印不展開收著的十年，也不為了列印向伺服器取第二層。
-      section.appendChild(node("p", "note tl-print-note", "列印只印畫面上已展開的十年；收著的十年與還沒取到的第二層，列印時不會另外向伺服器取。"));
+      section.appendChild(node("p", "note tl-print-note", onlyDecade
+        ? "這裡只印選定年度所在的十年；要印別的十年，先在「逐年年表」展開。還沒載入的第二層，列印時不會另外載入。"
+        : "列印只印畫面上已展開的十年；還沒載入的第二層，列印時不會另外載入。"));
       return section;
     }
     /** 手機年表的年度列：整列標題是一個展開／收起的按鈕（aria-expanded），收起時藏起那一年的格子。 */
@@ -1241,15 +1151,106 @@
       box.appendChild(list);
       return box;
     }
+    // 列印：時間軸檢視在紙上看不出每一年輪到誰，列印前接上選定年度所在的十年，印完拿掉；不送任何請求。
+    function preparePrint() {
+      state.printing = true;
+      if (!state.model || state.stale || !state.model.lanes.length || state.view !== "timeline") return;
+      const main = body.querySelector(".tl-main");
+      if (!main || body.querySelector(".tl-print-book")) return;
+      const book = yearbook({ onlyDecade: true });
+      book.classList.add("tl-print-book");
+      book.querySelectorAll("[id]").forEach((entry) => { entry.id = `${entry.id}-print`; });
+      book.setAttribute("aria-labelledby", `${book.getAttribute("aria-labelledby")}-print`);
+      main.appendChild(book);
+    }
+    function endPrint() {
+      body.querySelectorAll(".tl-print-book").forEach((entry) => entry.remove());
+      // 紙本版面換回來時，摺疊的 toggle 與時間軸的捲動隨後才到：等它們過去，才再當成使用者的動作。
+      win.setTimeout(() => { state.printing = false; }, PRINT_SETTLE_MS);
+    }
+    // ── 總覽的「此刻」：今天各技法輪到誰。與這一章同一個模型；還沒回來、沒有排出、不能算時照實寫在那裡。 ──
+    const nowPanel = { date: el("now-panel-date"), age: el("now-panel-age"), short: el("now-panel-short"), body: el("now-panel-body"), load: el("now-panel-load"), shown: null };
+    const LEVEL_NAMES = Object.freeze({ firdaria: "主期 › 子期", zodiacal_releasing: "大期 › 小期", decennials: "第一層 › 第二層" });
+    function nowHolder(item, className) {
+      const holder = node("span", className);
+      const svg = glyph(item.glyph);
+      if (svg) holder.appendChild(svg);
+      holder.appendChild(doc.createTextNode(item.label));
+      if (item.kind === "loosing") holder.append(doc.createTextNode(" "), node("small", null, "解鎖"));
+      return holder;
+    }
+    function nowRow({ system, role, first, second }) {
+      const row = node("div", "now-row");
+      const name = node("dt", null, role ? `${system.title}（${TimeMap.SAMPLE_NAMES[role]}）` : system.title);
+      const yearly = system.technique === "annual_profection";
+      const lord = yearly && first && first.aside ? `年主星 ${first.aside.label}` : LEVEL_NAMES[system.technique];
+      if (lord) name.append(doc.createTextNode(" "), node("small", null, lord));
+      const value = node("dd");
+      row.append(name, value);
+      if (!first) { value.textContent = "這一天沒有期間"; return row; }
+      const line = node("p", "now-value");
+      line.appendChild(nowHolder(first, "now-first"));
+      if (second && second.kind !== "node") line.append(node("i", null, " › "), nowHolder(second, "now-second"));
+      value.appendChild(line);
+      const month = yearly && !role ? Model.itemAt(state.model, "monthly_profection", state.model.todayDay) : null;
+      if (month) {
+        const months = node("p", "now-sub", "月小限 ");
+        months.append(nowHolder(month, "now-second"), doc.createTextNode("，到 "), node("span", "tl-num", month.end.localDate));
+        value.appendChild(months);
+      }
+      const share = (state.model.todayDay - first.startDay) / Math.max(1, first.endDay - first.startDay);
+      const bar = node("span", "now-bar");
+      bar.setAttribute("aria-hidden", "true");
+      const past = node("i");
+      past.style.width = `${Math.min(100, Math.max(0, share * 100)).toFixed(1)}%`;
+      bar.appendChild(past);
+      const span = node("p", "now-span tl-num");
+      span.append(node("span", null, first.start.localDate), node("span", "visually-hidden", " 到 "), node("span", null, first.end.open ? "2399 年之後" : first.end.localDate));
+      value.append(bar, span);
+      return row;
+    }
+    function renderNow() {
+      if (!nowPanel.body) return;
+      const { model } = state;
+      nowPanel.load.hidden = Boolean(model) || state.loading || routeUnavailable;
+      nowPanel.load.textContent = startButton.textContent;
+      nowPanel.load.disabled = startButton.disabled;
+      const text = model ? null : state.loading ? "正在排時間主星…" : statusLine.textContent || "這次還沒有排時間主星。";
+      if (model ? nowPanel.shown === model : nowPanel.shown === text) return;
+      nowPanel.shown = model || text;
+      nowPanel.body.classList.toggle("is-waiting", !model && state.loading);
+      const year = model ? model.years[model.currentIndex] : null;
+      nowPanel.date.textContent = model ? model.today : "";
+      nowPanel.age.textContent = year ? `${year.n} 足歲，第 ${year.n + 1} 年` : "";
+      nowPanel.short.textContent = "";
+      if (!model) {
+        nowPanel.body.replaceChildren(node("p", "now-note", text));
+        nowPanel.short.textContent = state.loading ? text : state.failed ? "時間主星沒有排出來" : "還沒有排時間主星";
+        return;
+      }
+      const readings = year && model.lanes.length ? TimeMap.readingsAt(model, TimeMap.systemsOf(model), model.todayDay) : [];
+      const list = node("dl", "now-list");
+      list.append(...readings.map(nowRow));
+      const missing = Model.unavailableTechniques(model).filter((entry) => entry.key !== "monthly_profection")
+        .map((entry) => node("p", "now-note", `${entry.title}沒有算。${entry.text}`));
+      nowPanel.body.replaceChildren(...(readings.length ? [list] : []), ...missing);
+      if (!readings.length) { nowPanel.short.textContent = "這些技法要有出生時刻才能算"; return; }
+      if (readings.some(({ role }) => role)) { nowPanel.short.textContent = "出生時刻不確定，有幾種可能"; return; }
+      const certain = readings.filter(({ first }) => first);
+      nowPanel.short.textContent = certain.map(({ system, first }) => (system.technique === "annual_profection"
+        ? (first.aside ? `年主星 ${first.aside.label}` : `小限 ${first.label}`) : system.technique === "firdaria" ? `法達 ${first.label}` : "")).filter(Boolean).join("・");
+    }
+    if (nowPanel.load) nowPanel.load.addEventListener("click", load);
     const START_LABEL = startButton.textContent;
+    const RETRY_LABEL = "再試一次";
     function showUnavailable() {
       startButton.textContent = "年度時間主星尚未開放";
       setStatus("這個伺服器還沒有開放年度時間主星；本命盤的結果不受影響。", "info");
       refreshControls();
     }
     function refreshControls() {
-      startButton.disabled = routeUnavailable || !state.payload || state.stale || state.loading;
-      if (!routeUnavailable) startButton.textContent = START_LABEL;
+      startButton.disabled = routeUnavailable || !state.payload || state.stale || state.loading || state.retryAt > 0;
+      if (!routeUnavailable) startButton.textContent = state.failed ? RETRY_LABEL : START_LABEL;
       const months = monthsState();
       const ics = el("annual-ics");
       if (ics) ics.disabled = state.stale || !state.model || months === "pending" || months === "stopped";
@@ -1260,14 +1261,17 @@
       }
       body.querySelectorAll("[data-annual-table]").forEach((button) => { button.disabled = state.stale || !state.model; });
       solarReturn.syncButton();
+      timeMap.sync();
       const note = el("annual-ics-months");
       if (note) {
         note.hidden = months === "ready";
         note.textContent = { failed: ICS_MONTHS_FAILED, pending: ICS_MONTHS_PENDING, stopped: ICS_MONTHS_STOPPED }[months] || "";
       }
+      renderNow();
     }
-    function show(payload) {
+    function show(payload, { compact = false } = {}) {
       drop();
+      state.compact = compact;
       syncOptionLabels();
       state.payload = payload;
       host.hidden = false;
@@ -1283,8 +1287,9 @@
       level2Lifecycle.clear();
       solarReturn.clear();
       life.clear();
-      if (scrollTimer !== null) { win.clearTimeout(scrollTimer); scrollTimer = null; }
+      timeMap.clear();
       if (midnightTimer !== null) { win.clearTimeout(midnightTimer); midnightTimer = null; }
+      clearFailure();
       clearLevel2Timers();
       Object.assign(state, {
         payload: null, stale: false, loading: false, data: null, model: null, sources: [], view: null,
@@ -1343,9 +1348,11 @@
     return Object.freeze({
       show, drop, setStale,
       // 與按「排出時間主星」同一個動作（計算頁在古典完整算完星盤後呼叫）。
-      load, prefer: (technique) => { preferredTechnique = technique || null; },
+      load, reveal, preparePrint, endPrint, prefer: (technique) => { preferredTechnique = technique || null; },
       // 一頁摘要的一行（選定的那一年由誰輪值）；還沒排出或表單已改動時是 null。
       briefLine: () => (state.model && !state.stale ? Model.briefLine(state.model, state.yearIndex) : null),
+      // 時間主星表的檔案，由計算頁與本命盤一起交給瀏覽器；還沒排出或表單已改動時是 null。
+      tableArtifact: (format) => (state.model && !state.stale ? Model.buildTimeLordTableArtifact(state.model, state.sources, format) : null),
       snapshot: () => ({
         view: state.view, zoom: state.zoom, yearIndex: state.yearIndex, selected: state.selected,
         stale: state.stale, hasModel: Boolean(state.model), loaded: state.data ? [...state.data.level2LoadedFor] : [],

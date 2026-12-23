@@ -1413,6 +1413,16 @@ def _hour_planet_in_house(
 
 
 _ANGLE_AT_CUSP = {1: "asc", 4: "ic", 7: "desc", 10: "mc"}
+# Swiss subtracts the ayanamsa from each sidereal cusp on its own, so cusp 4 or 7
+# can differ from MC or ASC + 180 in the last binary digits (about 1e-13 degrees).
+_SAME_ANGLE_TOLERANCE_DEGREES = 1e-9
+
+
+def _same_longitudes(left: list[float], right: list[float]) -> bool:
+    return all(
+        abs((a - b + 180.0) % 360.0 - 180.0) <= _SAME_ANGLE_TOLERANCE_DEGREES
+        for a, b in zip(left, right, strict=True)
+    )
 
 
 def _hour_angle_envelopes(
@@ -1437,7 +1447,7 @@ def _hour_angle_envelopes(
         # of repeating its envelope.  Whole-sign, equal-from-MC and the
         # like differ from the angle, so they keep their own.
         angle = _ANGLE_AT_CUSP.get(index + 1)
-        if angle is not None and angle_values[angle] == values:
+        if angle is not None and _same_longitudes(angle_values[angle], values):
             house_cusps.append({
                 "house": index + 1,
                 "same_as_angle": angle,

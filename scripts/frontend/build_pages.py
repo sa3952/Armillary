@@ -264,8 +264,8 @@ def armillary_named_svg() -> str:
 API_PATH_PREFIX = "/api/"
 
 # og:image switch: None puts no image in any head and keeps the plain summary card; an asset name puts that PNG in
-# every page's og:image.  Its source and render record are scripts/frontend/og_card.py, and `--check` fails when the
-# committed PNG is not the render of that source.  The URL is absolute and carries the asset's content version, so a
+# every page's og:image, except that an article names its own card (`og_image_of`).  The sources and render records are
+# scripts/frontend/og_card.py and og_article.py, and `--check` fails when a committed PNG is not the render of its source.  The URL is absolute and carries the asset's content version, so a
 # new card is a new URL; the width and height are read from the PNG itself.
 OG_IMAGE_ASSET: str | None = f"{DEFAULT_LOCALE}/og-card.png"
 OG_IMAGE_ALT = "渾儀 Armillary：可驗證的古典西洋占星計算器"
@@ -318,6 +318,13 @@ def png_dimensions(data: bytes) -> tuple[int, int]:
     if not width or not height:
         raise ValueError("og:image PNG has no size")
     return width, height
+
+def og_image_of(item: dict, headline: str | None) -> tuple[str | None, str]:
+    """The page's og:image asset and its alt text: an article's own card, for every other page the shared one."""
+    if OG_IMAGE_ASSET is None or not is_article(item):
+        return OG_IMAGE_ASSET, OG_IMAGE_ALT
+    from scripts.frontend import og_article
+    return og_article.card_asset(item), og_article.card_alt(headline or "")
 
 def og_image_url(origin: str, asset: str | None = None, frontend: Path | None = None) -> str | None:
     asset = OG_IMAGE_ASSET if asset is None else asset
@@ -650,8 +657,9 @@ def fill_figure_script(body: str, item: Mapping) -> str:
         if _INTERACTIVE_FIGURE.search(body):
             raise ValueError(f"page {item['key']!r} has figure controls outside a figure[data-fx]")
         return body
-    if not is_article(item):
-        raise ValueError(f"article figure on a page that is not an article: {item['key']!r}")
+    # A static plate may sit on any page; the figure script (and its controls) only on an article.
+    if not is_article(item) and _INTERACTIVE_FIGURE.search(body):
+        raise ValueError(f"interactive figure on a page that is not an article: {item['key']!r}")
     return body + "\n" + FIGURE_SCRIPT if _INTERACTIVE_FIGURE.search(body) else body
 
 def inline_stylesheet(item: Mapping) -> str:
@@ -1024,7 +1032,7 @@ def _render_dated(item: dict, origin: str, body: str, headline: str | None,
     body = fill_method_updated(body, item, updated)
     body = _with_article_report_link(_with_article_support(body))
     metadata = structured_data.metadata_values(item, origin, headline, updated, body)
-    og_image, twitter_card = og_image_markup(origin)
+    og_image, twitter_card = og_image_markup(origin, *og_image_of(item, headline))
     # {{body}} goes in first, then {{assets}} stamps the content version, in that order: fragments need the version key
     # too.  The /zh-TW/ sensitivity demo script belongs to that page alone (in _shell.html every other page would load
     # a useless file), so a fragment must be able to write ?v={{assets}}; tests/integration/test_hosted_profile.py
@@ -1396,6 +1404,10 @@ def main() -> int:
             for error in og_card.render_record_errors():
                 print(error, file=sys.stderr)
                 drift.append(og_card.RENDER_RECORD.name)
+        from scripts.frontend import og_article
+        for error in og_article.render_record_errors():
+            print(error, file=sys.stderr)
+            drift.append(og_article.RENDER_RECORD.name)
     if args.check and drift:
         print("PAGE BUILD DRIFT: " + ", ".join(drift), file=sys.stderr)
         print("re-run: python -m scripts.frontend.build_pages", file=sys.stderr)

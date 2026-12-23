@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alois Treindl <alois@astro.ch>
+Date: Sat, 4 Jan 2025 14:32:19 +0100
+Subject: [PATCH 3/7] fixed buy in swe_sol_eclipse_where(). Now only
+ geo_pos[0..1] are set to zero, instead of 0..9.
+
+(cherry picked from commit 8c643319cc006b81594c577196da4cac9aaad664)
+---
+ swecl.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libswe/swecl.c b/libswe/swecl.c
+index d5f51b4..fe5c510 100644
+--- a/libswe/swecl.c
++++ b/libswe/swecl.c
+@@ -771,7 +771,7 @@ iter_where:
+   } else {
+     if (serr != NULL)
+       sprintf(serr, "no solar eclipse at tjd = %f", tjd);
+-    for (i = 0; i < 10; i++)
++    for (i = 0; i < 2; i++)
+       geopos[i] = 0;
+     *dcore = 0;
+     retc = 0;

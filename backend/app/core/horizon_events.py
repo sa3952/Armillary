@@ -305,7 +305,9 @@ PROVENANCE: Final = {
 # looks up to about one day; the pre-filter reads the declination up to two
 # days past a probe start (the probe day and the next), never past the far end
 # of the seasonal horizon plus two days, and the altitude envelope spans -0.5
-# to +1.5 days.  Two days covers all of them on both sides.
+# to +1.5 days.  Two days covers all of them after the reference.  Before it the
+# walk may read the interval preceding its first one (SKIPPED_EVENT_RETURN_DAYS),
+# up to about two hours more; accepted years start a century after the files do.
 SEARCH_COVERAGE_MARGIN_DAYS: Final = 2.0
 
 
@@ -774,7 +776,9 @@ def _walk_probe(
 # same rise a second apart.  Every walk therefore starts from a fixed grid:
 # the events of the interval (g, g + 1], g a whole Julian day (12:00 UT), are
 # the chain Swiss gives from g itself, then from just past each event found,
-# until a probe leaves the interval.  An event's value depends only on the
+# until a probe leaves the interval; an event that chain misses at the start of
+# its interval comes from the previous one (SKIPPED_EVENT_RETURN_DAYS below),
+# also from fixed starts.  An event's value depends only on the
 # interval it lies in, never on the instant searched from; a walk reads the
 # intervals it needs and keeps the events on its side of the reference.
 SEARCH_GRID_DAYS: Final = 1.0
@@ -785,6 +789,17 @@ CHAIN_RESUME_DAYS: Final = 1.0 / 1440.0
 # Roots of one event solved from two grid cells lie within this of each other;
 # two real events of one kind are hours apart.
 SAME_EVENT_DAYS: Final = 60.0 / SECONDS_PER_DAY
+# Swiss's fast rise/set method (below 60 degrees, 65 for the Sun) estimates an
+# event without refraction before refining it.  A sunset or moonset within
+# about a quarter of an hour after the start can be estimated before the start,
+# and the method then answers with the next one, a day later.  Any method can
+# also solve an event within a second of a grid point to a root on the other
+# side of it.  An interval whose first answer lies this far from its start, or
+# that has none, may therefore hide an event at its start.  The previous
+# interval's chain sees that event from a day away, as the event past its own
+# end; it is read only in this case.  Events of one kind are at least 0.95 days
+# apart wherever the fast method applies.
+SKIPPED_EVENT_RETURN_DAYS: Final = 0.9
 # A chain finds at most a couple of events of one kind per day (a grazing
 # contact adds one more); four is a bound no real sky reaches.
 WALK_EVENTS_PER_DAY_BOUND: Final = 4
@@ -806,6 +821,54 @@ class _Observer:
     temperature_c: float
 
 
+def _interval_chain(
+    grid_start: float,
+    stop_after: float,
+    body_id: int,
+    event_name: str,
+    observer: _Observer,
+    probe_cache: HorizonProbeCache | None,
+    *,
+    within_empty_run: bool,
+) -> tuple[list[float], float | None]:
+    """Swiss's own chain from ``grid_start``: its events in (grid_start,
+    grid_start + 1], in time order, and the event it found past that end.
+
+    The chain stops early once it has an event later than ``stop_after`` and
+    than SAME_EVENT_DAYS past the start (one nearer the start may be the
+    previous interval's); nothing past the end is known then.  A probe day the
+    pre-filter proves crossing-free has none, which is what its probe would
+    have answered.
+    """
+    geopos, pressure_hpa, temperature_c = (
+        observer.geopos, observer.pressure_hpa, observer.temperature_c
+    )
+    if event_name in HORIZON_CROSSINGS and not _crossing_geometrically_possible(
+        grid_start, body_id, geopos, pressure_hpa, temperature_c, probe_cache
+    ):
+        return [], None
+    events: list[float] = []
+    start = grid_start
+    for _ in range(WALK_EVENTS_PER_DAY_BOUND + 1):
+        status, found = _walk_probe(
+            start, body_id, event_name, geopos, pressure_hpa, temperature_c,
+            probe_cache, within_empty_run=within_empty_run and not events,
+        )
+        # -2: nothing in Swiss's own one/two-day window from this start, which
+        # covers the rest of the interval.
+        if status != 0 or found is None:
+            return events, None
+        if found > grid_start + SEARCH_GRID_DAYS:
+            return events, found
+        if found <= start:
+            raise _walk_bound_exceeded()
+        events.append(found)
+        if found > max(stop_after, grid_start + SAME_EVENT_DAYS):
+            return events, None
+        start = found + CHAIN_RESUME_DAYS
+    raise _walk_bound_exceeded()
+
+
 def _grid_interval_events(
     grid_start: float,
     stop_after: float,
@@ -818,36 +881,43 @@ def _grid_interval_events(
 ) -> list[float]:
     """The events of (grid_start, grid_start + 1], in time order.
 
-    The chain stops early once it has an event later than ``stop_after``; every
-    event it returns has the value any other walk reads for it.  A probe day
-    the pre-filter proves crossing-free has none, which is what its probe would
-    have answered.
+    The list may end early once it has an event later than ``stop_after``;
+    every event it returns has the value any other walk reads for it.  The
+    interval's own chain decides, except for an event at its very start, which
+    the chain can skip or share with the previous interval (see
+    SKIPPED_EVENT_RETURN_DAYS); there the previous interval's chain settles it.
     """
-    geopos, pressure_hpa, temperature_c = (
-        observer.geopos, observer.pressure_hpa, observer.temperature_c
+    events, beyond = _interval_chain(
+        grid_start, stop_after, body_id, event_name, observer, probe_cache,
+        within_empty_run=within_empty_run,
     )
-    if event_name in HORIZON_CROSSINGS and not _crossing_geometrically_possible(
-        grid_start, body_id, geopos, pressure_hpa, temperature_c, probe_cache
+    first = events[0] if events else beyond
+    if first is not None and (
+        SAME_EVENT_DAYS <= first - grid_start <= SKIPPED_EVENT_RETURN_DAYS
     ):
-        return []
-    events: list[float] = []
-    start = grid_start
-    for _ in range(WALK_EVENTS_PER_DAY_BOUND + 1):
-        status, found = _walk_probe(
-            start, body_id, event_name, geopos, pressure_hpa, temperature_c,
-            probe_cache, within_empty_run=within_empty_run and not events,
+        return events
+    earlier, carried = _interval_chain(
+        grid_start - SEARCH_GRID_DAYS, math.inf, body_id, event_name, observer, probe_cache,
+        within_empty_run=within_empty_run,
+    )
+    if events and earlier and events[0] - earlier[-1] < SAME_EVENT_DAYS:
+        return events[1:]
+    if (
+        carried is not None
+        and carried <= grid_start + SEARCH_GRID_DAYS
+        and (first is None or first - carried >= SAME_EVENT_DAYS)
+    ):
+        # A day away the fast method can leave a moonset several seconds off;
+        # from half a day away it converges like any other event's.
+        _status, resolved = _walk_probe(
+            grid_start - SEARCH_GRID_DAYS / 2, body_id, event_name,
+            observer.geopos, observer.pressure_hpa, observer.temperature_c,
+            probe_cache, within_empty_run=False,
         )
-        # -2: nothing in Swiss's own one/two-day window from this start, which
-        # covers the rest of the interval.
-        if status != 0 or found is None or found > grid_start + SEARCH_GRID_DAYS:
-            return events
-        if found <= start:
-            raise _walk_bound_exceeded()
-        events.append(found)
-        if found > stop_after:
-            return events
-        start = found + CHAIN_RESUME_DAYS
-    raise _walk_bound_exceeded()
+        if resolved is not None and grid_start < resolved < carried + SAME_EVENT_DAYS:
+            carried = resolved
+        return [carried, *events]
+    return events
 
 
 def _first_event_after(

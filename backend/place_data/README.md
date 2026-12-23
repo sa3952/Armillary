@@ -33,8 +33,10 @@ fresh downloads produces a **new** catalogue (new input hashes, new release unit
 priority canary, reads every row named in `source_corrections` back from the database and requires its
 corrected value, and binds the artifact to the producer: the manifest's `generator_version` and
 `source_corrections_table_sha256` must equal the producer's current `GENERATOR_VERSION` and correction table,
-so a correction added without a rebuild fails. The container image ships no producer and runs it with
-`--installed-image`, which keeps the row checks and skips only that binding.
+so a correction added without a rebuild fails. The container image ships no producer; the image build runs it
+with `--installed-image`, which keeps the integrity and row checks and skips only that binding, and fails the
+build on any error. At container start the entrypoint adds `--identity-only`: size, SHA-256 and sidecars against
+the manifest in the same read-only image, which proves the started bytes are the ones the build checked.
 
 Producing a catalogue from pinned snapshots：
 

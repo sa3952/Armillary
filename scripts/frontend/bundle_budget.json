@@ -1,0 +1,290 @@
+{
+ "files": {
+  "article-figures.js": {
+   "gzip": 1300,
+   "raw": 3700
+  },
+  "calculate.js": {
+   "gzip": 65100,
+   "raw": 218000
+  },
+  "chart-glyphs.js": {
+   "gzip": 12000,
+   "raw": 28300
+  },
+  "chart-square.js": {
+   "gzip": 6800,
+   "raw": 17200
+  },
+  "chart-wheel-aspects.js": {
+   "gzip": 3400,
+   "raw": 8600
+  },
+  "chart-wheel-model.js": {
+   "gzip": 15200,
+   "raw": 46300
+  },
+  "chart-wheel.js": {
+   "gzip": 11000,
+   "raw": 33300
+  },
+  "client-context.js": {
+   "gzip": 7400,
+   "raw": 19400
+  },
+  "exporters.js": {
+   "gzip": 10800,
+   "raw": 33900
+  },
+  "fold.js": {
+   "gzip": 2300,
+   "raw": 6100
+  },
+  "glossary.js": {
+   "gzip": 10300,
+   "raw": 24600
+  },
+  "hero.js": {
+   "gzip": 1300,
+   "raw": 2800
+  },
+  "house-sphere-core.js": {
+   "gzip": 2400,
+   "raw": 5900
+  },
+  "house-sphere.js": {
+   "gzip": 10800,
+   "raw": 27600
+  },
+  "labels.js": {
+   "gzip": 4100,
+   "raw": 8500
+  },
+  "location-receipt.js": {
+   "gzip": 700,
+   "raw": 1800
+  },
+  "options-catalogue.js": {
+   "gzip": 11400,
+   "raw": 33700
+  },
+  "privacy-lifecycle.js": {
+   "gzip": 1900,
+   "raw": 5200
+  },
+  "request-input.js": {
+   "gzip": 5600,
+   "raw": 15400
+  },
+  "result-chapters.js": {
+   "gzip": 1800,
+   "raw": 5900
+  },
+  "sensitivity.js": {
+   "gzip": 2500,
+   "raw": 6100
+  },
+  "style/about.css": {
+   "gzip": 4900,
+   "raw": 17300
+  },
+  "style/accessibility.css": {
+   "gzip": 4300,
+   "raw": 13800
+  },
+  "style/blog-article-figures.css": {
+   "gzip": 8800,
+   "raw": 38200
+  },
+  "style/blog-article.css": {
+   "gzip": 5600,
+   "raw": 20600
+  },
+  "style/blog.css": {
+   "gzip": 4700,
+   "raw": 16700
+  },
+  "style/calculate-landing.css": {
+   "gzip": 5000,
+   "raw": 16900
+  },
+  "style/calculate.css": {
+   "gzip": 29100,
+   "raw": 156400
+  },
+  "style/changelog.css": {
+   "gzip": 4300,
+   "raw": 13900
+  },
+  "style/contact.css": {
+   "gzip": 4800,
+   "raw": 17500
+  },
+  "style/features.css": {
+   "gzip": 6200,
+   "raw": 24400
+  },
+  "style/home.css": {
+   "gzip": 9000,
+   "raw": 37100
+  },
+  "style/legal-copyright.css": {
+   "gzip": 5300,
+   "raw": 19700
+  },
+  "style/legal-privacy.css": {
+   "gzip": 5800,
+   "raw": 21700
+  },
+  "style/legal-terms.css": {
+   "gzip": 4900,
+   "raw": 17500
+  },
+  "style/methods-birth-time-conversion.css": {
+   "gzip": 5200,
+   "raw": 18200
+  },
+  "style/methods-decennials.css": {
+   "gzip": 5100,
+   "raw": 17600
+  },
+  "style/methods-glossary.css": {
+   "gzip": 4400,
+   "raw": 14100
+  },
+  "style/methods-time-lords.css": {
+   "gzip": 4900,
+   "raw": 16500
+  },
+  "style/methods.css": {
+   "gzip": 8100,
+   "raw": 34700
+  },
+  "style/not-found.css": {
+   "gzip": 4200,
+   "raw": 13200
+  },
+  "style/reports.css": {
+   "gzip": 5600,
+   "raw": 19839
+  },
+  "style/roadmap.css": {
+   "gzip": 6100,
+   "raw": 23600
+  },
+  "style/security-verify.css": {
+   "gzip": 5800,
+   "raw": 21100
+  },
+  "style/security.css": {
+   "gzip": 6200,
+   "raw": 23900
+  },
+  "style/support.css": {
+   "gzip": 4400,
+   "raw": 14500
+  },
+  "style/trust.css": {
+   "gzip": 6200,
+   "raw": 25300
+  },
+  "style/validation.css": {
+   "gzip": 5400,
+   "raw": 19500
+  },
+  "table-scroll.js": {
+   "gzip": 700,
+   "raw": 1500
+  },
+  "timelords-model.js": {
+   "gzip": 31600,
+   "raw": 99600
+  },
+  "timelords-timemap.js": {
+   "gzip": 12800,
+   "raw": 39400
+  },
+  "timelords.js": {
+   "gzip": 25300,
+   "raw": 82600
+  },
+  "timezone-names.js": {
+   "gzip": 3200,
+   "raw": 5500
+  },
+  "view-model.js": {
+   "gzip": 92700,
+   "raw": 295200
+  },
+  "visit-count.js": {
+   "gzip": 300,
+   "raw": 300
+  }
+ },
+ "pages": {
+  "404.html": 6000,
+  "about.html": 13300,
+  "accessibility.html": 9700,
+  "blog.html": 16100,
+  "blog/antiscia.html": 29600,
+  "blog/approximate-birth-hour.html": 32600,
+  "blog/ascendant-coordinates.html": 23600,
+  "blog/birth-time-sensitivity.html": 31900,
+  "blog/black-moon-lilith-mean-true-natural.html": 58500,
+  "blog/chart-calculation-accuracy.html": 32900,
+  "blog/chart-settings-reconcile.html": 11900,
+  "blog/choose-astrology-chart-calculator.html": 17900,
+  "blog/combustion-under-beams-cazimi.html": 38900,
+  "blog/day-or-night-chart.html": 19800,
+  "blog/dodecatemoria.html": 42900,
+  "blog/firdaria-night-node-order.html": 23600,
+  "blog/four-bounds-tables.html": 35900,
+  "blog/geocentric-vs-topocentric-moon.html": 31000,
+  "blog/hong-kong-birth-time.html": 35500,
+  "blog/house-systems-explained.html": 147800,
+  "blog/lot-of-fortune-formula.html": 27500,
+  "blog/lunar-mansions.html": 39000,
+  "blog/macau-birth-time.html": 29600,
+  "blog/mean-vs-osculating-node.html": 43900,
+  "blog/mercury-retrograde-2026.html": 48400,
+  "blog/mercury-station-direct-2026.html": 29300,
+  "blog/planetary-hours.html": 30800,
+  "blog/prenatal-syzygy.html": 32900,
+  "blog/profection-year-count.html": 10500,
+  "blog/rising-sign-tables.html": 29400,
+  "blog/taiwan-era-years-birth-time.html": 34400,
+  "blog/taiwan-time-zone-history.html": 30400,
+  "blog/time-lord-reference-cases.html": 23000,
+  "blog/time-lords-introduction.html": 55600,
+  "blog/triplicity-rulers.html": 26100,
+  "blog/tropical-vs-sidereal-zodiac.html": 16200,
+  "blog/true-solar-time.html": 33100,
+  "blog/unknown-birth-time.html": 28300,
+  "blog/verify-chart-calculation.html": 92200,
+  "blog/whole-sign-vs-placidus.html": 52300,
+  "calculate.html": 374500,
+  "calculate/decennials.html": 13200,
+  "calculate/firdaria.html": 13400,
+  "calculate/profections.html": 13600,
+  "calculate/zodiacal-releasing.html": 13400,
+  "changelog.html": 21500,
+  "contact.html": 12000,
+  "features.html": 24300,
+  "index.html": 27600,
+  "legal/copyright.html": 15000,
+  "legal/privacy.html": 19800,
+  "legal/terms.html": 12800,
+  "methods.html": 94600,
+  "methods/birth-time-conversion.html": 25900,
+  "methods/decennials.html": 20600,
+  "methods/glossary.html": 40600,
+  "methods/time-lords.html": 26600,
+  "reports.html": 16051,
+  "roadmap.html": 18900,
+  "security.html": 30100,
+  "security/verify.html": 336500,
+  "support.html": 9400,
+  "trust.html": 25200,
+  "validation.html": 19100
+ }
+}

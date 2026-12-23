@@ -1,7 +1,7 @@
 """The home page: the demonstration chart's numbers and the counts it states, from the product's own answers."""
 from __future__ import annotations
 
-from . import _demo, _site
+from . import _demo, _hero, _site
 from ._common import zh, zh_quantity
 
 FRAGMENT = "home"
@@ -76,7 +76,7 @@ def build() -> tuple[dict[str, str], list[str]]:
         f"{zh(hour['probes'])}個刻度是後端實際取樣的時刻",
         f"宮位分割<em>{zh(_site.count('house_system'))}種，或不算宮位</em>",
     ]
-    return {"trace-steps": trace}, quoted
+    return {"trace-steps": trace, "hero": _hero.markup()}, quoted
 
 def elsewhere(fragment: str) -> dict[str, list[str]]:
     return {"about": [

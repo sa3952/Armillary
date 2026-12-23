@@ -206,7 +206,8 @@ class _HeldFileResponse(_RangeLenientFileResponse):
 
     @asynccontextmanager
     async def _open_file(self) -> AsyncIterator[Any]:
-        yield _HeldBytes(self._held)
+        # Starlette takes the open file and its stat together.
+        yield _HeldBytes(self._held), self.stat_result
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         extensions = {

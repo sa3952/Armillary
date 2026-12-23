@@ -10,6 +10,11 @@ Corresponding Source publication receipt for its revision; a diagnostic build
 uses the default builder and is labelled provisional.  The receipt written to
 --evidence-dir binds the image ID to the revision, the context tree and the
 publication status.
+
+--reuse-system-layer (emergency builds whose fix is only in application code)
+builds just the data and code layers, with no apt, and puts the previous
+release image's first layer under them; the build fails unless the loaded image
+carries that layer's diff_id unchanged.
 """
 
 from __future__ import annotations
@@ -21,18 +26,23 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 from typing import Any
 
+from scripts.deployment.apt_mirror import MirrorRefusal, manifest_digest
 from scripts.deployment.frontend_release import validate_publication_receipt
 from scripts.publication.prepare_third_party_sources import SourcePreparationError, parse_lock
 from scripts.tools.commands import run_checked
 from scripts.tools.output_confinement import external_output_path
 from scripts.tools.source_tree_identity import materialize_git_snapshot, sha256_file
 from scripts.verification.build_provenance import write as write_provenance
+from scripts.verification.reuse_system_layer import (
+    ReuseFailure, compose_archive, read_saved_image, verify_loaded,
+)
 from scripts.verification.verify_docker_context import DockerContextFailure, verify as verify_context
 
 
@@ -176,6 +186,54 @@ def publication_status_for_build(
 
 _run = functools.partial(run_checked, error=BuildTransactionFailure, timeout=1800)
 
+_IMAGE_ID = re.compile(r"sha256:[0-9a-f]{64}")
+_PINNED_REFERENCE = re.compile(r".+@sha256:[0-9a-f]{64}")
+
+
+def _previous_release(reference: str, platform: str) -> dict[str, Any]:
+    """Inspection of the previous release image, which must already be local:
+    named by its full image ID or pinned by digest, never by a tag, and never pulled."""
+    if not (_IMAGE_ID.fullmatch(reference) or _PINNED_REFERENCE.fullmatch(reference)):
+        raise BuildTransactionFailure(
+            "--reuse-system-layer needs a full sha256 image ID or a reference pinned with @sha256, not a tag"
+        )
+    completed = _run(["docker", "image", "inspect", reference], check=False)
+    try:
+        if completed.returncode:
+            raise ValueError
+        inspection = json.loads(completed.stdout)[0]
+        layers = inspection["RootFS"]["Layers"]
+        if (not _IMAGE_ID.fullmatch(str(inspection["Id"])) or not layers
+                or (inspection["Os"], inspection["Architecture"]) != platform_contract(platform)):
+            raise ValueError
+    except (ValueError, IndexError, KeyError, TypeError):
+        raise BuildTransactionFailure(
+            f"the previous release image {reference} is not present locally for {platform} (it is never pulled)"
+        ) from None
+    if _IMAGE_ID.fullmatch(reference) and inspection["Id"] != reference:
+        raise BuildTransactionFailure("the previous release image's ID is not the one named")
+    return inspection
+
+
+def _compose_with_previous_layer(
+    *, previous: dict[str, Any], app_image: str, image: str, epoch: int, workdir: Path
+) -> list[str]:
+    """Load `image`: the previous image's first layer under `app_image`'s layers."""
+    _run(["docker", "save", "--output", str(workdir / "app.tar"), app_image])
+    _run(["docker", "save", "--output", str(workdir / "previous.tar"), previous["Id"]])
+    try:
+        diff_ids = compose_archive(
+            read_saved_image(workdir / "previous.tar", workdir / "previous"),
+            read_saved_image(workdir / "app.tar", workdir / "app"),
+            tag=image, destination=workdir / "composed.tar", epoch=epoch,
+        )
+        _run(["docker", "load", "--input", str(workdir / "composed.tar")])
+        loaded = json.loads(_run(["docker", "image", "inspect", image]).stdout)[0]
+        verify_loaded(previous, loaded, diff_ids)
+    except (ReuseFailure, OSError, IndexError, json.JSONDecodeError) as error:
+        raise BuildTransactionFailure(f"reusing the system layer: {error}") from error
+    return diff_ids
+
 
 def _revision(root: Path, require_clean: bool) -> str:
     revision = _run(["git", "rev-parse", "HEAD"], cwd=root).stdout.strip()
@@ -196,7 +254,11 @@ def build_image(
     publication_receipt: Path | None,
     evidence_dir: Path,
     require_clean: bool = True,
+    apt_mirror: Path | None = None,
+    reuse_system_layer: str | None = None,
 ) -> dict[str, Any]:
+    if reuse_system_layer is not None and apt_mirror is not None:
+        raise BuildTransactionFailure("--reuse-system-layer and --apt-mirror cannot be combined")
     source_root = source_root.resolve()
     evidence_dir = external_output_path(evidence_dir, source_root=source_root, role="build evidence")
     if evidence_dir.exists():
@@ -224,9 +286,42 @@ def build_image(
         "--build-arg", f"VCS_REF={revision}",
         "--build-arg", f"PUBLICATION_STATUS={publication_status}",
     ]
+    # A verified local mirror of the pinned snapshot replaces
+    # snapshot.debian.org for the apt RUNs; the image is meant to be the same.
+    apt_source: dict[str, str] = {"kind": "snapshot_site", "host": "snapshot.debian.org"}
+    system_layer_source: dict[str, str] = {"kind": "snapshot_build"}
+    previous: dict[str, Any] | None = None
+    app_image = f"armillary-app-layers:{secrets.token_hex(8)}"
+    if reuse_system_layer is not None:
+        # Only the application layers are built (no apt, no snapshot site); the
+        # system layer is the previous release's, put under them below.
+        previous = _previous_release(reuse_system_layer, platform)
+        apt_source = {"kind": "none"}
+        system_layer_source = {
+            "kind": "previous_release", "image_id": previous["Id"], "diff_id": previous["RootFS"]["Layers"][0],
+        }
+        command[command.index("--tag") + 1] = app_image
+        command += ["--target", "app-image"]
+    if apt_mirror is not None:
+        try:
+            apt_source = {"kind": "local_mirror", "manifest_sha256": manifest_digest(apt_mirror.resolve())}
+        except MirrorRefusal as error:
+            raise BuildTransactionFailure(f"apt mirror: {error}") from None
     builder: str | None = None
     started = time.time()
     with tempfile.TemporaryDirectory(prefix="armillary-build-") as raw:
+        if apt_mirror is not None:
+            # BuildKit reads a private copy, verified after copying, so the
+            # recorded manifest is the one of the files the build reads.
+            copied = Path(raw) / "apt-mirror"
+            shutil.copytree(apt_mirror.resolve(), copied, symlinks=True)
+            try:
+                copied_digest = manifest_digest(copied)
+            except MirrorRefusal as error:
+                raise BuildTransactionFailure(f"apt mirror copy: {error}") from None
+            if copied_digest != apt_source["manifest_sha256"]:
+                raise BuildTransactionFailure("the apt mirror changed while it was copied")
+            command += ["--build-context", f"apt-mirror={copied}"]
         context = materialize_git_snapshot(source_root, revision, Path(raw) / "context")
         wheelhouse = prepare_wheelhouse(context, platform)
         try:
@@ -249,6 +344,15 @@ def build_image(
                 ["docker", "buildx", "rm", "--force", builder], timeout=300, check=False
             ).returncode:
                 raise BuildTransactionFailure(f"cannot remove isolated builder {builder}")
+    if previous is not None:
+        with tempfile.TemporaryDirectory(prefix="armillary-reuse-") as raw:
+            try:
+                _compose_with_previous_layer(
+                    previous=previous, app_image=app_image, image=image,
+                    epoch=int(source_date_epoch), workdir=Path(raw),
+                )
+            finally:
+                _run(["docker", "image", "rm", app_image], check=False)
     try:
         inspection = json.loads(_run(["docker", "image", "inspect", image]).stdout)[0]
         image_id, labels = inspection["Id"], inspection["Config"]["Labels"] or {}
@@ -271,6 +375,8 @@ def build_image(
         "purpose": purpose,
         "publication_status": publication_status,
         "wheelhouse_sha256": wheelhouse,
+        "apt_source": apt_source,
+        "system_layer_source": system_layer_source,
         "builder_isolation": (
             "ephemeral_docker_container_builder_no_cache" if builder else "diagnostic_default_builder"
         ),
@@ -297,12 +403,18 @@ def main() -> int:
     parser.add_argument("--publication-receipt", type=Path)
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument("--require-clean", action="store_true")
+    parser.add_argument("--reuse-system-layer", metavar="IMAGE_REF",
+                        help="emergency build for a fix only in application code: keep this local previous "
+                             "release image's system layer (full sha256 image ID or @sha256 reference); no apt")
+    parser.add_argument("--apt-mirror", type=Path,
+                        help="local pinned-package mirror (scripts/deployment/apt_mirror.py) instead of the snapshot site")
     args = parser.parse_args()
     try:
         receipt = build_image(
             source_root=args.source_root, image=args.image, platform=args.platform,
             purpose=args.purpose, publication_receipt=args.publication_receipt,
             evidence_dir=args.evidence_dir, require_clean=args.require_clean,
+            apt_mirror=args.apt_mirror, reuse_system_layer=args.reuse_system_layer,
         )
     except (BuildTransactionFailure, OSError, subprocess.TimeoutExpired, ValueError) as error:
         print(f"RELEASE BUILD FAILED: {error}", file=sys.stderr)

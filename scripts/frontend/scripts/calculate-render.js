@@ -40,35 +40,84 @@ function markBoundsDifferences() {
   });
 }
 
-function decoratePositionTable(wrap, model) {
+function decoratePositionTable(wrap, model, ring) {
   const table = wrap.querySelector("table");
   const keep = new Set([0, ...POSITION_COLUMNS.map((name) => model.columns.indexOf(name))]);
   const motion = model.columns.indexOf("行進");
   if ([...keep].some((index) => index < 0) || motion < 1) return null;
   table.id = "positions-table";
   const rows = [table.tHead.rows[0], ...table.tBodies[0].rows];
+  const houseSection = pageState.currentViewTree.sections.find((section) => section.id === "planet_in_house");
+  [...rows[0].cells].forEach((cell) => { if (cell.cellIndex) markColumn(cell, ring); });
   rows.forEach((tr, rowIndex) => {
     [...tr.cells].forEach((cell, index) => { if (!keep.has(index)) cell.dataset.fullOnly = ""; });
     const house = document.createElement(rowIndex === 0 ? "th" : "td");
     if (rowIndex === 0) house.scope = "col";
     house.dataset.compactOnly = "";
     house.textContent = rowIndex === 0 ? "宮" : (pageState.positionHouses.get(model.rows[rowIndex - 1][0]) || DASH_TEXT);
-    tr.insertBefore(house, tr.cells[motion]);
+    if (rowIndex === 0 && houseSection) markColumn(house, houseSection.ring);
+    // 最常看的三欄排在名稱之後：窄的欄寬裡不必橫捲就看得到；其餘的欄照原來的先後。
+    const [sign, moving] = [tr.cells[model.columns.indexOf("星座度數")], tr.cells[motion]];
+    tr.cells[0].after(sign, house, moving);
   });
   const bar = make("div", "table-columns");
   const button = make("button", "ghost small positions-columns");
   button.type = "button";
   button.setAttribute("aria-controls", table.id);
   bar.appendChild(button);
-  paintPositionTable(table, button, model.columns.length);
+  bar.append(densityControl(), ringLegend());
+  paintPositionTable(table, button, model.columns.length + 1);
   button.addEventListener("click", () => {
     pageState.positionsFull = !positionsShowFull();
-    paintPositionTable(table, button, model.columns.length);
+    paintPositionTable(table, button, model.columns.length + 1);
     applyOverflowRegions();
   });
   return bar;
 }
 const DASH_TEXT = "—";
+
+// 出處記號：一個圈是天文事實、兩個圈是幾何推導、實心加圈是方法判斷，形狀與顏色都不同。欄的出處取自它來自哪一區
+// （「宮」一欄來自行星落宮），不另列一張表。
+const RING_NAMES = Object.freeze([["ring-1", "天文事實"], ["ring-2", "幾何推導"], ["ring-3", "方法判斷"]]);
+function ringMark(ring) {
+  const mark = make("span", "ring-mark");
+  mark.dataset.ring = ring;
+  mark.setAttribute("aria-hidden", "true");
+  return mark;
+}
+function markColumn(cell, ring) {
+  const name = (RING_NAMES.find(([key]) => key === ring) || [])[1];
+  if (!name) return;
+  // 原字留給畫面與匯出的對照。
+  cell.dataset.canonical = cell.textContent;
+  cell.append(" ", ringMark(ring), make("span", "visually-hidden", `（${name}）`));
+}
+function ringLegend() {
+  const legend = make("p", "ring-legend");
+  legend.append(make("span", "visually-hidden", "欄名後的記號是這一欄的出處："));
+  RING_NAMES.forEach(([ring, name]) => { const entry = make("span"); entry.append(ringMark(ring), name); legend.append(entry, " "); });
+  return legend;
+}
+const DENSITIES = Object.freeze([["standard", "標準"], ["compact", "緊湊"]]);
+/** 表格疏密：每一章的表都跟著換；列印不受影響。 */
+function densityControl() {
+  const group = make("div", "density");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "表格疏密");
+  group.append(make("span", undefined, "疏密"));
+  DENSITIES.forEach(([value, text]) => {
+    const button = make("button", "ghost small", text);
+    button.type = "button";
+    button.dataset.density = value;
+    button.addEventListener("click", () => { pageState.density = value; paintDensity(); });
+    group.append(button);
+  });
+  return group;
+}
+function paintDensity() {
+  results.dataset.density = pageState.density;
+  results.querySelectorAll(".density button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.density === pageState.density)));
+}
 
 function paintPositionTable(table, button, fullCount) {
   const full = positionsShowFull();
@@ -164,12 +213,13 @@ function runInSlices(steps, stillCurrent, sliceStart) {
   return next();
 }
 
-function renderResponse(response, signature, payload) {
+function renderResponse(response, signature, payload, inPlace = false) {
   const generation = pageState.attemptGeneration;
   const stillCurrent = () => pageState.attemptGeneration === generation;
   const started = window.performance.now();
   let canonical;
   try { canonical = window.ChartExport.createDocument(response, window.ChartViewModel.buildSections(response)); } catch (error) {
+    if (inPlace) { failRecompute(INCOMPLETE_RESPONSE_MESSAGE, { retryMs: 0 }); return; }
     // 狀態權威缺席或殘缺：回應本身不完整，不是版本問題（exporters 的 assertRenderableResponse）。
     if (isIncompleteResponse(error)) { showIncompleteResponse(); return; }
     // 回應裡的 schema/status 值不可信。即使以 textContent 顯示不會造成 XSS，
@@ -178,6 +228,8 @@ function renderResponse(response, signature, payload) {
     setStatus("回應無法呈現。", "error");
     return;
   }
+  const release = inPlace ? holdResultPlace() : null;
+  if (inPlace) dropResultsForNewAttempt({ keepPlace: true });
   lifecycle.setCanonicalDocument(canonical);
   sectionSnapshots.clear();
   canonical.sections.forEach((section) => sectionSnapshots.set(section.id, section));
@@ -185,12 +237,13 @@ function renderResponse(response, signature, payload) {
   const steps = [() => {
     tree = window.ChartViewModel.buildViewTree(canonical);
     pageState.currentViewTree = tree;
-  }, () => { steps.push(...resultViewSteps(canonical, tree, signature, payload)); }];
-  return runInSlices(steps, stillCurrent, started);
+  }, () => { steps.push(...resultViewSteps(canonical, tree, signature, payload, release)); }];
+  // 原地重算時一口氣換完：換到一半若又改了設定，畫面不會停在半份結果。
+  return runInSlices(steps, stillCurrent, inPlace ? Infinity : started);
 }
 
 /** 畫結果的各段，依序執行（runInSlices）：表頭、每一個區塊一段、星盤圖、最後組目錄並打開結果區。 */
-function resultViewSteps(canonical, tree, signature, payload) {
+function resultViewSteps(canonical, tree, signature, payload, release) {
   renderBirthTimeSummary(tree.header.birth_time_summary);
   renderWarnings(tree.header.warnings);
   // 結果頁有三十個區塊、三百多列，所以分章，一次看一章。章節欄同時顯示每一區的收據狀態，
@@ -210,6 +263,7 @@ function resultViewSteps(canonical, tree, signature, payload) {
   el("result-mode-name").textContent = pageState.resultMode.label;
   pageState.positionHouses = housesByName(tree);
   renderSummary(summarySection, resultSections);
+  el("now-panel").open = !railQuery || railQuery.matches;
   renderTimeBrief(timeSection);
   clearChapterHosts();
   const chapterFor = new Map(Chapters.assign(tree.sections.map((section) => section.id)).map((entry) => [entry.section, entry.chapter]));
@@ -226,11 +280,11 @@ function resultViewSteps(canonical, tree, signature, payload) {
   });
   // 星盤圖在區塊之後一段：它的圖說要指向已經畫好的位置表與相位表。
   return [...sectionSteps, () => mountChartWheel(canonical), () => finishResultView(canonical, tree, signature, payload,
-    { entries, addEntry, hiddenTitles, chapterFor, technicalIds, technicalSections })];
+    { entries, addEntry, hiddenTitles, chapterFor, technicalIds, technicalSections, release })];
 }
 
 function finishResultView(canonical, tree, signature, payload, built) {
-  const { entries, addEntry, hiddenTitles, chapterFor, technicalIds, technicalSections } = built;
+  const { entries, addEntry, hiddenTitles, chapterFor, technicalIds, technicalSections, release } = built;
   // 星盤圖不是 view-model 的區段：畫出來了才列在總覽的第一項；畫不出來（只留一句說明）就不列。
   const wheel = el("chart-wheel");
   if (wheel && wheel.querySelector(".chart-wheel-figure svg")) {
@@ -246,7 +300,7 @@ function finishResultView(canonical, tree, signature, payload, built) {
   chapterHosts.get("receipt").appendChild(details);
   addEntry("receipt", { node: details, title: details.querySelector("summary").textContent, status: null });
   addEntry("receipt", { node: el("export-toolbar"), title: el("export-mode-title").textContent, status: null });
-  // 這次沒有算、勾一個選項就能加算的區塊：古典完整與自訂列在各章最後；快速看盤只顯示四章，不列。
+  // 這次沒有算、勾一個選項就能加算的區塊：古典完整與自訂列在各章最後；快速看盤不列。
   if (pageState.resultMode.id !== "quick") {
     const absent = tree.sections.filter((section) => section.status.state === "not_requested"
       && !technicalIds.has(section.id) && section.id !== SUMMARY_SECTION_ID);
@@ -256,9 +310,9 @@ function finishResultView(canonical, tree, signature, payload, built) {
     });
   }
   buildChapterNav(entries);
+  paintDensity();
   markBoundsDifferences();
   renderModeNote(hiddenTitles);
-  el("chapter-timelords-entry").hidden = pageState.resultMode.chapters.includes("timelords");
   showAnnualPanel(payload);
   resultPending.hidden = true;
   results.hidden = false;
@@ -271,14 +325,23 @@ function finishResultView(canonical, tree, signature, payload, built) {
   // 匯出檔名用算出這份結果的時間（不是出生時間）。
   pageState.computedAt = new Date();
   pageState.exportModeSeen = selectedExportMode();
-  // 古典完整：算完星盤接著排時間主星（表單上那一格勾著時）；與按「排出時間主星」是同一個請求。
+  // 算完星盤接著排時間主星（表單上那一格勾著時）；與按「排出時間主星」是同一個請求。本命盤先畫好，不等它。
   if (pageState.resultMode.timelordsAfterChart && el("plan-timelords").checked) loadAnnualPanel();
   // 回應已到，中止鈕已無事可做：先收起再捲動。手機上它在送出鈕下自成一列，等 finally 才收起，
   // 結果標題會在捲動途中往上移，停在視窗頂端之外。finally 照舊再收一次。
   cancelButton.hidden = true;
   // 從技法落地頁來的第一份結果：直接打開時間主星一章（這個模式沒有那一章就留在總覽）。
   if (linkedTechnique && !pageState.linkedChapterShown) pageState.linkedChapterShown = showChapter("timelords");
+  refreshSettingChips();
   enterResultView();
+  if (release) {
+    release();
+    // 收著的選單與焦點都不動：只在那一列說一聲。
+    pageState.recomputing = false;
+    refreshResultBinding();
+    sayRecompute("已照新的設定重算。");
+    return;
+  }
   revealResults();
 }
 
@@ -558,7 +621,7 @@ function revealPointRow(key) {
   row.scrollIntoView({ block: "center", behavior: scrollBehavior() });
   const name = row.querySelector("th");
   if (!name) return;
-  if (!name.hasAttribute("tabindex")) name.tabIndex = -1;
+  stopAtPointRow(name);
   name.focus({ preventScroll: true });
 }
 
@@ -600,7 +663,10 @@ function linkTableCells(table, model, sectionId) {
     const own = valid(points.rows[rowIndex]);
     if (!own) return;
     tr.setAttribute("data-points", own.join(" "));
-    if (POINT_TABLES.has(sectionId) && own.length === 1) tr.id = `point-${sectionId}-${own[0]}`;
+    if (!POINT_TABLES.has(sectionId) || own.length !== 1) return;
+    tr.id = `point-${sectionId}-${own[0]}`;
+    // 每張位置表一個 Tab 停點，上下鍵換列（onPointRowKey）。
+    tr.cells[0].tabIndex = rowIndex ? -1 : 0;
   });
 }
 
@@ -620,6 +686,32 @@ function clearPointLinkOnEscape(event) {
   if (event.target && event.target.closest && event.target.closest("dialog")) return;
   clearPointLink();
 }
+// 鍵盤：焦點在位置表的一列時，圖上同一點跟著標出；上下鍵、Home、End 換列。
+const pointRowName = (node) => (node && node.closest ? node.closest("tr[id^='point-'] > th") : null);
+function previewFromFocus(event) {
+  const cell = pointRowName(event.target);
+  if (cell) previewPoint(cell.parentElement.getAttribute("data-points"));
+}
+function endFocusPreview(event) { if (pointRowName(event.target) && !pointRowName(event.relatedTarget)) previewPoint(null); }
+/** 這一列成為這張表唯一的 Tab 停點。 */
+function stopAtPointRow(name) {
+  name.closest("tbody").querySelectorAll("tr[id^='point-'] > th").forEach((other) => { other.tabIndex = other === name ? 0 : -1; });
+}
+function onPointRowKey(event) {
+  const cell = pointRowName(event.target);
+  if (!cell || event.altKey || event.ctrlKey || event.metaKey) return;
+  const names = [...cell.closest("tbody").querySelectorAll("tr[id^='point-'] > th")];
+  const at = names.indexOf(cell);
+  const target = { ArrowDown: names[at + 1], ArrowUp: names[at - 1], Home: names[0], End: names.at(-1) }[event.key];
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  if (!target) return;
+  stopAtPointRow(target);
+  target.focus();
+}
+results.addEventListener("focusin", previewFromFocus);
+results.addEventListener("focusout", endFocusPreview);
+results.addEventListener("keydown", onPointRowKey);
 results.addEventListener("pointerover", previewFromTable);
 results.addEventListener("pointerout", endTablePreview);
 document.addEventListener("keydown", clearPointLinkOnEscape);
@@ -650,7 +742,7 @@ const staleNotice = el("stale-notice");
 // 結果最下方的完整工具列，加上首屏的常用匯出（data-quick-*）：兩組按鈕走同一套處理與停用規則。
 // 列印鈕以 data-print-mode 標出它印哪一種（完整結果或一頁摘要）。
 const exportButtons = document.querySelectorAll(
-  "[data-copy], [data-download], [data-download-work], [data-quick-copy], [data-quick-download], button[data-print-mode]"
+  "[data-copy], [data-download], [data-download-work], [data-quick-copy], [data-download-both], button[data-print-mode]"
 );
 const printBriefInput = el("print-brief-input");
 
@@ -671,7 +763,8 @@ function setStale(stale) {
   if (stale) results.dataset.stale = "true";
   else delete results.dataset.stale;
   staleAnnualPanel(stale);
-  staleNotice.hidden = !stale;
+  // 正在原地重算：那一列寫著「重算中…」，不另外插進一段過期說明再收走，版面不跳。
+  staleNotice.hidden = !stale || pageState.recomputing;
   if (stale && tree && tree.header.stale_notice) staleNotice.textContent = tree.header.stale_notice;
   pageState.lastExportActions = actions;
   applyExportAvailability();
@@ -688,7 +781,7 @@ function applyExportAvailability() {
   const waitingForDetail = selectedExportMode() === "reproducibility_detail" && verification.state !== DETAIL.READY;
   exportButtons.forEach((button) => {
     const allowed = button.hasAttribute("data-download") || button.hasAttribute("data-download-work")
-      || button.hasAttribute("data-quick-download")
+      || button.hasAttribute("data-download-both")
       ? actions.download_enabled : actions.copy_enabled;
     button.disabled = !allowed || (waitingForDetail && !button.hasAttribute("data-print-mode"));
   });
@@ -949,8 +1042,24 @@ function chapterOf(node) {
 
 function chapterVisible(id) { return chapterNav.shown.has(id) && (chapterNav.all || chapterNav.current === id); }
 
+// 星盤圖只有一張：寬螢幕讀這三章時搬到左欄固定，兩邊對著看；其他時候都在總覽。時間主星與收據不放：時間軸要整欄的寬，
+// 收據裡沒有圖上的點。全部章節展開時圖就在上面的總覽，也不搬。
+const RAIL_CHAPTERS = new Set(["positions", "houses_aspects", "classical"]);
+const railQuery = typeof window.matchMedia === "function" ? window.matchMedia("(min-width:1100px)") : null;
+const wheelRail = el("wheel-rail");
+function placeWheel({ printing = false } = {}) {
+  const beside = !printing && Boolean(railQuery && railQuery.matches) && !chapterNav.all && RAIL_CHAPTERS.has(chapterNav.current)
+    && chapterNav.shown.has(chapterNav.current) && Boolean(chartWheelHost.querySelector("svg"));
+  wheelRail.hidden = !beside;
+  if (beside === wheelRail.contains(chartWheelHost)) return;
+  if (beside) wheelRail.prepend(chartWheelHost);
+  else el("now-panel").after(chartWheelHost);
+}
+if (railQuery && typeof railQuery.addEventListener === "function") railQuery.addEventListener("change", () => placeWheel());
+
 function paintChapters() {
   chapterNodes.forEach((node, id) => { node.hidden = !chapterVisible(id); });
+  placeWheel();
   paintChapterLinks();
   el("chapters-all").setAttribute("aria-pressed", String(chapterNav.all));
 }
@@ -991,6 +1100,7 @@ function showChapter(id) {
   if (!chapterNav.shown.has(id)) return false;
   chapterNav.current = id;
   paintChapters();
+  revealAnnualPanel();
   // 隱藏的章裡表格寬 0，量不到溢出：換章後重量，可橫捲的表才保有 region／tabindex／標籤。
   applyOverflowRegions();
   // 換到的那一章置中在分頁列裡（點或觸控已放開，這時捲動不會點錯），兩旁的章也看得到。
@@ -1006,6 +1116,7 @@ function clearChapterNav() {
   delete el("chapter-index").dataset.more;
   chapterNav.links.clear();
   chapterNav.shown = new Set();
+  placeWheel();
   el("chapter-nav").hidden = true;
   el("chapter-mode-note").replaceChildren();
   el("chapter-mode-note").hidden = true;
@@ -1109,7 +1220,7 @@ function paintChapterFade() {
 el("chapter-index").addEventListener("scroll", paintChapterFade, { passive: true });
 window.addEventListener("resize", () => { if (!el("chapter-nav").hidden) paintChapterFade(); });
 
-/** 快速看盤只顯示四章：說明另外兩章在哪裡，這次算了卻不在畫面上的區塊照列名稱。 */
+/** 快速看盤少一章「古典判斷」：說明它在哪裡，這次算了卻不在畫面上的區塊照列名稱。 */
 function renderModeNote(hiddenTitles) {
   const note = el("chapter-mode-note");
   note.replaceChildren();
@@ -1118,21 +1229,21 @@ function renderModeNote(hiddenTitles) {
   const button = make("button", "ghost small chapter-mode-switch");
   button.type = "button";
   button.textContent = "改用古典完整";
-  note.append(`${pageState.resultMode.label}只顯示 ${pageState.resultMode.chapters.length} 章。要看古典判斷與時間主星，請`, button, "。");
+  note.append(`${pageState.resultMode.label}只顯示 ${pageState.resultMode.chapters.length} 章。要看古典判斷，請`, button, "。");
   if (hiddenTitles.length) {
     note.append(`這次算出的${hiddenTitles.map((title) => `〈${title}〉`).join("")}不在畫面上，但列印與匯出都有。`);
   }
 }
 
-// 章節欄底下「改用古典完整」與結果最後「另有時間主星」：只是換模式（表單的選項換成那一組，
+// 章節欄底下「改用古典完整」：只是換模式（表單的選項換成那一組，
 // 畫面上的結果因此標成過期），再把焦點交給表單上的模式選擇，由使用者按「開始排盤」；不另外計算。
-// 「自訂」只把焦點移到那一格、不替你選：選了自訂，匯出預設帶驗算資料，會為畫面上的結果再取一次。
 function switchModeFromNote(event) {
   const button = event.target.closest ? event.target.closest("button.chapter-mode-switch") : null;
   if (!button) return;
-  const mode = button.dataset.mode || "classical";
-  const radio = document.querySelector(`input[name="calc-mode"][value="${mode}"]`);
-  if (button.dataset.focusOnly === undefined) { radio.checked = true; applyMode(mode); syncExportForMode(mode); }
+  const radio = document.querySelector('input[name="calc-mode"][value="classical"]');
+  radio.checked = true;
+  applyMode("classical");
+  syncExportForMode("classical");
   radio.scrollIntoView({ block: "center", behavior: scrollBehavior() });
   radio.focus({ preventScroll: true });
 }
@@ -1146,7 +1257,6 @@ document.querySelector(".skip-to-form a").addEventListener("click", (event) => {
   el("mode-choice").scrollIntoView({ block: "start", behavior: scrollBehavior() });
   focusCheckedMode();
 });
-el("chapter-timelords-entry").addEventListener("click", switchModeFromNote);
 
 // 回到頂端：結果標題已捲出視窗一個半螢幕以上才出現，按了把結果標題（章節列就在它下面）捲回視窗頂端、
 // 焦點交給它。寬螢幕（內容欄右邊有留白）一直顯示；窄螢幕只在往回捲時顯示，往下讀時收起，不蓋住表格。
@@ -1187,7 +1297,7 @@ backToTop.addEventListener("click", () => {
   backToTop.hidden = true;
 });
 
-function toggleAllChapters() { chapterNav.all = !chapterNav.all; paintChapters(); applyOverflowRegions(); }
+function toggleAllChapters() { chapterNav.all = !chapterNav.all; paintChapters(); revealAnnualPanel(); applyOverflowRegions(); }
 el("chapters-all").addEventListener("click", toggleAllChapters);
 
 function selectedExportMode() {

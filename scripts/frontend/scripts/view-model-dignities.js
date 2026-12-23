@@ -14,6 +14,7 @@ const PRENATAL_SECT_STATE_ZH = Object.freeze({
   selected: "selected", sect_near_horizon_not_selected: "出生時太陽貼近地平線，日生盤或夜生盤不定，這個挑法不選，兩次都列出。",
   sect_unavailable_not_selected: "沒有出生時刻（或這個計算中心沒有地平線），分不出日生盤或夜生盤，這個挑法不選，兩次都列出。",
 });
+const PRENATAL_SELECTED_SECT_ZH = Object.freeze({ new_moon: "日生盤", full_moon: "夜生盤" });
 const PRENATAL_LUMINARY_ZH = Object.freeze({ sun: "太陽", moon: "月亮", both: "太陽與月亮" });
 const PRENATAL_UMBRAL_ZH = Object.freeze({
   same_eclipse_as_previous_lunar: "與上一列是同一次", earlier_than_previous_lunar: "比上一列更早",
@@ -96,7 +97,6 @@ function prenatalSyzygyParts(module) {
   const other = profile.in("other_previous_syzygy");
   const otherState = other("state", "string");
   const otherEvent = otherState === "computed" ? other.in("event") : null;
-  const phaseName = (phase) => presentClosedVocabulary(phase, LUNAR_PHASE_ZH, "事件");
   const hoursBefore = atBirth("hours_before_birth", "number");
   const notes = [
     "「產前朔望」是出生前最近的一次朔或望。朔是新月：太陽和月亮在黃道上同一個度數；"
@@ -108,8 +108,8 @@ function prenatalSyzygyParts(module) {
     "同一章接著用這個度數推定上升點：找出在出生時刻主宰這個度數的行星，以它所在的度數為上升度數。"
       + "本站只列度數，不替你改上升點，也不把這個度數接到其他技法。",
   ];
-  const rows = [prenatalSyzygyRow(`產前朔望：${phaseName(syzygy("phase", "string"))}（較近的一次）`, syzygy, hoursBefore)];
-  const otherPhase = phaseName(other("phase", "string"));
+  const rows = [prenatalSyzygyRow(`產前朔望：${lunarPhaseName(syzygy("phase", "string"))}（較近的一次）`, syzygy, hoursBefore)];
+  const otherPhase = lunarPhaseName(other("phase", "string"));
   if (otherEvent) {
     rows.push(prenatalSyzygyRow(`前一次${otherPhase}`, otherEvent, other("hours_before_birth", "number")));
   } else if (otherState === "outside_ephemeris_coverage") {
@@ -143,8 +143,9 @@ function prenatalSyzygyParts(module) {
   }
   const profileState = profile("state", "string");
   if (profileState === "selected") {
-    const sect = profile("selected_phase", "string") === "new_moon" ? "日生盤" : "夜生盤";
-    const pickedLabel = profile("selected", "string") === "prenatal_syzygy" ? rows[0][0] : (rows[1] || [DASH])[0];
+    const sect = presentClosedVocabulary(profile("selected_phase", "string"), PRENATAL_SELECTED_SECT_ZH, "日夜盤");
+    const pickedLabel = presentClosedVocabulary(profile("selected", "string"),
+      { prenatal_syzygy: rows[0][0], other_previous_syzygy: (rows[1] || [DASH])[0] }, "挑法結果");
     notes.push(`另一種挑法（不是預設）：《占星四書》卷三第 10 章與 Lilly 用日生盤看前一次朔、夜生盤看前一次望。`
       + `這張盤是${sect}，這個挑法取「${pickedLabel}」。`);
   } else {
@@ -174,7 +175,7 @@ function prenatalSyzygyParts(module) {
       seen.set(sample("utc_time", "string"), sample("phase", "string"));
     });
     if (seen.size > 1) {
-      const later = [...seen.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).slice(1).map(([, phase]) => phaseName(phase));
+      const later = [...seen.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).slice(1).map(([, phase]) => lunarPhaseName(phase));
       notes.push(`你填的出生時間不精確，而這段時間之內剛好有一次${later.join("、")}：出生在它之前或之後，產前朔望是不同的兩次。`
         + "「朔望與日月食」一節的「三個代表性取樣」表把它們並列，不合併；上表是代表性時刻的結果。");
     }

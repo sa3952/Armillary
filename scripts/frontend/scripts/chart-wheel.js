@@ -110,6 +110,8 @@
       "aria-hidden": topLevel ? "true" : null,
       class: variant === "page" ? `cw-${group.group}${group.shared ? ` cw-${group.group}-shared` : ""}` : null,
     });
+    // 頁面版的標籤組帶 <title>：滑過時瀏覽器顯示提示；下載檔不加，各點位置已在整張圖的 <desc>。
+    if (variant === "page" && group.title) node.appendChild(svgElement(doc, "title", {})).textContent = group.title;
     for (const item of group.items || []) {
       const element = svgElement(doc, TAG[item.type], {
         ...geometry(item), ...(variant === "page" ? pageClasses(item) : presentation(item)), ...aspectPointAttributes(group, item, variant),

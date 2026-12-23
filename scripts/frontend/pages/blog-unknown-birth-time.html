@@ -44,7 +44,7 @@
     <ul>
       <li><b>精確到分鐘</b>：出生證明或可靠紀錄上的時刻。只算這一個時刻。</li>
       <li><b>只知道約略小時</b>：例如「5 點」，代表 05:00:00 到 05:59:59 這整個鐘點。本站在這一小時裡每 15 分鐘取一次樣，含頭尾共五個時刻；相鄰兩個取樣點的判定不同時，再用二分法把翻面的時刻夾到 15 秒以內<a class="ar-cite" href="#ref-1">[1]</a>。</li>
-      <li><b>只知道日期</b>：代表當地的整個民用日（出生地日曆上的那一天，從午夜到午夜）。本站取每個整點，再加上當天最後一秒，這個合成例子共取樣 25 次；只比對天體與交點本身的判定（星座、行進方向）<a class="ar-cite" href="#ref-2">[2]</a>。</li>
+      <li><b>只知道日期</b>：代表當地的整個民用日（出生地日曆上的那一天，從午夜到午夜）。本站取每個整點，再加上當天最後一秒，這個合成例子共取樣 25 次；比對天體與交點本身的判定（星座、行進方向），以及七顆行星十二分部的星座<a class="ar-cite" href="#ref-2">[2]</a>。</li>
     </ul>
     <p>後兩種模式送出的分、秒（以及只知日期時的時）都是 0，那只是表單的格式，不代表你出生在整點或午夜。結果頁上那個「代表性時刻」也不是出生時刻：只知道約略小時時是那一小時的中點，只知道日期時是當地正午<a class="ar-cite" href="#ref-3">[3]</a>。</p>
 
@@ -156,7 +156,7 @@
     {{source_legend}}
     <ol>
       <li id="ref-1"><span>渾儀方法出處清單 <a href="/zh-TW/method-sources.json">method-sources.json</a>，條目 <code>birth_time_sensitivity/approximate_hour</code>：每 15 分鐘取樣、比對的分類項目、二分法夾到 15 秒以內、每個區間至少一次變化、「各取樣點分類相同」不是區間證明、極圈內上升點可能倒退。<span class="rs rs-register">本站出處清單</span></span></li>
-      <li id="ref-2"><span>同上，條目 <code>birth_time_sensitivity/date_only</code>：只知日期時取樣當地民用日的每個整點與首末秒，只比對天體與交點的分類。<span class="rs rs-register">本站出處清單</span></span></li>
+      <li id="ref-2"><span>同上，條目 <code>birth_time_sensitivity/date_only</code>：只知日期時取樣當地民用日的每個整點與首末秒，比對天體與交點的分類，以及行星十二分部的星座。<span class="rs rs-register">本站出處清單</span></span></li>
       <li id="ref-3"><span>渾儀<a href="/zh-TW/methods#conventions">方法頁</a> §07.1（只知道日期時宮位自動關閉）、§07.7（只知日期時以當地正午為代表計算錨點）與 §07.10（出生時刻敏感度證明了什麼）。<span class="rs rs-register">本站出處清單</span></span></li>
       <li id="ref-4"><span>渾儀<a href="/zh-TW/methods#disclosures">方法頁</a> §05.3：日夜盤以地心太陽中心的真高度大於 0 度判定、不計折射，地平上下 50 角分的提示帶與阿拉伯點兩套公式並列。<span class="rs rs-register">本站出處清單</span></span></li>
       <li id="ref-5"><span>本站計算服務對合成日子 1988-07-22（臺北，北緯 25.05306°、東經 121.52639°，Asia/Taipei，整宮制，含阿拉伯點）的回應：只知日期一次、只知約略小時 24 次（0 點到 23 點）、表 1 每個翻面區間兩端的精確時刻各一次。1981–1990 年的每日星座統計以 Swiss Ephemeris 2.10.03 計算。均於 2026 年 10 月以本機的同版服務取得，不是對正式站的請求。<span class="rs rs-computed">本站自算</span></span></li>

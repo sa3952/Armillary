@@ -12,7 +12,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/profection-year-count</id>
     <published>2026-11-14T00:00:00+08:00</published>
     <updated>2026-11-14T00:00:00+08:00</updated>
-    <summary>年度小限的第 N 年就是已滿 N−1 歲：第 1 年是上升星座本身，第 13 年回到上升星座。附第 35 年的算例與 Valens IV.11 的讀法。只列計算規則，不解盤、不預測。</summary>
+    <summary>小限第 N 年就是已滿 N−1 歲：第 1 年是上升星座本身，第 13 年回到上升星座。第 35 年即已滿 34 歲，與 Valens IV.11 一致；本站的一年從太陽回歸算起，不是生日，只列規則，不解盤。</summary>
   </entry>
   <entry>
     <title>星盤和其他網站不一樣？依序檢查 7 個設定</title>
@@ -20,7 +20,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/chart-settings-reconcile</id>
     <published>2026-11-14T00:00:00+08:00</published>
     <updated>2026-11-14T00:00:00+08:00</updated>
-    <summary>兩個網站排出的星盤不同，多半是設定不同，不等於有一邊算錯。先確認出生時間與地點相同，再依序對照時區與夏令時間、真太陽時、黃道、宮位制、交點、地心或站心、界表。</summary>
+    <summary>星盤和其他網站不一樣，多半是設定不同，不是誰算錯。先確認出生時間與經緯度相同，再依序對照時區與夏令時間、真太陽時、黃道、宮位制、交點、地心或站心、界表七項；本站的值都印在每次計算的收據裡，方便逐項對。</summary>
   </entry>
   <entry>
     <title>澳門出生時間怎麼換算？夏令時間、1941–1945 戰時鐘點與逐年表</title>
@@ -39,12 +39,12 @@
     <summary>2026 年 11 月 13 日 23:53 水星在天蠍 5°02′ 轉回順行，金星隔天在天秤轉順。停滯在天上是什麼樣子、Lilly 各行星停幾天、Valens 希臘原文為何把停滯列為有力，以及這些話原本指誰的行星。不解盤、不預測。</summary>
   </entry>
   <entry>
-    <title>2026 水星逆行時刻表：10–11 月天蠍座水逆與古書怎麼說</title>
+    <title>2026 水逆日期：10/24–11/13 天蠍座水逆逐分時刻表</title>
     <link rel="alternate" type="text/html" href="https://projectarmillary.com/zh-TW/blog/mercury-retrograde-2026"/>
     <id>https://projectarmillary.com/zh-TW/blog/mercury-retrograde-2026</id>
     <published>2026-10-28T00:00:00+08:00</published>
     <updated>2026-11-02T00:00:00+08:00</updated>
-    <summary>2026 年 10 月 24 日到 11 月 13 日的水星逆行：停滯、下合、焦傷與日輪內的逐分時刻表，三次水逆為何都在水象，並照 Lilly、Valens 希臘原文、Ptolemy、al-Bīrūnī 說明這些狀態原本指誰的水星。不解盤、不預測。</summary>
+    <summary>2026 年最後一次水星逆行是 10 月 24 日到 11 月 13 日，在天蠍座。逐分列出停滯、下合與焦傷，並照 Lilly、Valens、Ptolemy 的原文說明古書怎麼看水逆，不是網路上的通俗說法。不解盤、不預測。</summary>
   </entry>
   <entry>
     <title>三分性是什麼？古典西洋占星三分性主星的三套說法</title>
@@ -52,7 +52,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/triplicity-rulers</id>
     <published>2026-10-21T00:00:00+08:00</published>
     <updated>2026-10-21T00:00:00+08:00</updated>
-    <summary>古典西洋占星的三分性把十二星座依火、土、風、水分成四組，各交給幾顆行星主管。照出處並列 Dorotheus 的三位主星、Ptolemy 原文的共同主宰與 Lilly 1647 的日夜簡表，說明日盤夜盤怎麼換主星、三套差在水象哪裡，以及本站怎麼讓你選。</summary>
+    <summary>三分性把十二星座依火土風水分成四組，各交給幾顆行星主管，古書有三套說法：Dorotheus、Ptolemy 原文與 Lilly 1647，差別在水象。本站三套附出處並列，由你自己選；日盤夜盤主星不同。</summary>
   </entry>
   <entry>
     <title>時間主星參考案例：小限、法達、黃道釋放與十年期完整表格</title>
@@ -60,7 +60,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/time-lord-reference-cases</id>
     <published>2026-10-21T00:00:00+08:00</published>
     <updated>2026-10-21T00:00:00+08:00</updated>
-    <summary>兩張合成盤（一張日盤、一張夜盤）的年度小限年界、法達（夜盤兩種交點排法）、從命運點與精神點起的黃道釋放第一、二層與每一次解鎖，以及十年期第一層。表格全部由本站計算服務產生，可以拿來核對任何排盤工具。</summary>
+    <summary>兩張合成盤（1990-05-15 臺北，14:30 日盤、22:30 夜盤）的小限、法達、黃道釋放與十年期完整表格，全由本站計算服務產生，可拿去一行一行對照任何排盤工具；哪一行不同，就去看那條規則的出處。</summary>
   </entry>
   <entry>
     <title>行星時怎麼算？四步驟算出任一天每個小時的主星（附對照表）</title>
@@ -68,15 +68,15 @@
     <id>https://projectarmillary.com/zh-TW/blog/planetary-hours</id>
     <published>2026-10-21T00:00:00+08:00</published>
     <updated>2026-10-21T00:00:00+08:00</updated>
-    <summary>從日出起，白天和夜晚各分十二等分，依迦勒底序輪給七顆行星。四個步驟就能自己算，附一週主星表與臺北夏至、春分、冬至的實算；凌晨出生為什麼算前一天，也一併說明。</summary>
+    <summary>行星時把日出到日落、日落到次日日出各分十二等分，依迦勒底序輪給七顆行星，第一時由當天的星期主星開始。臺北夏至晝時每時 68.5 分、夜時 51.5 分，附四步驟與對照表；凌晨出生為什麼算前一天，也一併說明。</summary>
   </entry>
   <entry>
-    <title>香港夏令時間是哪幾年？1941–1979 逐年表與出生時間換算</title>
+    <title>香港夏令時間是哪幾年？1941–1979 逐年起訖日期表</title>
     <link rel="alternate" type="text/html" href="https://projectarmillary.com/zh-TW/blog/hong-kong-birth-time"/>
     <id>https://projectarmillary.com/zh-TW/blog/hong-kong-birth-time</id>
     <published>2026-10-21T00:00:00+08:00</published>
     <updated>2026-10-21T00:00:00+08:00</updated>
-    <summary>香港 1941–1979 年有三十多段夏令時間，日佔時期用東京時間 UTC+9。逐年表查出你出生那天鐘面快不快、要不要減一小時；並列天文台表與 IANA 時區資料庫不同的日子。</summary>
+    <summary>香港在 1941–1979 年間實施過三十多段夏令時間，最後一次是 1979 年。逐年列出起訖日期，並標出天文台表和國際時區資料庫對不上的日子。在渾儀排盤時，夏令時間會依出生日期自動扣掉，不用自己減一小時。</summary>
   </entry>
   <entry>
     <title>地心月亮和站心月亮差多少？為什麼月亮會差將近 1 度</title>
@@ -84,7 +84,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/geocentric-vs-topocentric-moon</id>
     <published>2026-10-21T00:00:00+08:00</published>
     <updated>2026-10-21T00:00:00+08:00</updated>
-    <summary>從出生地看的月亮（站心）和從地心看的，最多差 1 度，有時換星座。以 2026 年臺北逐時實算差多少、何時最大，並逐一對照 NASA JPL Horizons（差不到 0.2 角秒）。</summary>
+    <summary>從出生地看的月亮（站心）與地心月亮最多差將近 1 度，有時換星座。以 2026 年臺北逐時實算，並對照 NASA JPL Horizons，差不到 0.2 角秒；本站兩種位置都看得到，並說明何時最大。</summary>
   </entry>
   <entry>
     <title>法達夜盤的交點排在哪裡？水星之後還是火星之後</title>
@@ -100,7 +100,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/black-moon-lilith-mean-true-natural</id>
     <published>2026-10-21T00:00:00+08:00</published>
     <updated>2026-10-21T00:00:00+08:00</updated>
-    <summary>黑月莉莉絲（Lilith）是月球軌道的遠地點，有平均、「真」（密切）、自然三種算法。整理三者的定義與公式；本站星曆逐日實算 1950–2049 年，密切 Lilith 有 36.3% 的時間和平均 Lilith 不同星座，自然只有 9.9%。</summary>
+    <summary>黑月莉莉絲（Lilith）有平均、密切（常稱「真」）、自然三種算法，本文附三者的定義與公式。1950–2049 年逐日實算，密切 Lilith 有 36.3% 的時間與平均落在不同星座，自然只有 9.9%；本站提供平均與自然，並說明為什麼。</summary>
   </entry>
   <entry>
     <title>兩個網站的上升點差 2 角分？出生地座標差一點的影響</title>
@@ -108,7 +108,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/ascendant-coordinates</id>
     <published>2026-10-21T00:00:00+08:00</published>
     <updated>2026-10-21T00:00:00+08:00</updated>
-    <summary>同一個出生時刻、同樣選臺北，兩個排盤工具的上升點常差兩、三角分，原因多半是「臺北」的座標不同。用合成時刻列出從鐘面時間、UT1、恆星時到上升點的每一步，並算出經度差 0.01 度上升點移動多少。</summary>
+    <summary>兩個網站的上升點差 2′ 到 3′，多半是「臺北」的座標不同：經度每差 0.01 度，上升點約差 0.75 角分。本文攤開從鐘面時間到上升點的每一步，每個數字都能在收據找到；並算出差多少，多半不是誰算錯。</summary>
   </entry>
   <entry>
     <title>反照點是什麼？反照點與反向反照點怎麼算、為何以至點為鏡</title>
@@ -148,7 +148,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/choose-astrology-chart-calculator</id>
     <published>2026-10-18T00:00:00+08:00</published>
     <updated>2026-10-18T00:00:00+08:00</updated>
-    <summary>挑占星排盤工具，可以自己檢查七件事：能不能驗算、出生資料存不存、要不要帳號、有沒有第三方追蹤、原始碼公不公開、宮位制與技法、時區歷史與不確定的出生時間。逐項寫出檢查方法，以及渾儀目前的做法與限制。</summary>
+    <summary>挑占星排盤工具先看七件事：能不能驗算、出生資料存不存、要不要帳號、有沒有第三方追蹤、原始碼公不公開、宮位制與技法、時區歷史。每項附自己動手檢查的方法，渾儀做到哪裡、還沒做到哪裡也照實寫出來。</summary>
   </entry>
   <entry>
     <title>星盤怎麼驗算？讀懂計算收據與卷宗，自己確認排盤結果</title>
@@ -156,7 +156,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/verify-chart-calculation</id>
     <published>2026-10-14T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>排盤結果怎麼確認？渾儀每張星盤都附計算收據：時間怎麼換算、用了哪一版程式與哪些星曆檔、軌跡雜湊綁住了什麼。一步步讀收據、請別人用卷宗重算比對，並說明它說得出與說不出的事。</summary>
+    <summary>渾儀每張星盤都附計算收據，寫出時間怎麼換算、用了哪一版程式與星曆檔；同一份輸入重算，雜湊相同代表計算軌跡一模一樣。本文教你讀收據，也說明它說不出什麼；也說明如何請別人用卷宗重算比對，要比數值而不是雜湊。</summary>
   </entry>
   <entry>
     <title>年度時間主星入門：小限、法達、黃道釋放與十年期差在哪</title>
@@ -164,15 +164,15 @@
     <id>https://projectarmillary.com/zh-TW/blog/time-lords-introduction</id>
     <published>2026-10-14T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>時間主星是把人生分段、每段交給一顆行星或一個星座輪值的古典西洋占星技法。說明年度小限、月小限、法達、黃道釋放與十年期各出自哪本書、怎麼切、文獻說法不同之處，以及時間軸、年表與匯出檔怎麼用。</summary>
+    <summary>年度小限每年換一個星座，法達九段合計 75 年，黃道釋放一圈 211 年，十年期每段 129 個月。這幾種本站免費一起算，附時間軸與逐年年表，規則各附出處；說明各出自哪本書、怎麼切、文獻說法不同之處。</summary>
   </entry>
   <entry>
-    <title>民國年、昭和年怎麼換算西元？日治時期出生怎麼排盤</title>
+    <title>民國、昭和、大正年怎麼換算西元？逐年對照表</title>
     <link rel="alternate" type="text/html" href="https://projectarmillary.com/zh-TW/blog/taiwan-era-years-birth-time"/>
     <id>https://projectarmillary.com/zh-TW/blog/taiwan-era-years-birth-time</id>
     <published>2026-10-14T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>民國年加 1911、昭和年加 1925、大正年加 1911 就是西元年；改元那一年要看日期。日治時期出生還要看鐘：1937 年 10 月到 1945 年 9 月臺灣用 UTC+9。附逐年對照與計算服務的實際換算。</summary>
+    <summary>民國年＋1911、昭和年＋1925、大正年＋1911 就是西元年，例如昭和 19 年就是 1944 年。日治時期出生還要注意：1937 年 10 月到 1945 年 9 月台灣用東京時間 UTC+9。渾儀排盤時會自動套用當年的時區。</summary>
   </entry>
   <entry>
     <title>產前朔望（占星）與產前日月食：出生前最後一次新月或滿月</title>
@@ -180,7 +180,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/prenatal-syzygy</id>
     <published>2026-10-14T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>產前朔望是出生前最近一次新月或滿月。說明 Ptolemy 用它的度數推上升點、滿月時取在地平線上方的那一個發光體、日生看朔夜生看望的另一種挑法，以及產前日月食為什麼是二十世紀的做法、半影月食算不算。</summary>
+    <summary>產前朔望是出生前最近一次新月或滿月。Ptolemy 滿月時取在地平線上方的發光體，另一種讀法是日生看朔、夜生看望；本站兩種並列、不設預設，各附古書出處；產前日月食則是二十世紀才有的做法，半影月食算不算也要先問清楚。</summary>
   </entry>
   <entry>
     <title>月宿是什麼？阿拉伯的 28 宿與古中國的二十八宿有什麼不同</title>
@@ -204,7 +204,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/dodecatemoria</id>
     <published>2026-10-14T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>十二分部把一個點在星座裡的度數放大十二或十三倍，對應到另一個星座。以例子說明 Firmicus 與 Paulus 兩種算法、古書怎麼看待它，以及它為什麼對出生時間特別敏感、本站怎麼標出會換星座的列。</summary>
+    <summary>十二分部有兩種算法：Firmicus 把星座內度數乘以 12，Paulus 乘以 13。它移動得快，出生時間差幾分鐘就可能換星座，本站在結果裡標出會換星座的列，兩種並列；古書對它的評價從能揭露隱事到沒有根據都有。</summary>
   </entry>
   <entry>
     <title>焦傷、在光束下、日輪內（cazimi）：離太陽多近才算</title>
@@ -220,7 +220,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/chart-calculation-accuracy</id>
     <published>2026-10-14T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>線上排盤準不準？星盤的誤差多半來自出生時間、時區與夏令時間、座標，而不是星曆。用合成星盤量出每一種誤差讓上升點移動多少，並列出本站與 JPL、NASA 的比對、容許值，以及怎麼用收據自己重算。</summary>
+    <summary>排盤誤差多半來自輸入而非星曆：出生時間差 1 分鐘，上升點移動 13′37″；時區或夏令時間錯 1 小時，移動 13.6°；星曆與 JPL 只差 0.24″。每次計算附收據，可自己重算，也寫明哪些沒比對過。</summary>
   </entry>
   <entry>
     <title>只知道大概幾點出生怎麼排盤？上升與宮位何時會變</title>
@@ -228,7 +228,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/approximate-birth-hour</id>
     <published>2026-10-14T00:00:00+08:00</published>
     <updated>2026-10-16T00:00:00+08:00</updated>
-    <summary>只知道大概是哪一個鐘點，也能排星盤。本站在那一小時取五個時刻各算一次，把改變的時刻對半找到 15 秒以內，時鐘撥回或跳過的鐘點也照實處理，再用白話列出哪些結果會變、約幾點變。本站不做出生時間校正。</summary>
+    <summary>只知道「下午三點左右」也能排盤：本站在那一小時取五個時刻各算一次，把改變的時刻對半找到 15 秒以內，再用白話列出哪些結果會變、約幾點變。時鐘撥回或跳過的鐘點也照實處理；本站不替你猜出生時間，也不做生時校正。</summary>
   </entry>
   <entry>
     <title>整宮制與 Placidus 差在哪：同一顆行星，兩個宮位</title>
@@ -236,15 +236,15 @@
     <id>https://projectarmillary.com/zh-TW/blog/whole-sign-vs-placidus</id>
     <published>2026-10-11T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>換一種宮位制，行星就換了宮，不代表有一邊算錯。以合成星盤比較整宮、Placidus、Regiomontanus 與 Alcabitius，並說明北極圈內為什麼算不出 Placidus。</summary>
+    <summary>同一顆行星換宮位制就換宮，不是誰算錯：合成範例中水星整宮制在第 10 宮、Placidus 在第 9 宮，北極圈內 Placidus 甚至無解。本文說明差出來的是哪幾顆行星；本站七種宮位制都能算，不設排序。</summary>
   </entry>
   <entry>
-    <title>不知道出生時間，能排星盤嗎？只知道日期時哪些結果站得住</title>
+    <title>不知道出生時間也能排星盤：哪些結果一整天都不變</title>
     <link rel="alternate" type="text/html" href="https://projectarmillary.com/zh-TW/blog/unknown-birth-time"/>
     <id>https://projectarmillary.com/zh-TW/blog/unknown-birth-time</id>
     <published>2026-10-11T00:00:00+08:00</published>
     <updated>2026-10-16T00:00:00+08:00</updated>
-    <summary>只知道出生日期、不知道幾點，也能排星盤。以合成範例實算：哪些行星星座整天都站得住，上升星座、宮位與日夜盤又在一天裡的哪些鐘點翻面。記得大概幾點或只差幾分鐘的情況，另有兩篇。</summary>
+    <summary>可以。只知道出生日期時，太陽和多數行星的星座整天不變；月亮可能換星座，上升星座和宮位大約每兩小時換一次。渾儀排盤會直接標出哪些結果在一天內會變，不會把猜出來的上升星座當成答案給你。</summary>
   </entry>
   <entry>
     <title>西洋占星要換真太陽時嗎？經度已算進上升點，換了會算兩次</title>
@@ -255,12 +255,12 @@
     <summary>西洋占星排盤不用換真太陽時：真太陽時是鐘面時間加經度修正（每度 4 分鐘）與均時差，而上升點與宮位本來就由世界時加出生地經度決定。先換真太陽時再輸入，經度會被算兩次。以合成例子逐步列出兩種算法的數字與一年裡的誤差。</summary>
   </entry>
   <entry>
-    <title>台灣夏令時間是哪幾年？1946–1979 全部 19 個夏天一覽</title>
+    <title>台灣夏令時間（日光節約）是哪幾年？1946–1979 逐年表</title>
     <link rel="alternate" type="text/html" href="https://projectarmillary.com/zh-TW/blog/taiwan-time-zone-history"/>
     <id>https://projectarmillary.com/zh-TW/blog/taiwan-time-zone-history</id>
     <published>2026-10-11T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>台灣夏令時間（日光節約時間）實施於 1946–1961、1974、1975、1979 年，共 19 個夏天，期間鐘面是 UTC+9。附各年的換算、出生排盤要不要自己減一小時，以及不存在和重複的鐘點。</summary>
+    <summary>台灣在 1946–1961、1974、1975、1979 年實施夏令時間（日光節約時間），共 19 個夏天，最後一次是 1979 年。逐年列出起訖日期與不存在、重複的鐘點。在渾儀排盤時會依出生日期自動換算，不用自己減一小時。</summary>
   </entry>
   <entry>
     <title>上升星座查詢表為什麼常常不準</title>
@@ -268,7 +268,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/rising-sign-tables</id>
     <published>2026-10-11T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>上升星座查詢表只問出生時段或日期，卻默默假設了出生地的緯度、經度與時鐘規則。以實算比較兩種查表做法與精算，看在臺北、金門、夏令時間年份與國外各有多少時刻查錯。</summary>
+    <summary>上升星座查詢表常查錯：太陽星座加兩小時時段表，即使切點對臺北最有利，2025 年仍有 33% 的時刻查錯。本站依出生地與當時的夏令時間逐筆精算，不用查表；照臺北精算的表拿到金門用，也有 11% 的時刻查錯。</summary>
   </entry>
   <entry>
     <title>北交點真交點與平均交點差多少？真交點其實是密切交點</title>
@@ -276,7 +276,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/mean-vs-osculating-node</id>
     <published>2026-10-11T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>北交點（俗稱龍頭）有兩種算法：排盤軟體的「真交點」與平均交點最多差將近 2 度。說明「真交點」其實是密切交點、兩者差多少、Tycho 怎麼看交點的不均勻，以及古典技法該用哪一個這個問題要怎麼問。</summary>
+    <summary>北交點的「真交點」其實是密切交點，與平均交點最大差 1.98 度、中位數 1.04 度。本站正式技法採平均交點，理由是歷史的而非精度的，密切交點並列輸出，兩種都看得到；古典技法該用哪一個，要先問清楚是哪一種。</summary>
   </entry>
   <entry>
     <title>四套界表，四個答案：同一個度數為什麼有不同的界主</title>
@@ -284,7 +284,7 @@
     <id>https://projectarmillary.com/zh-TW/blog/four-bounds-tables</id>
     <published>2026-10-11T00:00:00+08:00</published>
     <updated>2026-10-14T00:00:00+08:00</updated>
-    <summary>界把每個星座切成五段交給五顆行星（各段的行星稱為界主星），但古書留下的切法不只一套。說明埃及界、迦勒底界、Ptolemy 界與 Lilly 1647 的來歷與差異，以及渾儀為什麼不設預設值。</summary>
+    <summary>界表有四套：埃及界、迦勒底界、Ptolemy 界與 Lilly 1647，同一度數可能有不同界主，黃道 360 度裡四套全部一致的只有 53 度。本站四套附古書出處，不設預設，由你自己選，不替你挑，也說明四套各自的來歷。</summary>
   </entry>
   <entry>
     <title>出生時間差五分鐘，上升星座與宮位會怎麼變</title>
@@ -292,6 +292,6 @@
     <id>https://projectarmillary.com/zh-TW/blog/birth-time-sensitivity</id>
     <published>2026-10-11T00:00:00+08:00</published>
     <updated>2026-10-16T00:00:00+08:00</updated>
-    <summary>出生時刻記到幾點幾分，但記錄可能差幾分鐘：同一天同一地點，行星幾乎不動，上升點與宮位卻可能整組換掉。以合成範例說明原因，以及渾儀怎麼標出不確定。</summary>
+    <summary>出生時間差五分鐘，行星幾乎不動，上升點卻可能換星座：合成範例中 14:20 在處女座 29°19′，14:25 已是天秤座，宮位整組換掉。出生時間不確定時，本站標出哪些結果會變，並說明為什麼是地平線在動。</summary>
   </entry>
 </feed>

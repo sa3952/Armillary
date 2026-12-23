@@ -550,6 +550,59 @@ def test_place_catalog_startup_verifier_rejects_a_corrupted_catalog(tmp_path, mo
         module.verify()
 
 
+def test_place_catalog_identity_only_rejects_a_corrupted_catalog_without_opening_it(tmp_path, monkeypatch):
+    """Container start checks only the bytes; SQLite is never opened there."""
+
+    module = _load_script("verify_place_catalog_identity", "scripts/verification/verify_place_catalog.py")
+    for name in ("catalog_manifest.json", "places.sqlite3"):
+        shutil.copy2(ROOT / "backend/place_data" / name, tmp_path / name)
+    monkeypatch.setattr(module, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(module, "MANIFEST_PATH", tmp_path / "catalog_manifest.json")
+
+    def no_open(*_args, **_kwargs):
+        raise AssertionError("identity-only opened the catalogue")
+
+    monkeypatch.setattr(module.sqlite3, "connect", no_open)
+    module.verify(installed_image=True, identity_only=True)
+    with (tmp_path / "places.sqlite3").open("r+b") as handle:
+        handle.seek(-1, os.SEEK_END)
+        last = handle.read(1)
+        handle.seek(-1, os.SEEK_END)
+        handle.write(bytes([last[0] ^ 0x01]))
+    with pytest.raises(SystemExit, match="SHA-256"):
+        module.verify(installed_image=True, identity_only=True)
+    (tmp_path / "places.sqlite3-wal").write_bytes(b"")
+    shutil.copy2(ROOT / "backend/place_data/places.sqlite3", tmp_path / "places.sqlite3")
+    with pytest.raises(SystemExit, match="sidecar"):
+        module.verify(installed_image=True, identity_only=True)
+
+
+def test_place_catalog_identity_only_needs_the_installed_image_flag():
+    completed = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/verification/verify_place_catalog.py"), "--check", "--identity-only"],
+        capture_output=True, text=True, timeout=60, cwd=ROOT)
+    assert completed.returncode == 2 and "--installed-image" in completed.stderr
+
+
+def test_the_image_build_runs_the_full_place_catalog_check_and_start_only_its_identity():
+    """The integrity check and row read-back moved from container start to the
+    app-tree stage, which both the full and the reuse-system-layer builds run."""
+
+    instructions = dockerfile_instructions((ROOT / "deploy/Dockerfile").read_text(encoding="utf-8"))
+    stage = None
+    full_checks = []
+    for keyword, arguments in instructions:
+        if keyword == "FROM":
+            stage = arguments.split()[-1]
+        elif keyword == "RUN" and "verify_place_catalog.py --check" in arguments:
+            full_checks.append((stage, arguments))
+    assert full_checks == [("app-tree", "--network=none python /app/scripts/verification/verify_place_catalog.py "
+                                        "--check --installed-image")]
+    entrypoint = _load_script("entrypoint_checks", "deploy/entrypoint.py")
+    assert ("/app/scripts/verification/verify_place_catalog.py", "--check", "--installed-image",
+            "--identity-only") in entrypoint.CHECKS
+
+
 def dockerfile_instructions(text: str) -> list[tuple[str, str]]:
     """(INSTRUCTION, arguments) per the Dockerfile reference: parser directives
     (escape), comment lines, line continuations, case-insensitive keywords."""
@@ -710,7 +763,7 @@ def test_the_product_reaches_swiss_fixed_stars_only_through_fixstar2():
     premise (the product calls only fixstar2_ut and fixstar2_mag); an AST scan of the
     backend replaces the grep that used to be its only evidence."""
     uses, fixstar2_calls = [], 0
-    for path in sorted((ROOT / "backend").rglob("*.py")):
+    for path in sorted((ROOT / "backend/app").rglob("*.py")):
         source = path.read_text(encoding="utf-8")
         relative = path.relative_to(ROOT).as_posix()
         uses.extend(_old_fixed_star_api_uses(source, relative))

@@ -929,6 +929,8 @@ class PlaceCatalog:
             ) from exc
         connection.row_factory = sqlite3.Row
         connection.execute("PRAGMA query_only = ON")
+        # A sort that outgrows the cache would otherwise spill a search's rows to a temporary file.
+        connection.execute("PRAGMA temp_store = MEMORY")
         return connection
 
     def _metadata_json(self, connection: sqlite3.Connection) -> dict[str, str]:

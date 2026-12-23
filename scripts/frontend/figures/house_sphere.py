@@ -18,7 +18,7 @@ import re
 
 from html import escape
 
-from . import _fx
+from . import _fx, plates
 from ._common import ROOT, SIGNS, node_json, swiss
 
 FRAGMENT = "blog-house-systems-explained"
@@ -348,6 +348,7 @@ def build() -> tuple[dict[str, str], list[str]]:
                 "fmt_lat": {name: texts["lat"]}, "fmt_lst": {name: texts["lst"]}, "describe": {name: texts["describe"]}}
         blocks[name] = _static_figure(name, s, scenes, statuses[name], theirs, meta)
     blocks["fx-defs"] = _fx.defs(())
+    blocks["plate-houses"] = plates.plate("plate-houses", "圖版")
     blocks["cusps"] = _table(reference)
     grid = oracle_grid()
     if grid["disagreements"]:

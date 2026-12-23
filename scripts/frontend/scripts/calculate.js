@@ -20,15 +20,21 @@ function showAnnualLoadFailure() {
   const status = el("annual-status");
   status.textContent = window.ClientContext.networkErrorMessage();
   status.dataset.tone = "error";
+  el("now-panel-body").replaceChildren(make("p", "now-note", status.textContent));
 }
 function showAnnualPanel(payload) {
   pageState.annualPayload = payload;
   whenAnnualPanel((panel) => {
     panel.prefer(linkedTechnique);
-    panel.show(payload);
+    panel.show(payload, { compact: Boolean(pageState.resultMode && pageState.resultMode.compactTimelords) });
     // 等載入的時候表單可能已改動。
     if (results.dataset.stale === "true") panel.setStale(true);
   });
+}
+// 收著的一章量不到寬度：時間主星一章看得到時，圖才排得出位置。
+function revealAnnualPanel() {
+  const panel = chapterVisible("timelords") ? annualPanel() : null;
+  if (panel) panel.reveal();
 }
 function loadAnnualPanel() { whenAnnualPanel((panel) => panel.load()); }
 function staleAnnualPanel(stale) { const panel = annualPanel(); if (panel) panel.setStale(stale); }
@@ -40,7 +46,7 @@ function dropAnnualPanel() {
   if (host) { host.hidden = true; el("annual-status").textContent = ""; }
 }
 
-function dropResultsForNewAttempt() {
+function dropResultsForNewAttempt({ keepPlace = false } = {}) {
   // 先放掉綁定、停用全部匯出控制項，再把結果移出 DOM：移走的按鈕若仍被舊的參照按到，
   // 它已是 disabled，處理函式也因 lifecycle 已清空而拒絕。
   pageState.boundInputSignature = null;
@@ -62,12 +68,14 @@ function dropResultsForNewAttempt() {
   renderSummary(null, []);
   renderTimeBrief(null);
   dropAnnualPanel();
-  results.hidden = true;
+  results.hidden = !keepPlace;
   resultPending.hidden = true;
   hideError();
 }
 
 function dropResults() {
+  forgetRecompute();
+  closeSettingPanels();
   dropResultsForNewAttempt();
   // 按「清除」之後下一份結果從總覽開始；重新計算（不經清除）則留在原來那一章。
   Object.assign(chapterNav, { current: "overview", all: false });
@@ -127,6 +135,7 @@ function resetFormState() {
 function clearSensitiveState() {
   resetFormState();
   pageState.chartStyle = "wheel";
+  pageState.density = "standard";
   pageState.lastRenderedMode = null;
   applyMode("quick");
   clearAddressInput();
@@ -165,6 +174,7 @@ window.addEventListener("pageshow", (event) => { if (!event.persisted) return; t
 
 buildPlanProfiles();
 buildOptionUi();
+buildSettingChips();
 window.ArmillaryGlossary.mount(document, { host: document.querySelector(".calc-body") });
 // 站內連結帶了模式就用它，否則快速看盤（就是產品預設）。只帶技法的連結：時間主星在古典完整（算完星盤接著排）。
 applyMode(linkedMode || (linkedTechnique ? "classical" : "quick"));

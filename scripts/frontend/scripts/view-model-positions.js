@@ -822,6 +822,7 @@ const ECLIPSE_BORDERLINE_ZH = Object.freeze({
   no_criterion_for_lunar_eclipses: "月食未做邊界檢查",
 });
 const LUNAR_PHASE_ZH = Object.freeze({ new_moon: "朔", first_quarter: "上弦", full_moon: "望", last_quarter: "下弦" });
+const lunarPhaseName = (key) => presentClosedVocabulary(key, LUNAR_PHASE_ZH, "事件");
 const LUNAR_CONTRACT_ZH = Object.freeze({ geocentric_apparent_tropical_of_date: "地心視黃經、當日回歸黃道" });
 // astronomical_data.atmosphere 的兩個閉集。鍵是後端 backend/app/main.py 組 atmosphere 時實際發出的值，不得自創。
 const PRESSURE_MODE_ZH = Object.freeze({

@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alois Treindl <alois@astro.ch>
+Date: Fri, 27 Nov 2026 17:55:37 +0100
+Subject: [PATCH 6/7] swe_fixstar2(): among stars with the same name, the first
+ record of sefstars.txt
+
+qsort() and bsearch() leave the order and the element found among equal
+keys unspecified, so swe_fixstar2() could return another record than
+swe_fixstar() (which takes the first one of the file), e.g. alpha 2 instead
+of alpha 1 Cap for Algedi, and the result could change when unrelated lines
+of the file changed. The comparison now keeps the file order among equal
+keys and the search returns the first of them. Installed in libswe.so on
+as80 and wwx on 27-nov-2026 together with the corrected sefstars.txt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+(cherry picked from commit cef2a3d4621d812b190d24267b5963deea16c189)
+---
+ sweph.c | 12 +++++++++++-
+ sweph.h |  1 +
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/libswe/sweph.c b/libswe/sweph.c
+index f8a7bd3..50004f7 100644
+--- a/libswe/sweph.c
++++ b/libswe/sweph.c
+@@ -6191,6 +6191,7 @@ static int32 save_star_in_struct(int nrecs, struct fixed_star *fstp, char *serr)
+   }
+   ftarget = swed.fixed_stars + (nrecs - 1);
+   memcpy((void *) ftarget, (void *) fstp, sizestru);
++  ftarget->recno = nrecs;
+   return OK;
+ }
+ 
+@@ -6199,7 +6200,13 @@ static int CMP_CALL_CONV fixedstar_name_compare(const void *star1, const void *s
+ {
+   const struct fixed_star *fs1 = (const struct fixed_star *) star1;
+   const struct fixed_star *fs2 = (const struct fixed_star *) star2;
+-  return strcmp(fs1->skey, fs2->skey);
++  int r = strcmp(fs1->skey, fs2->skey);
++  /* one key for several records (e.g. a name used for two stars): keep the
++   * order of the star file; qsort() and bsearch() leave the order and the
++   * element found among equal keys unspecified (until 27-nov-2026) */
++  if (r == 0)
++    r = fs1->recno - fs2->recno;
++  return r;
+ }
+ 
+ /* help function for finding a fixed star with bsearch() */
+@@ -6748,6 +6755,9 @@ static int32 search_star_in_list(char *sstar, struct fixed_star *stardata, char
+ 	sprintf(serr, "error, swe_fixstar(): could not find star name %s", sstar);
+       return ERR;
+     }
++    /* several records with this key: the first one of the star file */
++    while (stardatap > stardatabegp && strcmp((stardatap - 1)->skey, searchkey) == 0)
++      stardatap--;
+     *stardata = *stardatap;
+     //printf("name search: %s, %s, %s, %f\n", stardata.skey, stardata.starname, stardata.starbayer, stardata.mag);
+     return OK;
+diff --git a/libswe/sweph.h b/libswe/sweph.h
+index 20a9bbf..588d7e8 100644
+--- a/libswe/sweph.h
++++ b/libswe/sweph.h
+@@ -776,6 +776,7 @@ struct fixed_star {
+   char starbayer[SWI_STAR_LENGTH + 1];
+   char starno[10];
+   double epoch, ra, de, ramot, demot, radvel, parall, mag;
++  int recno;   // number of the record in the star file: the first of equal keys is found
+ };
+ 
+ /* dpsi and deps loaded for 100 years after 1962 */

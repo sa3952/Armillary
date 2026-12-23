@@ -7,7 +7,7 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function buildExportPipeline(Labels) {
   "use strict";
 
-  const EXPORT_CONTRACT_VERSION = "0.7.0";
+  const EXPORT_CONTRACT_VERSION = "0.8.0";
   // 畫面（view-model.js）與匯出共用這一份；與後端 time_utils.py 同字由 tests/integration/test_frontend_contract.py 對
   // 照。1972 年前與約 2033-09 以後的盤是 UT1 而不是 UTC；這時欄位值結尾的 Z 只是沿用欄位格式，所以一併去掉。
   const TIME_SCALE_ZH = Object.freeze({
@@ -506,14 +506,19 @@
     }
     if (detailed) {
       flatten(dossier, "");
-      flattenedDossier.unshift(
-        ["export_contract_version", document.export_contract_version],
-        ["api_schema_version", document.source_response.schema_version || "—"]
-      );
       flattenedDossier.forEach(([field, value], index) => {
         rows.push(["_dossier", "Calculation Dossier", CSV_LABELS.dossier_table, index + 1, field, value, ""]);
       });
     }
+    // 三個版本號兩種模式都印（TXT 與 Markdown 的表頭也有），讀 CSV 的人不必打開驗算資料才知道格式版本。
+    // 欄位是中文標籤、鍵在代碼欄，與其他非表格列一樣。
+    [
+      ["匯出契約版本", document.export_contract_version, "export_contract_version"],
+      ["API schema 版本", document.source_response.schema_version || "—", "api_schema_version"],
+      ["Dossier 版本", (dossier && dossier.dossier_version) || "—", "dossier_version"],
+    ].forEach(([label, value, code], index) => {
+      rows.push(["_versions", "版本", "版本", index + 1, label, value, code]);
+    });
     // 欄位是中文標籤、值是後端代碼（計算模式行一律印代碼），代碼欄是欄位的鍵。
     computationModeEntries(document.source_response).forEach((entry, index) => {
       rows.push([

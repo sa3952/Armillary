@@ -15,6 +15,7 @@ function invalidateAttempt() { pageState.attemptGeneration += 1; pageState.attem
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   if (pageState.attemptState !== ATTEMPT.IDLE) return;
+  forgetRecompute();
   // 「加算」送出的這一次，結果到了把焦點交給新加的那一區；其他任何一次送出都不帶。
   const addedFocus = pageState.addRequested;
   pageState.addRequested = null;
@@ -69,8 +70,12 @@ function showServiceUnreachable() {
   setStatus("沒有送達本站的計算功能。", "error");
 }
 
-function submitPayload(payload, generation, signature) {
-  dropResultsForNewAttempt();
+/**
+ * inPlace：結果上方的「計算設定」改了之後的重算（calculate-workbench.js）。舊結果留在畫面上並標成過期，新的回來才整份
+ * 換掉；沒有算成時原因寫在那一列，不動錯誤面板與焦點。
+ */
+function submitPayload(payload, generation, signature, inPlace = false) {
+  if (!inPlace) dropResultsForNewAttempt();
   // 上限屬於整次嘗試，不只屬於計算請求：請求已回來而呈現結果的模組還在載入時，到期一樣
   // 結束這一次。到期時除了中止請求，也讓 deadline 以 AbortError 落定，下面的 race 因此結束；
   // 之後才完成的請求或模組被 race 丟棄，碰不到畫面，也碰不到下一次嘗試。
@@ -83,14 +88,19 @@ function submitPayload(payload, generation, signature) {
   const { controller, token, timeout } = lifecycle.beginTimedRequest(REQUEST_TIMEOUT_MS, scheduleDeadline);
   const finishAttempt = () => { window.clearTimeout(timeout.handle); cancelButton.hidden = true; };
   submitButton.disabled = true;
-  cancelButton.hidden = false;
+  cancelButton.hidden = inPlace;
   // 在送出這次互動之內占住結果的位置（calculate.css .result-pending）。
-  resultPending.hidden = false;
+  resultPending.hidden = inPlace;
   setStatus("計算中…", "info");
   Promise.race([
     Promise.all([postJson("/api/chart", payload, controller.signal), loadResultScripts().then(() => true, () => false)]),
     deadline]).then(([{ response, body, invalidJsonMedia }, viewModelReady]) => {
       if (!lifecycle.isCurrentRequest(token)) return;   // late response 丟棄
+      if (inPlace && !response.ok) { refuseRecompute(response, body); return; }
+      if (inPlace && (invalidJsonMedia || !body || typeof body !== "object" || Array.isArray(body) || !viewModelReady)) {
+        failRecompute("網站的回應無法讀取。", { retryMs: 0 });
+        return;
+      }
       if (invalidJsonMedia) {
         showError("這次的計算結果無法讀取：網站回傳的格式不對。", ["稍後再試一次。", "若持續發生，請透過聯絡頁回報。"]);
         setStatus("計算結果無法讀取。", "error");
@@ -102,9 +112,13 @@ function submitPayload(payload, generation, signature) {
       if (!body || typeof body !== "object" || Array.isArray(body)) { showIncompleteResponse(); return; }
       // 呈現結果的模組沒抓到，與計算請求沒送到是同一種失敗：連不上本站。
       if (!viewModelReady) { showServiceUnreachable(); return; }
-      return renderResponse(body, signature, payload);
+      return renderResponse(body, signature, payload, inPlace);
     }).catch((error) => {
       if (!lifecycle.isCurrentRequest(token)) return;
+      if (inPlace) {
+        failRecompute(timeout.didTimeout() ? `等待超過 ${REQUEST_TIMEOUT_MS / 1000} 秒，已停止等待。` : window.ClientContext.networkErrorMessage(), { retryMs: 0 });
+        return;
+      }
       if (error && error.name === "AbortError") {
         // 逾時與主動中止都是 AbortError，但說不同的話：逾時不能看起來像使用者自己按到的。
         if (timeout.didTimeout()) {

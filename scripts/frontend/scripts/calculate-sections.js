@@ -196,7 +196,7 @@ function materializeSection(section) {
       body.appendChild(block);
     } else if (child.type === "table") {
       const wrap = materializeTable(child, section.id, section.title);
-      const bar = section.id === "bodies" ? decoratePositionTable(wrap, child) : null;
+      const bar = section.id === "bodies" ? decoratePositionTable(wrap, child, section.ring) : null;
       if (bar) body.appendChild(bar);
       body.appendChild(wrap);
       // 整欄相同而收起的欄：表下註緊接在表的下面（ChartViewModel.buildViewTree）。
@@ -1199,12 +1199,40 @@ function renderBirthTimeSummary(summary) {
 
 // 本命盤速覽。表後那一行的〈區段標題〉換成連到畫面上那一區的連結，文字不變
 // （匯出印的是同一句）；沒有畫出的區段照原字。null 時清空並隱藏。
+const CONCLUSION_SIGNS = Object.values(Labels.VOCABULARIES.zodiac_sign);
+
+/** 速覽表一格 → 星座名；不是單一星座（取樣到幾個、需要出生時間、未計算）時 null。 */
+function conclusionSign(text) {
+  const found = CONCLUSION_SIGNS.filter((sign) => String(text).includes(sign));
+  return found.length === 1 && !String(text).startsWith("取樣到") ? found[0] : null;
+}
+
+/** 「一句話」：日夜盤判定加太陽、月亮、上升的星座，字取自畫面上的表；缺哪一項就不寫那一項。 */
+function conclusionText(section, linkable) {
+  const table = section ? section.children.find((child) => child.type === "table") : null;
+  if (!table) return "";
+  const row = (name) => (table.rows.find((cells) => cells[0] === name) || [])[1];
+  const parts = [["太陽", row("太陽星座")], ["月亮", row("月亮星座")], ["上升", row("上升星座")]]
+    .map(([name, text]) => [name, conclusionSign(text)]).filter(([, sign]) => sign)
+    .map(([name, sign]) => `${name}${name === "上升" ? "" : "在"}${sign}`);
+  if (!parts.length) return "";
+  const sect = linkable.find((item) => item.id === "sect");
+  const sectTable = sect ? sect.children.find((child) => child.type === "table") : null;
+  const verdict = sectTable ? (sectTable.rows.find((cells) => cells[0] === "判定") || [])[1] : null;
+  const lead = verdict === "日生盤" || verdict === "夜生盤" ? `這是一張${verdict}：` : "這張盤：";
+  return `${lead}${parts.join("、")}。`;
+}
+
 function renderSummary(section, linkable) {
+  const conclusion = conclusionText(section, linkable);
+  conclusionHost.textContent = conclusion;
+  conclusionHost.hidden = !conclusion;
   summaryHost.replaceChildren();
   summaryHost.hidden = !section;
+  renderSectFact(linkable);
   if (!section) return;
   const node = materializeSection(section);
-  // 速覽緊貼星盤圖，不另起一個區塊標頭：標題留給輔助科技與大綱，「複製本區」由常用匯出的「複製結果」承擔。
+  // 速覽在頂端一列，不另起一個區塊標頭：標題留給輔助科技與大綱，「複製本區」由常用匯出的「複製結果」承擔。
   const head = node.querySelector(":scope > .head");
   if (head) { head.querySelectorAll(".section-copy").forEach((button) => button.remove()); head.classList.add("visually-hidden"); }
   const targets = new Map(linkable.map((item) => [item.title, `#section-${item.id}`]));
@@ -1222,5 +1250,24 @@ function renderSummary(section, linkable) {
       note.append("〈", link, "〉");
     });
   });
+  // 落在第幾宮只在時刻精確時寫：時刻不確定時，取樣的幾個時刻可能不在同一宮（見「宮位與相位」）。
+  if (currentPrecision() === "exact") {
+    [...node.querySelectorAll("tbody tr")].forEach((row) => {
+      const house = pageState.positionHouses.get(row.cells[0].textContent.replace(/星座$/, ""));
+      if (!/^\d+$/.test(house || "")) return;
+      const cell = row.cells[1];
+      cell.dataset.canonical = cell.textContent;
+      cell.append(" ", make("span", "fact-house", `第 ${house} 宮`));
+    });
+  }
   summaryHost.appendChild(node);
+}
+/** 頂端一列的最後一格：日夜盤，字取自「日夜盤」那一區的判定；沒有算或判不出來時不列。 */
+function renderSectFact(linkable) {
+  const sect = linkable.find((item) => item.id === "sect");
+  const table = sect ? sect.children.find((child) => child.type === "table") : null;
+  const verdict = table ? (table.rows.find((cells) => cells[0] === "判定") || [])[1] : null;
+  const host = el("fact-sect");
+  host.replaceChildren(...(verdict ? [make("span", "fact-label", "日夜"), " ", make("b", undefined, verdict)] : []));
+  host.hidden = !verdict;
 }

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from html import escape
 
-from . import _site
+from . import _site, plates
 from ._common import PLANETS, SIGNS, backend_on_path, zh
 
 FRAGMENT = "methods"
@@ -270,4 +270,5 @@ def build() -> tuple[dict[str, str], list[str]]:
             quoted.append(f'<div class="sl"><b>{count}</b><span>{label}</span><i>預設　{names[default]}</i></div>')
     return {"lunar-mansions": mansion_rows, "solar-phase-limits": solar_phase_limit_rows(),
         "dignity-signs": dignity_sign_rows(), "novenaria": novenaria_strip(),
-        "delta-t-sensitivity": delta_t_rows(), "ephemeris-version": ephemeris_version_rows()}, quoted
+        "delta-t-sensitivity": delta_t_rows(), "ephemeris-version": ephemeris_version_rows(),
+        "plate-dignities": plates.plate("plate-dignities", "圖版"), "plate-aspects": plates.plate("plate-aspects", "圖版")}, quoted

@@ -251,10 +251,10 @@ curl -sv -o /dev/null https://projectarmillary.com/zh-TW/ 2&gt;&amp;1 | grep -iE
     <div class="spec-scroll" tabindex="0" role="region" aria-labelledby="ds-07-title">
       <table class="spec stack-narrow">
         <tbody>
-          <tr><td>計算請求限流</td><td class="mono val">30 r/min／IP，burst 7，nodelay　→　429</td></tr>
-          <tr><td>地名查詢限流</td><td class="mono val">另有自己的額度：120 r/min／IP，burst 5　→　429</td></tr>
-          <tr><td>換算助手限流</td><td class="mono val">另有自己的額度：60 r/min／IP，burst 5　→　429</td></tr>
-          <tr><td>靜態資源限流</td><td class="mono val">600 r/min／IP</td></tr>
+          <tr><td>計算請求限流</td><td class="mono val">30 r/min／每個 IPv4 位址或 IPv6 /64，burst 7，nodelay　→　429</td></tr>
+          <tr><td>地名查詢限流</td><td class="mono val">另有自己的額度：120 r/min／每個 IPv4 位址或 IPv6 /64，burst 5　→　429</td></tr>
+          <tr><td>換算助手限流</td><td class="mono val">另有自己的額度：60 r/min／每個 IPv4 位址或 IPv6 /64，burst 5　→　429</td></tr>
+          <tr><td>靜態資源限流</td><td class="mono val">600 r/min／每個 IPv4 位址或 IPv6 /64</td></tr>
           <tr><td>同時連線數</td><td class="mono val">另有 limit_conn 上限　→　503</td></tr>
           <tr><td>請求主體上限</td><td class="mono val">16 KB</td></tr>
           <tr><td>年、月、日、時、分、秒</td><td class="mono val">各有明確值域，超出即 422</td></tr>

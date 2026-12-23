@@ -30,6 +30,8 @@
   const SAMPLE_ROLES = Object.freeze({
     interval_start: "這一小時的開頭", representative_anchor: "中間（代表性時刻）", interval_end: "這一小時的結尾",
   });
+  /** 樣本是哪個時刻：只知道日期時，三個時刻取自那一整天，不是一小時。 */
+  const sampleRoleText = (role, precision) => (precision === "date_only" ? SAMPLE_ROLES[role].replace("這一小時", "這一天") : SAMPLE_ROLES[role]);
   // 只知日期時三項不算的理由（伺服器的閉集碼）。
   const NOT_APPLICABLE = Object.freeze({
     natal_ascendant_unknown_for_date_only: "要從上升星座起算，只知日期算不出上升星座。",
@@ -449,7 +451,7 @@
           if (!segments.length) return;
           lanes.push({
             ...base, id: `${lane.laneId}@${role}`, sampleRole: role, title: `${meta.title}（${SAMPLE_SHORT[role]}）`,
-            short: `${meta.short}・${SAMPLE_SHORT[role]}`, subtitle: SAMPLE_ROLES[role],
+            short: `${meta.short}・${SAMPLE_SHORT[role]}`, subtitle: sampleRoleText(role, data.precision),
             prefix: meta.prefix ? `${SAMPLE_SHORT[role]}・${meta.prefix}` : SAMPLE_SHORT[role],
             items: segments.map((segment) => segmentItem(lane, segment)),
           });
@@ -529,6 +531,9 @@
     zr_spirit_level_1: Object.freeze({ title: "黃道釋放・精神點", short: "精神點", note: "第一層大期" }),
     decennials_level_1: Object.freeze({ title: "十年期", short: "十年期", note: "每段 10 年 9 個分配月" }),
   });
+
+  /** 一種技法（泳道的 group）在並列圖上的名稱。 */
+  function systemTitle(group) { return (LIFE_LANES[group] || LIFE_LANES[`${group}_level_1`] || {}).title || null; }
 
   /** 某一天是幾足歲：落在哪個年度（太陽回歸年界）就是那個年度的 n；最後一年之後是 n + 1。 */
   function ageOnDay(model, day) {
@@ -1084,7 +1089,7 @@
     const item = model.byId.get(id);
     if (!item) return null;
     const detail = { id, technique: item.technique, kind: "", title: [], rows: [], explanation: [], sources: [], receipt: {} };
-    const sampleNote = item.sampleRole ? `（出生時刻取${SAMPLE_ROLES[item.sampleRole]}）` : "";
+    const sampleNote = item.sampleRole ? `（出生時刻取${sampleRoleText(item.sampleRole, model.precision)}）` : "";
     const describe = DESCRIBERS.get(item.technique);
     if (describe) describe(model, item, detail, sampleNote);
     else describeOtherLane(item, detail);
@@ -1788,9 +1793,10 @@
     ICS_LABEL, DATE_NOTE, SAMPLE_ORDER, DECENNIALS_START_PROFILES, DECENNIALS_START_SHORT, DECENNIALS_PLANETS,
     FIRDARIA_NODE_PROFILES, ZR_YEAR_MODELS, METHOD_CHOICE_SHORT, SOURCE_LINES, SOURCES, adaptAnnualSource, mergeLevel2,
     annualRequestBody, estimateCompletedYears, locateToday, buildModel, LIFE_LEAD, lifeOverview, lifeItemText,
+    systemTitle, ageOnDay, itemAt,
     itemsInYear, referenceDay, summaryTiles, preferredSelection, briefLine, referenceNote, yearTitle, yearRange,
     describeItem, conventions, warningNotices, unavailableTechniques, sampleSummary, laneMeta, missingLevel2,
     missingMonths, monthsParentId, buildIcs, TIME_LORD_TABLE_FORMATS, TIME_LORD_TABLE_FORMAT_NAMES, buildTimeLordTable,
-    buildTimeLordTableArtifact, foldLine, escapeText, plain, bodyName, signName, segmentSize,
+    buildTimeLordTableArtifact, foldLine, escapeText, plain, bodyName, segmentSize,
   });
 });

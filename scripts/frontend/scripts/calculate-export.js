@@ -54,6 +54,36 @@ function downloadExport(format, button) {
   );
 }
 
+// 本命盤與時間主星表一次存下，內容與各自單獨下載的相同。兩份都產生成功才交給瀏覽器，不會只存到一份而不自知。
+function downloadBoth(format, button) {
+  let artifacts;
+  try {
+    const mode = selectedExportMode();
+    const canonical = requireExportableDocument(mode);
+    const panel = annualPanel();
+    const table = panel ? panel.tableArtifact(format) : null;
+    if (!table) throw new Error("時間主星還沒排出。請到「時間主星」一章排出後再按；只要本命盤，用「匯出」選單。");
+    const natal = window.ChartExport.buildDownloadArtifact(canonical, format, mode, exportNaming());
+    // 時間主星表單獨下載時檔名固定；這裡跟著本命盤的檔名，兩份看得出是同一張盤，存另一張盤時也不會同名。
+    artifacts = [natal, { ...table, filename: natal.filename.replace(/(?=\.[^.]+$)/, "-time-lords") }];
+  } catch (error) { reportAt(button, `下載失敗：${error.message}`, "error"); return; }
+  const name = artifacts[1].format_name;
+  // iOS Safari 一次只留一個下載，連送兩個時先送的那個會不見，隔一會兒再送也一樣；分享面板一次收下兩個檔。
+  const files = artifacts.map((artifact) => new File([artifact.content], artifact.filename, { type: artifact.mime_type }));
+  if (window.matchMedia?.("(pointer: coarse)").matches && navigator.canShare?.({ files })) {
+    navigator.share({ files }).then(
+      () => reportAt(button, `已交出兩個 ${name} 檔案：本命盤與時間主星表。`, "info"),
+      (error) => {
+        if (error.name === "AbortError") { reportAt(button, "已取消，沒有存檔。", "info"); return; }
+        reportAt(button, "下載失敗：系統的分享面板沒有開啟。請到「收據與匯出」與「時間主星」兩章分別下載。", "error");
+      }
+    );
+    return;
+  }
+  artifacts.forEach(deliverArtifact);
+  reportAt(button, `已產生兩個 ${name} 檔案：本命盤與時間主星表。只看到一個時，請到「收據與匯出」與「時間主星」兩章分別下載。`, "info");
+}
+
 // 作業版 Markdown：只含勾選的章（input[name="export-work-chapter"]，值是章 id）。區段取自畫面上那一章實際放了哪些區塊，
 // 與使用者看到的分章一致。
 function workingSectionIds() {
@@ -78,8 +108,11 @@ document.querySelectorAll("[data-copy], [data-quick-copy]").forEach((button) => 
   button.addEventListener("click", () => copyAll(button));
 });
 
-document.querySelectorAll("[data-download], [data-quick-download]").forEach((button) => {
-  button.addEventListener("click", () => downloadExport(button.dataset.download || button.dataset.quickDownload, button));
+document.querySelectorAll("[data-download]").forEach((button) => {
+  button.addEventListener("click", () => downloadExport(button.dataset.download, button));
+});
+document.querySelectorAll("[data-download-both]").forEach((button) => {
+  button.addEventListener("click", () => downloadBoth(button.dataset.downloadBoth, button));
 });
 document.querySelectorAll("[data-download-work]").forEach((button) => {
   button.addEventListener("click", () => downloadWorking(button));
@@ -108,6 +141,8 @@ document.querySelectorAll("button[data-print-mode]").forEach((button) => { butto
 // #results 的 data-print-mode）；出生日期、時間、地點與時間收據一行只在勾選「摘要加印…」時印（data-print-input），也不
 // 展開摺疊。
 function endPrint() {
+  const panel = annualPanel();
+  if (panel) panel.endPrint();
   if (pageState.restorePrintExpansion) pageState.restorePrintExpansion();
   pageState.restorePrintExpansion = null;
   delete results.dataset.printWithheld;
@@ -157,6 +192,7 @@ function returnAfterPrint() {
 }
 window.addEventListener("beforeprint", () => {
   holdPrintView();
+  placeWheel({ printing: true });
   // 按鈕寫下的模式維持到 afterprint：有的瀏覽器（Chromium 存成 PDF）在一次列印裡會再送一次
   // beforeprint，不能因此退回完整列印。
   const mode = pageState.pendingPrintMode || (results.dataset.printMode === PRINT_MODE.BRIEF ? PRINT_MODE.BRIEF : PRINT_MODE.FULL);
@@ -169,11 +205,13 @@ window.addEventListener("beforeprint", () => {
   fillPrintInputSummary();
   results.dataset.printInput = "true";
   if (mode === PRINT_MODE.BRIEF) return;
-  // 時間主星年表的十年不展開：打開一段十年會向伺服器取它的第二層，列印不可以送請求。
+  // 時間主星與本命盤印在同一份：不必先打開那一章。年表的十年不展開：打開一段十年會向伺服器取它的第二層，列印不可以送請求。
+  const panel = annualPanel();
+  if (panel) panel.preparePrint();
   // 「第一次看星盤？」的導覽不印（calculate.css），也不展開。
   pageState.restorePrintExpansion = window.ChartExport.printExpansion(results.querySelectorAll("details:not(.tl-decade):not(.first-time)"));
 });
-window.addEventListener("afterprint", () => { pageState.pendingPrintMode = null; endPrint(); returnAfterPrint(); });
+window.addEventListener("afterprint", () => { pageState.pendingPrintMode = null; endPrint(); placeWheel(); returnAfterPrint(); });
 
 // 列印的輸入摘要：列印藏起表單，紙上只剩結果，看不出是哪一組輸入算的。列印前把表單上「畫面看得到」的值抄成一張摘要：被
 // 精度收起的時分秒、收起的手動座標不印，只印使用者已經在畫面上看到的東西。結果與輸入一致才會走到這裡（上面的匯出守

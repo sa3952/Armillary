@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Alois Treindl <alois@astro.ch>
+Date: Sun, 25 Oct 2026 16:05:44 +0100
+Subject: [PATCH 2/7] declare xaz[3] correctly in heliacal_ut_arc_vis
+
+(cherry picked from commit 94621aba9f3ff9c32cb721eac0380c30dbb153fe)
+---
+ swehel.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/libswe/swehel.c b/libswe/swehel.c
+index fc2837f..dfccfba 100644
+--- a/libswe/swehel.c
++++ b/libswe/swehel.c
+@@ -2212,7 +2212,7 @@ static int32 heliacal_ut_arc_vis(double JDNDaysUTStart, double *dgeo, double *da
+ {
+   double x[6];
+   double xin[2];
+-  double xaz[2];
++  double xaz[3];
+   double dang[3];
+   double objectmagn = 0, maxlength, DayStep;
+   double JDNDaysUT, JDNDaysUTfinal, JDNDaysUTstep, JDNDaysUTstepoud, JDNarcvisUT, tjd_tt, tret, OudeDatum, JDNDaysUTinp = JDNDaysUTStart, JDNDaysUTtijd;

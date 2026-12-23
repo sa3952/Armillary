@@ -180,7 +180,7 @@
    * 橫畫短而細，排在襯線數字旁像破折號的一截；U+2212 與加號同寬，正負值上下對齊。只給畫面用：
    * 匯出檔與「複製」按鈕的文字照 view-model 原字，仍是連字號，給試算表與程式讀。不是整格數值的文字不改。
    */
-  const SIGNED_NUMBER = /^-(?=\d+(?:\.\d+)?(?:°\d+′\d+(?:\.\d+)?″)?$)/;
+  const SIGNED_NUMBER = /^-(?=\d+(?:\.\d+)?(?:°(?:\d+′\d+(?:\.\d+)?″)?)?$)/;
   function displayNumber(text) { return typeof text === "string" ? text.replace(SIGNED_NUMBER, "\u2212") : text; }
 
   // 時區有爭議的地點：請求的時區、套用的時區與原因。本命盤的時間表與年度頁共用這三列與原因的說法；

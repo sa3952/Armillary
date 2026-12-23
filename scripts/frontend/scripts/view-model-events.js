@@ -76,7 +76,7 @@ function lunarSamplesTable(module, samples) {
     Object.keys(module.in("primary_phases").record).forEach((key) => {
       [["previous", "前一次"], ["next", "下一次"]].forEach(([side, sideLabel]) => {
         rows.push([
-          `${presentClosedVocabulary(key, LUNAR_PHASE_ZH, "事件")}（${sideLabel}）`, "lunar_phases",
+          `${lunarPhaseName(key)}（${sideLabel}）`, "lunar_phases",
           views.map((view, index) => (view.primary_phases === undefined ? null : timedCell(needInstant(
             needAt(view.primary_phases, at(index, "primary_phases")).in(key).in(side)
           )))),
@@ -170,7 +170,6 @@ function lunarEventsSection(response) {
       phasesState.state !== "not_requested" ? phasesState : eclipsesState);
   }
   const module = needAt(container, "lunar_events");
-  const phaseName = (key) => presentClosedVocabulary(key, LUNAR_PHASE_ZH, "事件");
   const stamped = [];
   if (phasesState.state === "present") {
     // 四種月相各有前一次與下一次；應有的四種取自月相名稱表，不取自回應。
@@ -178,14 +177,14 @@ function lunarEventsSection(response) {
     needExactly(Object.keys(phases.record).sort(), Object.keys(LUNAR_PHASE_ZH).sort(), "lunar_events.primary_phases");
     Object.keys(phases.record).forEach((key) => {
       const entry = phases.in(key);
-      stamped.push([`${phaseName(key)}（前一次）`, needInstant(entry.in("previous"))]);
-      stamped.push([`${phaseName(key)}（下一次）`, needInstant(entry.in("next"))]);
+      stamped.push([`${lunarPhaseName(key)}（前一次）`, needInstant(entry.in("previous"))]);
+      stamped.push([`${lunarPhaseName(key)}（下一次）`, needInstant(entry.in("next"))]);
     });
   }
   // 產前朔望只要它自己那一次事件，月相搜尋被拒絕時仍可能有結果；有沒有由它自己的狀態說。
   if (moduleState(response, { module: "prenatal_syzygy" }, null, true).state === "present") {
     const syzygy = module.in("prenatal_syzygy");
-    stamped.push([`產前朔望：出生前最近一次地心朔或望（本次為${phaseName(syzygy("phase", "string"))}）`, needInstant(syzygy)]);
+    stamped.push([`產前朔望：出生前最近一次地心朔或望（本次為${lunarPhaseName(syzygy("phase", "string"))}）`, needInstant(syzygy)]);
   }
   const phaseTable = timedTable("朔望時刻", stamped.map(([, instant]) => instant[1]));
   const rows = stamped.map(([label, instant]) => [label, phaseTable.cell(instant[0], instant[1])]);
@@ -750,10 +749,12 @@ const SOLAR_PHASE_SOURCE_LINES = Object.freeze([
 ]);
 const SOLAR_PHASE_SOURCES = sourceBlocks(SOLAR_PHASE_SOURCE_LINES);
 
+const SOLAR_PHASE_MOON_CENTER_ZH = Object.freeze({ geocentric: "地心", topocentric: "站心" });
+
 /** 「+16°33′58.20″」：後端給絕對值的度分秒，正負號照黃經差；row 是 needAt。 */
 function solarPhaseDifferenceText(row) {
   const value = row("longitude_difference_degrees", "number");
-  return `${value < 0 ? "−" : "+"}${row("longitude_difference_text", "string")}`;
+  return `${value < 0 ? "-" : "+"}${row("longitude_difference_text", "string")}`;
 }
 
 function solarPhaseLimitText(limit, path) {
@@ -805,7 +806,7 @@ function solarPhaseNotes(response, module, { selected, sun, disc, interval }) {
     "Lilly 說焦傷只發生在與太陽同一星座時；別的作者沒有這一條，他自己的格言第 26 條也說在光束下不論哪個星座，"
     + "所以本站不套用，只在表中註明是否與太陽同星座。",
     "月亮落在日輪內，就是朔（新月）前後，朔的時刻見〈朔望與日月食〉。月亮離地球近，從出生地看（站心）與從地心看可差到約 1°；"
-    + `本區用的是${module("moon_center", "string") === "topocentric" ? "站心" : "地心"}月亮，與本次其他各區相同。`,
+    + `本區用的是${presentClosedVocabulary(module("moon_center", "string"), SOLAR_PHASE_MOON_CENTER_ZH, "月亮位置的中心")}月亮，與本次其他各區相同。`,
     "水星離太陽最遠約 28°，金星約 47°，所以水星常落在光束下；這是天象，不是錯誤。",
   );
   if (disc("requested", "boolean")) {
@@ -945,7 +946,7 @@ function solarPhaseSection(response) {
     columns: ["第幾天"].concat(rows.map((row) => row("name"))),
     rows: offsets.map((offset, index) => [
       offset === 0 ? "當天" : `${offset > 0 ? "後" : "前"} ${Math.abs(offset)} 天`,
-    ].concat(daily.map((series) => `${series[index] < 0 ? "−" : "+"}${Math.abs(series[index]).toFixed(2)}°`))),
+    ].concat(daily.map((series) => `${series[index] < 0 ? "-" : "+"}${Math.abs(series[index]).toFixed(2)}°`))),
   });
   if (interval) {
     const intervalRows = interval.rows("rows");

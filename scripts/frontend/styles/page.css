@@ -12,7 +12,7 @@ h1,h2,h3,.eyebrow{text-wrap:balance}
    overflow-wrap 才在段內斷開，不撐寬版面。手機寬度下整句常放不下，而 overflow-wrap 的強制斷行
    不守禁則，會把「。？，」推到行首；那裡改回逐字換行，由 line-break:strict 守禁則。 */
 h1,h2,h3{word-break:keep-all; overflow-wrap:anywhere}
-@media (max-width:40rem){h1,h2,h3{word-break:normal; line-break:strict; overflow-wrap:break-word}}
+@media (max-width:640px){h1,h2,h3{word-break:normal; line-break:strict; overflow-wrap:break-word}}
 .skip-link{position:fixed;z-index:1000;top:var(--s2);left:var(--s2);padding:.55rem .75rem;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:var(--radius);transform:translateY(-180%);text-decoration:none}
 .skip-link:focus{transform:translateY(0)}
 .wrap{max-width:var(--wrap); margin:0 auto; padding:0 var(--pad)}
@@ -34,7 +34,7 @@ a{color:var(--ink); text-decoration:underline; text-decoration-style:dotted; tex
 @media (prefers-reduced-motion:reduce){a,button,summary,.btn{transition:none}}
 a:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
 /* 深底（頁首、資料表招牌段）上的焦點框改用紙色，墨色框在黑底上看不見。 */
-header a:focus-visible,.hero a:focus-visible,.ar-next > div:first-child a:focus-visible,.datasheet a:focus-visible,.datasheet summary:focus-visible{outline-color:var(--plate-fg)}
+header a:focus-visible,.ar-next > div:first-child a:focus-visible,.datasheet a:focus-visible,.datasheet summary:focus-visible{outline-color:var(--plate-fg)}
 /* 按鈕的字不折行（放不下時由按鈕所在的列換行）。 */
 .btn{white-space:nowrap}
 /* 標題裡語意上不能拆開的詞組（「古典西洋」「自己的圖版」）：text-wrap:balance 只平衡行長，不懂詞。 */
@@ -58,33 +58,14 @@ details[open] > summary::before{content:"▾" / ""}
 .h1-sub .keep{display:inline-block}
 
 /* ─── 頁首：黑底招牌段的一部分 ─── */
-header{background:var(--plate); color:var(--plate-fg); border-bottom:1px solid var(--plate-hair)}
+header{background:var(--paper); color:var(--ink); border-bottom:3px double var(--ink)}
 /* 頁首一列：align-items:center 讓招牌與導覽共用中線；gap 讓兩者在任何寬度都不相黏；min-height 而非 height，裝不下就換行。 */
 header .wrap{display:flex; align-items:center; flex-wrap:wrap; gap:.4rem var(--s3); min-height:60px}
 .brand{font-family:var(--zh-serif); font-size:var(--fs-lead); letter-spacing:.18em}
-.brand small{font-family:var(--zh-serif); font-size:var(--fs-note); letter-spacing:.3em; color:var(--plate-dim); margin-left:.7rem}
-
-/* ─── 首屏：黑底招牌，全站唯一的深色段 ─── */
-.hero{background:var(--plate); color:var(--plate-fg); padding:var(--s6) 0 var(--s5)}
-.hero .eyebrow b{color:var(--plate-fg); font-weight:400}
-/* 文學句是 h1 裡的副題，在黑底上用亮色，強調詞仍是赭色。keep-all 讓標題只在冒號後與 <wbr> 處換行，不把「排盤」拆在兩行；
-   螢幕窄到一段放不下時，overflow-wrap 才在段內斷開，不撐寬整頁。 */
-.hero h1{word-break:keep-all; overflow-wrap:anywhere}
-.hero .h1-sub{color:var(--plate-fg); font-size:var(--fs-h3); line-height:1.5}
-.hero .h1-sub em{font-style:normal; color:var(--plate-fg)}
-.hero .lede{max-width:var(--measure); color:var(--plate-dim); font-size:var(--fs-body)}
+.brand small{font-family:var(--zh-serif); font-size:var(--fs-note); letter-spacing:.3em; color:var(--ink-3); margin-left:.7rem}
 
 /* ─── 首屏行動列：次要按鈕指向範例卷宗，不交出生資料也能看到完整輸出。 ─── */
 .hero-act{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s3); margin-top:var(--s3)}
-.btn.rev{background:var(--plate-fg); color:var(--plate)}
-@media (hover:hover){.btn.rev:hover{background:var(--plate-fg-2); color:var(--plate)}}
-
-/* ─── 首屏憑證列：內容須為可查證事實（AGPL-3.0 見 /legal/copyright，追蹤器為零見 /security）。 ─── */
-.hero .creds{flex-wrap:wrap}
-
-/* ─── 首屏術語條：每一項都是實際模組，完整清單在下方的 #moduli。 ─── */
-.hero .depth{margin-top:var(--s3); padding-top:var(--s2); border-top:1px solid var(--plate-hair); font-family:var(--zh-text);
-  font-size:var(--fs-small); letter-spacing:0; color:var(--plate-dim); line-height:var(--lh-note)}
 
 /* ─── 紙面開場：M 的那句話，換到黑底之後說 ─── */
 .intro{padding:var(--s6) 0 var(--s5)}
@@ -130,7 +111,7 @@ p{max-width:var(--measure); color:var(--ink)}
 .ab-sec:has(.ab-armillary){display:flow-root}
 .ab-armillary{margin:0 0 var(--s3)}
 .ab-armillary svg{display:block; width:100%; height:auto}
-@media (min-width:60rem){.ab-armillary{float:right; width:24rem; margin:0 0 var(--s2) var(--s4)}}
+@media (min-width:901px){.ab-armillary{float:right; width:24rem; margin:0 0 var(--s2) var(--s4)}}
 /* 手機上圖版只有 300–400 px 寬，11 的編號只剩 5–7 px。放大到 28（約 13.5–17 px），
    並往下移 6 讓數字的中線仍對齊引線終點（y＝列中心＋4 是按 11 的字算的）。桌機不變。 */
 @media (max-width:640px){
@@ -148,7 +129,7 @@ p{max-width:var(--measure); color:var(--ink)}
 /* 不再疊 opacity。--ink-faint 本身已是符合對比的最淡字色，再乘 .75 就掉到 3.09:1。 */
 .rule-row .name i{display:block; font-style:normal; margin-top:.25rem; letter-spacing:0}
 .rule-row .why{grid-column:2; font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-faint); margin-top:.5rem}
-@media (max-width:760px){ .rule-row .why{grid-column:1} }
+@media (max-width:640px){ .rule-row .why{grid-column:1} }
 
 /* 論點段：每一段示範之後，說清楚這件事對讀者有什麼利害。先前幾段止於陳述事實，讀者容易停在「所以呢？」。 */
 .stake{margin-top:var(--s3); max-width:var(--measure)}
@@ -304,11 +285,6 @@ p{max-width:var(--measure); color:var(--ink)}
 .limit b{color:var(--ink); font-weight:500}
 
 /* ─── 立場：整幅黑底色帶，與首屏同材質。 ─── */
-.stance{background:var(--plate); color:var(--plate-fg); padding:var(--s5) 0; text-align:center}
-.stance .eyebrow{color:var(--plate-dim)}
-.stance .body{max-width:44rem; margin:var(--s3) auto 0; font-family:var(--zh-serif); font-size:var(--fs-h3); line-height:1.9;
-  color:var(--plate-fg)}
-.stance hr{border:0; border-top:1px solid var(--plate-hair); width:5rem; margin:var(--s3) auto 0}
 
 /* ─── 輸出格式 ─── */
 .formats{display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--hair); margin-top:var(--s4)}
@@ -325,7 +301,7 @@ p{max-width:var(--measure); color:var(--ink)}
   padding:.75rem 1.75rem; text-decoration:none}
 @media (hover:hover){.btn:hover{background:var(--ink-dim)}}
 
-footer{border-top:1px solid var(--ink); padding:var(--s3) 0 var(--s5)}
+footer{border-top:3px double var(--ink); padding:var(--s3) 0 var(--s5)}
 footer .wrap{display:flex; gap:var(--s3); flex-wrap:wrap}
 footer span{font-family:var(--zh-text); font-size:var(--fs-small); color:var(--ink-faint); letter-spacing:0}
 footer a.site-version{color:var(--ink-faint); text-decoration:none; border-bottom:1px dashed currentColor}
@@ -354,7 +330,10 @@ footer a.site-version{color:var(--ink-faint); text-decoration:none; border-botto
 main{display:block}
 /* .page-body 與 .wrap 在同一個元素上；用 padding 簡寫會把 .wrap 的左右內距清成 0，內容因此貼齊視窗邊緣。只設上下。 */
 .page-body{padding-bottom:var(--s6)}
-.page-body h2{margin:var(--s2) 0 var(--s2)}
+.page-body h2{margin:var(--s2) 0 var(--rhythm-head)}
+/* 標題到下一塊一律 --rhythm-head，不論下一塊是段落、表格、清單或 h3；!important 才蓋得過各頁元件自己的上邊距。 */
+.page-body h2 + *{margin-top:0}
+.page-body :is(h2, h2 + .scroll-hint[hidden]) + *{margin-top:0 !important}
 .page-body p{margin-bottom:var(--s2)}
 /* 段落節奏（書頁）：分節線上方留得比下方多，線屬於它下面的標題，不懸在兩段之間。 */
 .page-body section{padding:var(--s3) 0 var(--s4); border-top:1px solid var(--hair-soft)}
@@ -385,15 +364,17 @@ code{font-family:var(--mono); font-size:.88em}
 /* ═══ 全站識別：渾儀環組（頁首標記、頁尾四環色帶） ═══ */
 a.brand{color:inherit; text-decoration:none;display:inline-flex; align-items:center; gap:.7rem}
 .mark{width:2rem; height:2rem; flex:0 0 auto; overflow:visible}
-.mark circle,.mark ellipse,.mark line{fill:none; stroke:var(--plate-dim); stroke-width:1}
-.mark .mark-ecliptic{stroke:var(--accent-rev); stroke-width:1.2}
+.mark circle,.mark ellipse,.mark line{fill:none; stroke:var(--ink-2); stroke-width:1}
+.mark .mark-ecliptic{stroke:var(--accent); stroke-width:1.2}
 @media (hover:hover){a.brand:hover .mark circle,
 a.brand:hover .mark ellipse,
-a.brand:hover .mark line{stroke:var(--plate-fg)}}
+a.brand:hover .mark line{stroke:var(--ink)}}
 /* 關於頁頁首的標誌圖版：與頁首同一個環組，放大在黑底上；只用細線。 */
 .ab-plate{display:flex; align-items:center; gap:var(--s2); background:var(--plate); color:var(--plate-fg); padding:var(--s3); margin:0 0 var(--s3)}
 .ab-plate .mark{width:5.5rem; height:5.5rem}
-.ab-plate .mark circle,.ab-plate .mark ellipse,.ab-plate .mark line{stroke-width:.6}
+/* 標誌預設是紙面用的深色線；這塊是黑底，換回反白的線色。 */
+.ab-plate .mark circle,.ab-plate .mark ellipse,.ab-plate .mark line{stroke:var(--plate-dim); stroke-width:.6}
+.ab-plate .mark .mark-ecliptic{stroke:var(--accent-rev)}
 .ab-plate span{font-family:var(--zh-serif); font-size:var(--fs-lead); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
 .ab-plate small{display:block; font-family:var(--zh-text); font-size:var(--fs-small); letter-spacing:.08em; color:var(--plate-dim)}
 .footer-rule{padding-bottom:var(--s2)}
@@ -406,14 +387,14 @@ a.brand:hover .mark line{stroke:var(--plate-fg)}}
 /* ═══ 導覽與網站地圖：十四個介面都要到得了 ═══════════════ */
 /* align-items:center 不可省：預設 stretch 把連結盒拉到 CTA 的高度，文字貼在盒頂，整排與 CTA 錯開。 */
 .site-nav{margin-left:auto; display:flex; align-items:center; gap:1.25rem; flex-wrap:wrap}
-.site-nav a{color:var(--plate-dim); text-decoration:none; font-size:var(--fs-note); white-space:nowrap}
-@media (hover:hover){.site-nav a:hover{color:var(--plate-fg)}}
+.site-nav a{color:var(--ink-2); text-decoration:none; font-size:var(--fs-note); white-space:nowrap}
+@media (hover:hover){.site-nav a:hover{color:var(--ink)}}
 /* 導覽列常駐入口：捲到哪一段都看得到。深底上用實心紙色，與首屏的主按鈕同一個材質，不另立一種按鈕語彙。 */
-.site-nav a.nav-cta{background:var(--cta-paper); color:var(--plate); padding:.5rem 1.15rem; margin-left:.6rem}
+.site-nav a.nav-cta{background:var(--ink); color:var(--paper); box-shadow:3px 3px 0 var(--accent); padding:.5rem 1.15rem; margin-left:.6rem}
 @media (hover:hover){.site-nav a.nav-cta:hover{background:var(--cta-paper-hover)}}
 /* 在入口自己的目的地（計算頁），build_pages 替它加上 aria-current="page"：
    不再是待按的實心按鈕，改為髮絲框的「你在這裡」。 */
-.site-nav a.nav-cta[aria-current="page"]{background:transparent; color:var(--plate-fg); box-shadow:inset 0 0 0 1px var(--plate-hair)}
+.site-nav a.nav-cta[aria-current="page"]{background:transparent; color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink)}
 .sitemap{padding-top:var(--s4); padding-bottom:var(--s3)}
 /* `footer .wrap` 是 flex，特異性高過 .sitemap：不在這裡改回 grid，三欄就擠成一排貼在左邊。
    三欄均分內容欄寬，右緣與內容欄對齊。 */
@@ -462,16 +443,13 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 /* ═══ /features — 對照頁：同一個輸入、並列的幾個答案；每節先給大字結論，細表收進 <details>。 ═══ */
 
 /* ─── hero ─── */
-.feat-hero .lede{max-width:var(--measure)}
 .feat-promise{margin-top:var(--s3); padding-left:var(--s2); border-left:2px solid var(--ink); font-size:var(--fs-note);
   color:var(--ink-dim); max-width:var(--measure)}
 .feat-promise b{color:var(--ink)}
-.feat-hero .hero-act{margin-top:var(--s4)}
 
 /* ─── 節 ─── */
-.feat h2{margin:var(--s2) 0 var(--s3); line-height:var(--lh-head)}
+.feat h2{margin-top:0; line-height:var(--lh-head)}
 .feat h3{font-size:var(--fs-lead); margin:var(--s4) 0 var(--s2); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
-.feat > p{max-width:var(--measure)}
 
 /* ─── 大字結論：每一節的第一句，看一眼就懂 ─── */
 .verdict{font-family:var(--zh-serif); font-size:var(--fs-lead); line-height:var(--lh-lead); color:var(--ink); margin:var(--s3) 0 var(--s4);
@@ -487,17 +465,15 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .vs-label{display:block; font-family:var(--mono); font-size:var(--fs-note); letter-spacing:.04em; color:var(--ink-dim); line-height:var(--lh-note);
   min-height:2.6em}
 .vs-answer{display:block; margin:var(--s2) 0 var(--s2); font-family:var(--zh-serif); font-size:var(--fs-h2); font-weight:400; line-height:1.15;
-  color:var(--ink); letter-spacing:var(--ls-head)}
+  letter-spacing:var(--ls-head)}
 .vs-answer.sm{font-family:var(--mono); font-size:var(--fs-lead); letter-spacing:-.01em}
-.vs-answer.alt{color:var(--ink)}
 .vs-src{display:block; font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-faint)}
 .vs-src b{color:var(--ink-dim)}
 
 /* ─── 大數字組 ─── */
-.bignum{display:grid; gap:var(--s3) var(--s4); margin:var(--s3) 0}
-.bignum{grid-template-columns:repeat(3,1fr)}
+.bignum{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s3) var(--s4); margin:var(--s3) 0}
 .bignum > div{border-top:2px solid var(--ink); padding-top:var(--s2)}
-.bignum b{display:block; font-family:var(--zh-serif); font-size:var(--fs-h2); line-height:1.1; color:var(--ink); letter-spacing:var(--ls-head)}
+.bignum b{display:block; font-family:var(--zh-serif); font-size:var(--fs-h2); line-height:1.1; letter-spacing:var(--ls-head)}
 .bignum span{display:block; margin-top:.5rem; font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-dim)}
 
 /* ─── 五點取樣讀數 ─── */
@@ -506,12 +482,18 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .probe span{display:block; font-family:var(--mono); font-size:var(--fs-note); letter-spacing:.06em; color:var(--ink-faint)}
 .probe b{display:block; overflow-wrap:break-word; margin-top:.45rem; font-family:var(--mono); font-size:var(--fs-body); font-weight:400; color:var(--ink)}
 
+/* 並排時，字與左邊的分隔線留一點距離；換行或疊成一欄時貼齊左緣。 */
+@media (min-width:641px){.versus > div + div{padding-left:var(--s2)}}
+@media (min-width:901px){.probe div + div{padding-left:.5rem}}
+
 /* ─── 勾列 ─── */
-.ticks,.opens,.notdone,.asks,.weak{list-style:none; padding:0}
+/* 自帶記號的清單貼齊正文左緣；.page-body ul 的項目符號縮排要用同分以上的選擇器才收得掉。 */
+.page-body:not(.statute) .ticks,.page-body .opens,.page-body .notdone,.page-body .asks,.page-body .weak,.page-body .rungs,.page-body .ds-key,
+.page-body .moat,.page-body .rp-q,.page-body .rp-steps,.page-body .rp-facts{list-style:none; padding-left:0}
+.statute .ticks{list-style:none}
 .ticks li{position:relative; padding-left:1.6rem; margin-bottom:var(--s2); font-size:var(--fs-body); line-height:var(--lh-body);
   color:var(--ink)}
 .ticks li::before{content:""; position:absolute; left:0; top:.85em; width:.7rem; height:2px; background:var(--ink)}
-.ticks b{color:var(--ink)}
 
 /* ─── 細節收合 ─── */
 .more{margin:var(--s3) 0; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair)}
@@ -521,19 +503,18 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .more > *:last-child{margin-bottom:var(--s2)}
 
 /* ─── 表格：可讀性優先 ─── */
+.page-body .spec-scroll > .log{margin-top:0}
 .spec-scroll{width:100%; max-width:100%; min-width:0; box-sizing:border-box; overflow-x:auto; -webkit-overflow-scrolling:touch;
   margin:var(--s3) 0}
 /* 窄螢幕上會橫向捲動的表格與資料流圖帶 tabindex="0"，只用鍵盤也捲得動
    （WCAG 2.1.1）；焦點框比照連結。深底的說明書頁改用提亮的赭色。 */
 .spec-scroll:focus-visible,pre.flow:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
 .datasheet .spec-scroll:focus-visible,.datasheet pre.flow:focus-visible{outline-color:var(--plate-fg)}
-.specimens .spec-table{font-family:var(--mono); font-size:var(--fs-note); line-height:var(--lh-table); margin-top:0}
-.specimens .spec-table th{font-family:var(--mono); font-size:var(--fs-note); color:var(--ink-dim)}
-.specimens .spec-table td{color:var(--ink); padding:.8rem 1.2rem .8rem 0}
-.specimens .spec-table td:first-child{color:var(--ink)}
-.specimens .spec-table td.num{color:var(--ink)}
-.specimens .spec-table td.count{color:var(--ink); font-weight:500; text-align:center; border-left:1px solid var(--hair)}
-.specimens .spec-table th:last-child{text-align:center}
+.specimens .spec-table{line-height:var(--lh-table)}
+.specimens .spec-table th{font-size:var(--fs-note); color:var(--ink-dim)}
+.specimens .spec-table td{padding:.8rem 1.2rem .8rem 0}
+.specimens .spec-table td.count{font-weight:500; text-align:center; border-left:1px solid var(--hair)}
+.specimens .spec-table:has(.count) th:last-child{text-align:center}
 
 .spec-note{margin:var(--s2) 0 var(--s3); font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-faint); max-width:var(--measure)}
 .spec-note b{color:var(--ink)}
@@ -542,46 +523,37 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 /* ─── 讀者分段 ─── */
 .who,.intents{display:grid; grid-template-columns:1fr 1fr; gap:var(--s4); margin-top:var(--s4)}
 .who > div,.intents > div{padding-top:var(--s2); border-top:1px solid var(--hair)}
-.who h3{font-size:var(--fs-lead); line-height:var(--lh-lead); margin:0 0 .6rem; letter-spacing:var(--ls-head)}
-.who p,.intents p{font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink); margin:0}
+.who h3{margin:0 0 .6rem}
+.who p,.intents p{font-size:var(--fs-note); line-height:var(--lh-note); margin:0}
 .who-not{border-top-color:var(--ink) !important}
 
 /* ─── 收尾 ─── */
 .feat-close{display:grid; grid-template-columns:1fr auto; gap:var(--s4); align-items:end; padding:var(--s5) 0 var(--s6) !important;
   border-top:1px solid var(--ink) !important}
 .feat-close h2{margin-bottom:var(--s1)}
-.feat-close p{color:var(--ink); margin:0}
+.feat-close p{margin:0}
 
 /* ─── .page-body 既有規則在本頁的還原（特異性衝突，非新樣式） ─── */
-.specimens .btn,.specimens .btn:hover{color:var(--paper)}
-.specimens section{border-top:0; padding-top:0}
-.specimens .feat + .feat{border-top:1px solid var(--hair); padding-top:var(--s3)}
+.specimens .btn{color:var(--paper)}
+.specimens section{border-top:0}
+.specimens .feat + .feat{border-top:1px solid var(--hair)}
 
-@media (max-width:60rem){
+@media (max-width:900px){
   .versus.four{grid-template-columns:1fr 1fr}
+  .versus.four > div:nth-child(odd){padding-left:0}
   .bignum{grid-template-columns:repeat(2,1fr)}
 }
-@media (max-width:48rem) {
+@media (max-width:640px) {
   .versus.two,.versus.three,.versus.four{grid-template-columns:1fr}
   .bignum{grid-template-columns:1fr}
   .probe{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .who{grid-template-columns:1fr}
+  .who,.feat-close{grid-template-columns:1fr}
+  .vs-label{min-height:0}
+  .verdict{padding-left:var(--s2)}
+  .spec-scroll .spec-table{min-width:28rem}
 }
 /* 取樣值（「處女 24°46′40.7″」）在最窄的手機上一列一格：兩欄時放不下，會在度分秒中間斷開。 */
 @media (max-width:25rem){.probe{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:48rem) {
-  .feat-close{grid-template-columns:1fr}
-}
-@media (max-width:48rem) {
-  .vs-label{min-height:0}
-}
-@media (max-width:48rem) {
-  .verdict{font-size:var(--fs-lead); padding-left:var(--s2); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
-}
-@media (max-width:48rem) {
-  .specimens .spec-table{font-size:var(--fs-note)}
-  .spec-scroll .spec-table{min-width:28rem}
-}
 
 /* ─── 07 隱私：b 用 > 子選擇器，說明文字裡的 <b> 才不會被放大。 ─── */
 .zeros{margin:var(--s3) 0 var(--s4); border-top:2px solid var(--ink)}
@@ -590,17 +562,16 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 /* dl 的群組裡只能有 dt／dd。大字 0 改成 dt 之後的 dd.zero-count，
    以 grid 定位回左欄，外觀不變；報讀順序是「術語、0、說明」。 */
 .zeros .zero-count{grid-column:1; grid-row:1 / span 2; margin:0; font-family:var(--zh-serif); font-size:var(--fs-h1); font-weight:500;
-  line-height:.85; color:var(--ink); letter-spacing:var(--ls-head)}
-.zeros dt{grid-column:2; grid-row:1; font-family:var(--mono); font-size:var(--fs-lead); color:var(--ink); letter-spacing:.01em}
+  line-height:.85; letter-spacing:var(--ls-head)}
+.zeros dt{grid-column:2; grid-row:1; font-family:var(--mono); font-size:var(--fs-lead); letter-spacing:.01em}
 .zeros dd{margin:.4rem 0 0; font-size:var(--fs-body); line-height:var(--lh-body); color:var(--ink); max-width:var(--measure)}
 .zeros dd:not(.zero-count){grid-column:2; grid-row:2}
-.zeros dd b{color:var(--ink)}
 
 /* ─── 08 資安：標頭表的續列（第一欄留空＝沿用上一列的標頭名） ─── */
 .specimens .spec-table td:empty{border-bottom-color:transparent}
 .specimens .spec-table td:first-child:empty + td{padding-left:1.4rem}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   .zeros > div{grid-template-columns:2.6rem 1fr}
   .zeros .zero-count{font-size:var(--fs-h2); letter-spacing:var(--ls-head); line-height:var(--lh-h2)}
 }
@@ -617,7 +588,6 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .rm-sec > p.rm-sub{font-family:var(--zh-serif); font-size:var(--fs-h2); line-height:var(--lh-h2); letter-spacing:var(--ls-head); margin:0 0 var(--s3); text-wrap:balance}
 
 /* ─── 階梯本體 ─── */
-.rungs{list-style:none; padding:0; counter-reset:none}
 .rungs li{display:grid; grid-template-columns:3.6rem 1fr auto; align-items:center; gap:var(--s2); padding:var(--s3) var(--s2) var(--s3) 0;
   border-top:1px solid var(--hair)}
 .rungs li:last-child{border-bottom:1px solid var(--hair)}
@@ -668,7 +638,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .ladder section{border-top:0}
 .ladder .rm-sec + .rm-sec{padding-top:var(--s3)}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   .rungs li{grid-template-columns:2.4rem 1fr; row-gap:.4rem}
   .rung-s{grid-column:2; white-space:normal}
   .opens li{grid-template-columns:1fr; gap:.4rem}
@@ -679,8 +649,9 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 
 /* ═══ /roadmap 的路徑：現況段實線＋實心節點，意圖段虛線＋空心節點。 ═══ */
 
-.path{position:relative; padding-left:3.2rem; margin:var(--s4) 0}
-.path::before{content:""; position:absolute; left:.69rem; top:0; bottom:0; width:2px; background:var(--ink)}
+/* 路徑線走在正文左緣外的欄距裡，步驟的標題與內文留在全站的正文左緣上。 */
+.path{position:relative; margin:var(--s4) 0}
+.path::before{content:""; position:absolute; left:-.85rem; top:0; bottom:0; width:2px; background:var(--ink)}
 .path.intent::before{width:0; border-left:2px dashed var(--ink-faint); background:none}
 
 /* 路徑上的段落 */
@@ -693,25 +664,20 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .rm-sec .way-title{position:relative; margin:0 0 var(--s2); max-width:var(--measure); line-height:var(--lh-head); color:var(--ink)}
 .intent .way-title{color:var(--ink-dim)}
 
-@media (max-width:48rem){
-  .path{padding-left:2.2rem}
-  .path::before{left:.44rem}
-}
 /* 實線路徑末端的箭頭：現況一路走到「以上為現況」那道橫欄才停。
    意圖路徑刻意不加箭頭——它沒有指向任何確定的地方，那正是它的意思。 */
-.path:not(.intent)::after{content:""; position:absolute; left:.24rem; bottom:-.55rem; width:0; height:0;
+.path:not(.intent)::after{content:""; position:absolute; left:-1.3rem; bottom:-.55rem; width:0; height:0;
   border-left:.55rem solid transparent; border-right:.55rem solid transparent; border-top:.62rem solid var(--ink)}
-@media (max-width:48rem){ .path:not(.intent)::after{left:-.01rem} }
 
 /* 意圖段開頭的免責敘述（原本在已刪除的分隔欄裡）。結構上的區別由虛線軌與空心節點承擔；這段是它的文字對應。 */
 .intent-lead{font-family:var(--zh-serif); font-size:var(--fs-lead); line-height:var(--lh-lead); color:var(--ink); margin:0 0 var(--s4); letter-spacing:var(--ls-head)}
 .intent-lead b{color:var(--ink); font-weight:500}
-@media (max-width:48rem){ .intent-lead{font-size:var(--fs-lead); letter-spacing:var(--ls-head); line-height:var(--lh-lead)} }
+@media (max-width:640px){ .intent-lead{font-size:var(--fs-lead); letter-spacing:var(--ls-head); line-height:var(--lh-lead)} }
 
 /* ═══ /about — 敘事頁：段落節奏、引句與「情況／通常的做法／我們的做法」判斷紀錄。 ═══ */
 
 .story .ab-sec + .ab-sec{border-top:1px solid var(--hair)}
-.ab-sec h2{margin:0 0 var(--s3); line-height:var(--lh-head)}
+.ab-sec h2{margin:0 0 var(--s2); line-height:var(--lh-head)}
 .ab-sec p{max-width:var(--measure); font-size:var(--fs-body); line-height:var(--lh-body)}
 .ab-sec .cl-date{font-family:var(--zh-text); font-size:var(--fs-small); color:var(--ink-faint)}
 .ab-sec h3{font-family:var(--zh-text); font-size:var(--fs-small); font-weight:400; color:var(--ink-dim); margin:var(--s3) 0 var(--s1)}
@@ -735,15 +701,12 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
   font-size:var(--fs-lead); line-height:var(--lh-lead); color:var(--ink); max-width:30rem; letter-spacing:var(--ls-head)}
 
 /* ─── .page-body 既有規則在本頁的還原 ─── */
-.story .btn,.story .btn:hover{color:var(--paper)}
-.story section{border-top:0; padding-top:0}
-.story .ab-sec + .ab-sec{padding-top:var(--s3)}
+.story .btn{color:var(--paper)}
+.story section{border-top:0}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   .story .pull{padding-left:var(--s2)}
-  .story .wb-name{}
-  .story .wb-cost{font-size:var(--fs-lead); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
-  .story .wb-vow{font-size:var(--fs-lead); padding-left:var(--s2); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
+  .story .wb-vow{padding-left:var(--s2)}
   .who-box{padding:var(--s3) var(--s2)}
 }
 
@@ -764,7 +727,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 
 /* 本頁各節索引；id 用語意 slug，增刪段落時連結不位移。 */
 .ap-index{display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:var(--s4) 0 var(--s2); border-top:1px solid var(--hair)}
-@media (max-width:820px){ .ap-index{grid-template-columns:repeat(2,1fr)} }
+@media (max-width:900px){ .ap-index{grid-template-columns:repeat(2,1fr)} }
 .ap-index a{display:block; padding:var(--s2) var(--s2) var(--s2) 0; border-bottom:1px solid var(--hair-soft); text-decoration:none;
   color:var(--ink)}
 @media (hover:hover){.ap-index a:hover{background:var(--paper-2)}}
@@ -774,8 +737,9 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .apparatus [id]{scroll-margin-top:var(--s3)}
 
 /* ─── 條目：段首編號在標題上方（全站的段首元件），條目之間一條細線 ─── */
-.ap-entry{border-bottom:1px solid var(--hair)}
-.apparatus .ap-entry h2{margin:0 0 var(--s3); line-height:var(--lh-head); max-width:32rem}
+/* 收尾塊自己有上線，最後一節不再畫下線。 */
+.ap-entry:not(:has(+ .ap-close)){border-bottom:1px solid var(--hair)}
+.apparatus .ap-entry h2{margin:0 0 var(--s2); line-height:var(--lh-head); max-width:32rem}
 .apparatus .ap-entry p{max-width:var(--measure); line-height:var(--lh-body)}
 /* 子條目（05.1、07.2 …）：比 h2 小一階，並在上方留出足夠的斷點，否則四個 07.x 讀起來會像同一段的續行。 */
 .apparatus .ap-entry h3{margin:var(--s4) 0 var(--s2); padding-top:var(--s2); border-top:2px solid var(--ink); max-width:32rem}
@@ -881,16 +845,16 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 /* .page-body a 把連結字設回墨色：墨色按鈕上的字要還原成紙色。 */
 .apparatus .btn,.apparatus .btn:hover{color:var(--paper); border-bottom:0}
 
-@media (max-width:48rem) {
+@media (max-width:640px) {
   .ap-hero{grid-template-columns:1fr}
   .apparatus .rail span{flex:1 1 100%; min-width:0; white-space:normal; overflow-wrap:anywhere}
   .readings > div + div{border-left:0; border-top:1px solid var(--hair)}
 }
-@media (max-width:48rem) {
+@media (max-width:640px) {
   .nodef{grid-template-columns:1fr}
   .nodef .nd-k{justify-self:start}
 }
-@media (max-width:48rem) {
+@media (max-width:640px) {
   .axis{grid-template-columns:1fr}
   .axis > div + div{border-left:0; border-top:2px solid var(--ink)}
   .apparatus .ap-close{grid-template-columns:1fr}
@@ -939,7 +903,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 /* 紙面：把深底的 token 對回紙面的同義 token（與安全頁同一個作法），上下各一條線。 */
 .audit{--plate: var(--paper); --plate-fg: var(--ink); --plate-dim: var(--ink-dim); --plate-hair: var(--hair); --accent-rev: var(--accent);
   --stratum-4: var(--ink-faint); margin:var(--s4) 0 0; padding:var(--s3) 0; background:transparent; color:var(--ink);
-  border-top:1px solid var(--ink); border-bottom:1px solid var(--hair)}
+  border-top:1px solid var(--hair); border-bottom:1px solid var(--hair)}
 .au-k{font-size:var(--fs-note); color:var(--ink-faint); margin:0 0 var(--s2)}
 .strata .au-line{font-size:var(--fs-lead); line-height:var(--lh-lead); font-weight:500; margin:0 0 var(--s2); max-width:38rem;
   color:var(--plate-fg); letter-spacing:var(--ls-head)}
@@ -949,7 +913,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .strata .au-note b{color:var(--plate-fg)}
 
 /* ─── 條目 ─── */
-.tr-sec{border-bottom:1px solid var(--hair)}
+.tr-sec:not(:has(+ .tr-close)){border-bottom:1px solid var(--hair)}
 .strata .tr-sec h2{margin:0 0 var(--s2); line-height:var(--lh-head); max-width:32rem}
 .strata .tr-sec p{max-width:var(--measure); line-height:var(--lh-body)}
 /* 隱私常見問題：一題一個原生 <details>，問題就是 summary（與計算頁的常見問題同一個樣子）。 */
@@ -1036,7 +1000,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .strata .btn,.strata .btn:hover{color:var(--paper); border-bottom:0}
 .strata .limit b{color:var(--ink)}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   .tier-how{margin-left:0; flex-basis:100%}
   .beyond{grid-template-columns:1fr}
   .beyond > div + div{border-left:0}
@@ -1061,13 +1025,12 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .strata .vow{font-size:var(--fs-lead); padding-left:var(--s2); border-left:3px solid var(--ink); margin-bottom:var(--s3); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
 .strata .vow b{color:var(--ink); font-weight:500}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   .roster{grid-template-columns:1fr}
   .roster > div + div{border-left:0; padding-left:0; border-top:1px solid var(--plate-hair)}
 }
 
 /* ─── /trust 六道防線：有先後的序，用編號與懸掛的法源；法源行用等寬字。 ─── */
-.moat{list-style:none; padding:0; counter-reset:moat}
 .strata .moat > li{margin:0; padding:var(--s3) 0; border-top:1px solid var(--hair); max-width:none}
 .strata .moat > li:first-child{border-top:2px solid var(--ink)}
 .strata .moat > li:last-child{border-bottom:2px solid var(--ink)}
@@ -1083,7 +1046,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .cite-x{display:inline-block; margin-left:.4rem; font-family:var(--mono); white-space:nowrap}
 .strata .t-vendor .cite-x{color:var(--ink-dim)}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   .cite-x{display:block; margin-left:0; margin-top:.3rem; white-space:normal}
 }
 
@@ -1099,7 +1062,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 
 /* ─── 段落與段頭 ─── */
 /* 段頭是 <h2>：選擇器 (0,2,0) 壓過 .page-body h2，值與原本的段落相同。 */
-.datasheet .hdr{margin:0 0 var(--s2); padding-bottom:.6rem; max-width:46rem; border-bottom:1px solid var(--stratum-3); letter-spacing:0;
+.datasheet .hdr{margin:0 0 var(--s2); padding-bottom:.6rem; border-bottom:1px solid var(--hair); letter-spacing:0;
   line-height:var(--lh-head)}
 .datasheet p{max-width:var(--measure); line-height:var(--lh-body); color:var(--paper-2)}
 .datasheet b{color:var(--plate-fg)}
@@ -1166,7 +1129,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .datasheet .contact{margin:var(--s3) 0; padding:var(--s2); border:1px solid var(--plate-fg); display:inline-block}
 .datasheet .contact .mono{font-size:var(--fs-lead); color:var(--plate-fg); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   .datasheet .contact{display:block; max-width:100%; box-sizing:border-box}
   .datasheet .contact .mono{overflow-wrap:anywhere}
 }
@@ -1174,14 +1137,14 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .datasheet .ds-close h2{color:var(--ink)}
 .datasheet .ds-close .btn,.datasheet .ds-close .btn:hover{color:var(--paper); border-bottom:0}
 
-@media (max-width:48rem) {
+@media (max-width:640px) {
   .bounds{grid-template-columns:1fr}
   .bounds > div + div{border-left:0; padding-left:0}
 }
-@media (max-width:48rem) {
+@media (max-width:640px) {
   .datasheet .ds-close{grid-template-columns:1fr}
 }
-@media (max-width:48rem) {
+@media (max-width:640px) {
   .case{padding:var(--s2)}
 }
 
@@ -1230,10 +1193,9 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 
 /* ═══ /methods 的三張子頁 · 紙面參考頁。共用 .ds-hero、.spec 等 class 名的規則在這裡以 .ct-sheet 起首覆寫。 ═══ */
 .ct-sheet section{border-top:0; padding:var(--s4) 0 0}
-.ct-sheet p,.ct-sheet ul,.ct-sheet ol{max-width:var(--measure)}
 .ct-sheet .ds-note{margin-top:var(--s2); font-size:var(--fs-note); line-height:var(--lh-body); color:var(--ink-faint)}
 .ct-sheet b{color:var(--ink)}
-.ct-sheet .hdr{margin:0 0 var(--s2); padding-bottom:.6rem; max-width:var(--measure); border-bottom:1px solid var(--hair); color:var(--ink)}
+.ct-sheet .hdr{margin:0 0 var(--s2); padding-bottom:.6rem; border-bottom:1px solid var(--hair); color:var(--ink)}
 .ct-sheet h3{margin:var(--s3) 0 var(--s1); color:var(--ink)}
 /* 「核到哪一層」的標記（表內與第 06 節）用磚紅；表內其他等寬字是資料，用墨色。 */
 .ct-sheet .mono{color:var(--ink)}
@@ -1271,8 +1233,9 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .ct-sheet dl.ct-notes dt{margin-top:.9rem; font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink)}
 .ct-sheet dl.ct-notes dd{margin:0 0 0 var(--s2); font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-dim)}
 
-/* ─── 手機：規則表每列一張卡，欄名取自每格的 data-label；::before 的「/ ""」讓報讀器不重念欄名。 ─── */
-@media (max-width:48rem){
+/* ─── 手機：規則表每列一張卡，欄名取自每格的 data-label；::before 的「/ ""」讓報讀器不重念欄名。
+   五欄的規則表要約 780px 才放得下，所以比其他版面早一步改成卡片。 ─── */
+@media (max-width:768px){
   .ct-sheet .ct-rules,
   .ct-sheet .ct-rules tbody,
   .ct-sheet .ct-rules tr,
@@ -1314,7 +1277,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .dc-sheet .dc-cite{font-family:var(--mono); font-size:var(--fs-note); line-height:var(--lh-note); color:var(--ink-faint); padding-left:var(--s2);
   border-left:2px solid var(--hair); overflow-wrap:anywhere}
 
-/* ═══ /legal/privacy · 公報 statute：漢數字條次懸掛左欄、通篇襯線、一條貫穿的裝訂線。 ═══ */
+/* ═══ /legal/privacy · 公報 statute：漢數字條次在旁註欄、通篇襯線、一條貫穿的裝訂線。 ═══ */
 
 /* ─── 頁首 ─── */
 
@@ -1325,15 +1288,11 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
   font-weight:400; letter-spacing:var(--ls-head)}
 .stamp-note{font-size:var(--fs-note); line-height:var(--lh-body); color:var(--ink-dim); padding:.3rem 0 .3rem var(--s2)}
 
-/* ─── 條：漢數字懸掛於左欄，並有一條貫穿的裝訂線 ─── */
-.art{display:grid; grid-template-columns:3.6rem 1fr; gap:0 var(--s2); border-bottom:1px solid var(--hair); position:relative}
-.art > *{grid-column:2; min-width:0}
-.art > .art-n{grid-column:1; grid-row:1}
-/* 條號與其他頁的段首同一種聲音（重點色的拉丁襯線數字，字級同 .sig），只是排在裝訂線左欄。 */
-.art-n{font-family:var(--num); color:var(--ink); text-align:right; padding-top:.15rem; margin:0}
-/* 裝訂線：左欄與正文之間的一條細線，貫穿整條 */
-.art::before{content:""; position:absolute; top:var(--s5); bottom:var(--s3); left:calc(3.6rem + var(--s2) / 2); width:1px;
-  background:var(--hair-soft)}
+/* ─── 條：漢數字在旁註欄，與正文之間有一條貫穿的裝訂線 ─── */
+.art{border-bottom:1px solid var(--hair); position:relative}
+@media (min-width:901px){
+  .art::before{content:""; position:absolute; top:var(--s3); bottom:var(--s4); left:calc(var(--gut) / -2); width:1px; background:var(--hair-soft)}
+}
 .statute .art h2{line-height:var(--lh-head);
   margin:0 0 var(--s2); max-width:32rem;
 }
@@ -1393,11 +1352,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .statute .draft-flag{font-size:var(--fs-note); line-height:var(--lh-body); padding:.8rem 0 .8rem var(--s2); margin-bottom:var(--s2)}
 .statute .ticks{max-width:var(--measure)}
 
-@media (max-width:48rem){
-  .art{grid-template-columns:1fr; gap:0}
-  .art > .art-n{grid-column:1; grid-row:auto; text-align:left; margin-bottom:.4rem}
-  .art > *{grid-column:1}
-  .art::before{display:none}
+@media (max-width:640px){
   .statute .items > li{grid-template-columns:minmax(0,1fr); gap:.4rem}
   .authority{grid-template-columns:1fr; min-width:0}
   .authority > div{min-width:0; border-right:0; border-bottom:1px solid var(--hair)}
@@ -1406,7 +1361,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
   .stamp > div:last-child{border-bottom:0}
 }
 
-/* ═══ .covenant — /legal/terms：註釋本形制，正文在左，右欄放依據與對照。 ═══ */
+/* ═══ .covenant — /legal/terms：註釋本形制，正文到第 9 欄，第 10–12 欄放依據與對照。 ═══ */
 .covenant section{border-top:0}
 
 /* ─── 頁首 ─── */
@@ -1427,10 +1382,11 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 }
 
 /* ─── 條：正文在左，依據與對照在右 ─── */
-.covenant .cv-art{display:grid; grid-template-columns:1fr 15rem; gap:0 var(--s4); padding:var(--s3) 0 var(--s4);
-  border-bottom:1px solid var(--hair)}
+.covenant .cv-art{border-bottom:1px solid var(--hair)}
 .cv-main{min-width:0}
-.covenant .cv-n{font-family:var(--num); letter-spacing:0; color:var(--ink); margin:0 0 .8rem}
+@media (min-width:901px){
+  .cv-art{display:grid; grid-template-columns:minmax(0,1fr) calc(3*var(--col) + 2*var(--gut)); gap:0 var(--gut)}
+}
 .covenant .cv-art h2,.dispatch .ds-sec h2{line-height:var(--lh-head);
   margin:0 0 var(--s2); max-width:28rem;
 }
@@ -1438,7 +1394,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .covenant .cv-main p,.ledger .lg-sec p,.dispatch .ds-sec p,.desk .dk-sec p{max-width:var(--measure); line-height:var(--lh-body); font-size:var(--fs-body)}
 /* 條號與段號是段落元素：上面兩條段落規則（與 .statute .art p）會把字級拉成內文的 --fs-body。
    這裡以更高的權重定為 --fs-lead，與其他頁的 .sig 同一級。 */
-.statute .art > p.art-n,.covenant .cv-main p.cv-n,.ledger .lg-sec p.lg-n{font-size:var(--fs-lead); letter-spacing:var(--ls-head); line-height:var(--lh-lead)}
+.statute .art > p.art-n,.covenant .cv-main p.cv-n,.ledger .lg-sec p.lg-n{font-size:var(--fs-lead); letter-spacing:var(--ls-head); line-height:var(--lh-lead); margin-bottom:.3rem}
 .covenant .cv-main b{color:var(--ink)}
 
 /* 右欄 */
@@ -1467,12 +1423,11 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .covenant .cv-mail{color:var(--ink); padding:var(--s2) 0; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair);
   margin-bottom:var(--s2)}
 
-@media (max-width:60rem){
-  .covenant .cv-art{grid-template-columns:1fr; gap:0}
+@media (max-width:900px){
   .covenant .cv-side{border-left:0; border-top:1px solid var(--hair); padding-left:0; padding-top:var(--s2); margin-top:var(--s3)}
   .covenant .cv-side:empty{border-top:0; margin-top:0; padding-top:0}
 }
-@media (max-width:48rem){
+@media (max-width:640px){
   /* auto-fit 在此寬度會排成 3＋1，落單那格很難看；直接指定 2×2，只留內部規線 */
   .cv-meta{grid-template-columns:repeat(2, 1fr)}
   .cv-meta > div{border-bottom:1px solid var(--hair)}
@@ -1495,7 +1450,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .ledger .lg-meta b.mono{font-size:var(--fs-note); line-height:var(--lh-note)}
 
 /* ─── 節：段首編號在標題上方 ─── */
-.ledger .lg-sec{padding:var(--s3) 0 var(--s4); border-bottom:1px solid var(--hair)}
+.ledger .lg-sec{border-bottom:1px solid var(--hair)}
 .ledger .lg-sec > *{min-width:0}
 .ledger .lg-sec h2,.desk .dk-sec h2{line-height:var(--lh-head);
   margin:0 0 var(--s2); max-width:30rem;
@@ -1533,13 +1488,13 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
   overflow-wrap:anywhere}
 .bom td + td{padding-left:.7rem}
 /* 不給寬度時，授權欄會被擠到一行兩三個字（「政府資料開放授權條款 1.0」斷成四行） */
-.bom th:nth-child(1){width:32%}
-.bom th:nth-child(2){width:22%}
+.bom th:nth-child(1){width:28%}
+.bom th:nth-child(2){width:20%}
 .ledger .bom b{color:var(--ink); font-weight:500}
 .ledger .bom .sub{display:block; font-size:var(--fs-note); color:var(--ink-faint); line-height:var(--lh-note)}
 .ledger .bom .mono{font-size:var(--fs-note)}
 /* 手機上三欄擠在 340px 裡會一兩個字一行：改成一列一段，表頭留給螢幕閱讀器。 */
-@media (max-width:40rem){
+@media (max-width:640px){
   .bom thead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
   .bom tbody,.bom tr,.bom td{display:block}
   .bom tr{padding:.85rem 0; border-bottom:1px solid var(--hair-soft)}
@@ -1571,10 +1526,10 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .ledger .refs span{color:var(--ink-dim)}
 .ledger .refs a{font-family:var(--mono); font-size:var(--fs-note); overflow-wrap:anywhere}
 
-@media (max-width:60rem){
+@media (max-width:900px){
   .ledger .refs > li,.digest > div{grid-template-columns:1fr; gap:.3rem}
 }
-@media (max-width:48rem){
+@media (max-width:640px){
   .lg-meta > div{border-right:0; border-bottom:1px solid var(--hair)}
   .lg-meta > div:last-child{border-bottom:0}
   .ledger .split > div + div{border-left:0; border-top:1px solid var(--hair)}
@@ -1638,7 +1593,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
   line-height:var(--lh-body); color:var(--ink)}
 .dispatch .never > li:last-child{border-bottom:1px solid var(--hair-soft)}
 
-@media (max-width:48rem){
+@media (max-width:640px){
   /* 三格在此寬度會排成 2＋1，落單那格很難看；改成單欄清單 */
   .ds-uses{grid-template-columns:1fr}
   .ds-uses > div{border-right:0; border-bottom:1px solid var(--hair)}
@@ -1683,12 +1638,12 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 
 /* 最新發表：依發表日期，最新的在前 */
 .desk .dk-latest{list-style:none; padding:0; margin:0; max-width:none}
-.desk .dk-latest > li{display:grid; grid-template-columns:9.5rem 1fr; gap:0 var(--s2); padding:var(--s2) 0; margin:0;
+.desk .dk-latest > li{display:grid; grid-template-columns:10.5rem 1fr; gap:0 var(--s2); padding:var(--s2) 0; margin:0;
   border-top:1px solid var(--hair-soft); align-items:baseline}
 .desk .dk-latest > li:last-child{border-bottom:1px solid var(--hair-soft)}
 .desk .dk-latest time{font-family:var(--mono); font-size:var(--fs-note); color:var(--ink-dim); white-space:nowrap}
 .desk .dk-latest a{font-size:var(--fs-lead); line-height:var(--lh-lead); letter-spacing:var(--ls-head)}
-@media (max-width:560px){.desk .dk-latest > li{grid-template-columns:1fr}}
+@media (max-width:640px){.desk .dk-latest > li{grid-template-columns:1fr}}
 
 /* ─── 三層定義 ─── */
 .tiers{display:grid; grid-template-columns:repeat(auto-fit, minmax(15rem, 1fr)); gap:0; border:1px solid var(--ink); margin-top:var(--s2)}
@@ -1697,21 +1652,18 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .desk .tier-def > b{display:block; font-size:var(--fs-lead); line-height:var(--lh-lead); color:var(--ink); margin-bottom:.6rem; letter-spacing:var(--ls-head)}
 .desk .tier-def p{margin:0; max-width:none; font-size:var(--fs-note); line-height:var(--lh-body)}
 
-@media (max-width:60rem){
+@media (max-width:900px){
   .desk .slate > li{grid-template-columns:2.4rem 1fr; gap:0 var(--s2)}
   .desk .slate > li > .tp-tier{grid-column:2; text-align:left; margin-top:.5rem}
 }
-@media (max-width:48rem){
+@media (max-width:640px){
   .tiers > .tier-def + .tier-def{border-left:0; border-top:1px solid var(--hair)}
 }
 
 /* /validation：結論先於證據細節。完整Dossier已從公開頁面退役；本頁只保留
    使用者判斷驗證範圍所需的數字、方法、例外與未涵蓋項。 */
 .validation-scope{margin-top:var(--s3); padding-left:var(--s2); border-left:2px solid var(--ink); color:var(--ink-dim)}
-.validation-section{display:grid; grid-template-columns:4rem minmax(0,1fr); gap:var(--s3)}
-.validation-number{font-family:var(--zh-serif); color:var(--ink); font-size:var(--fs-h2); line-height:1; margin:0; letter-spacing:var(--ls-head)}
-.validation-section h2{margin:0 0 var(--s3)}
-.validation-section > div > p{max-width:var(--measure)}
+.validation-section h2{margin-top:0}
 .validation-pipelines{display:grid; grid-template-columns:1fr auto 1fr; align-items:stretch; gap:var(--s2); margin:var(--s4) 0}
 .validation-pipelines > div{border-top:2px solid var(--ink); padding:var(--s2) 0}
 .validation-pipelines span,.validation-pipelines small{display:block; color:var(--ink-faint); font-size:var(--fs-small)}
@@ -1726,7 +1678,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 /* 比對總表：六欄在手機上放不下，整張表在自己的捲動框裡橫向捲動，欄寬不被擠成一兩個字。 */
 .validation-scroll{overflow-x:auto; margin:var(--s3) 0; border-top:2px solid var(--ink)}
 .validation-scroll:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
-.validation-table{border-collapse:collapse; width:100%; min-width:56rem; font-size:var(--fs-note); line-height:var(--lh-table)}
+.validation-table{border-collapse:collapse; width:100%; min-width:52rem; font-size:var(--fs-note); line-height:var(--lh-table)}
 .validation-table caption{caption-side:bottom; text-align:left; padding-top:var(--s1); color:var(--ink-faint); font-size:var(--fs-small)}
 .validation-table th,.validation-table td{padding:.6rem .8rem .6rem 0; border-bottom:1px solid var(--hair-soft); text-align:left; vertical-align:top; color:var(--ink-dim)}
 .validation-table thead th{font-family:var(--mono); font-weight:400; font-size:var(--fs-small); letter-spacing:0; color:var(--ink-faint)}
@@ -1737,7 +1689,8 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .validation-findings article{padding:var(--s3) 0; border-top:1px solid var(--hair-soft)}
 .validation-findings p{color:var(--ink); margin:0}
 .validation-coverage{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--hair); margin:var(--s3) 0}
-.validation-coverage > div{border-top:1px solid var(--hair); padding:var(--s3) 0}
+.validation-coverage > div{border-top:1px solid var(--hair); padding:var(--s3) var(--s2) var(--s3) 0; background:var(--paper)}
+.validation-coverage > div + div{padding-left:var(--s2)}
 .validation-coverage h3{font-size:var(--fs-body); margin:0 0 var(--s2); padding-bottom:.7rem; border-bottom:2px solid var(--ink)}
 .validation-coverage .partial h3{border-color:var(--state-unavailable)}
 .validation-coverage .uncovered h3{border-color:var(--ink)}
@@ -1748,11 +1701,11 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .validation-links{display:flex; flex-wrap:wrap; gap:var(--s1) var(--s3); padding-top:var(--s2)}
 .validation-links a{color:var(--ink); text-underline-offset:.3em}
 .validation-links a::after{content:" →"; color:var(--ink)}
-@media (max-width:48rem){
+@media (max-width:640px){
   /* 手機字級寫在標題本身的規則之後：同權重，後寫的勝出。 */
   .validation-metrics,.validation-coverage,.validation-meaning,.validation-findings{grid-template-columns:1fr}
-  /* minmax(0,…)：比對總表的最小寬度留在它自己的捲動框裡，不撐寬整頁。 */
-  .validation-section{grid-template-columns:minmax(0,1fr); gap:var(--s1)}
+  .validation-coverage > div + div{padding-left:0}
+  .validation-coverage > div{padding-right:0}
   .validation-pipelines{grid-template-columns:1fr}
   .validation-pipelines i{justify-self:start}
   .validation-details dl{grid-template-columns:1fr}
@@ -1765,7 +1718,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 }
 
 /* ─── /security 重點清單與逐項查證：沿用深底頁的 token。 ─── */
-.ds-key{list-style:none; padding:0; counter-reset:ds-key}
+.ds-key{counter-reset:ds-key}
 .datasheet .ds-key li{position:relative; padding:.9rem 0 .9rem 2.6rem; margin:0; border-top:1px solid var(--stratum-2);
   line-height:var(--lh-body); color:var(--paper-2)}
 .datasheet .ds-key li:last-child{border-bottom:1px solid var(--stratum-2)}
@@ -1783,7 +1736,7 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
 .proof summary{cursor:pointer; padding:.7rem 0 .2rem; font-size:var(--fs-note); color:var(--plate-dim)}
 @media (hover:hover){.proof summary:hover{color:var(--plate-fg)}}
 .datasheet .proof p{font-size:var(--fs-note); margin:var(--s2) 0 0}
-@media (max-width:40rem){
+@media (max-width:640px){
   .prot{padding:var(--s2)}
   .pv{grid-template-columns:minmax(0,1fr); gap:.2rem}
   .datasheet .pv dd{margin-bottom:var(--s2)}
@@ -1798,8 +1751,26 @@ footer .sitemap{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); g
    - 分節：線在節的上方或下方都一樣，線到下一個標題 --s3，前一段文字到線 --s4：線屬於它下面的標題。 */
 :root{--h1-home: var(--fs-display); --h1-page: var(--fs-h1); --text-measure: var(--measure)}
 
-/* 一條內容左緣。 */
-.wrap.page-body{max-width:var(--wrap); margin-left:auto; margin-right:auto; padding-top:var(--s4)}
+/* 一條內容左緣（.wrap 已給寬度與置中）。 */
+.wrap.page-body{padding-top:var(--s4)}
+
+/* 版式：L1 首頁（不用 .page-body）；L2 閱讀頁；L3 帳冊頁（以表為主：功能、安全、驗證、方法子頁、文章索引、聯絡）；
+   L4 計算頁（calculate.css）。900px 以上，L2、L3 的本體右移兩欄，空出旁註欄 --rail 放段首號，全站一條正文左緣；
+   節線從第 1 欄畫起，L2 畫到第 9 欄（與正文群同寬），L3 畫滿。法律三頁屬 L2，表格（對照表、物料清單）可到第 12 欄。
+   線用 border-image 往左伸進旁註欄，所以各頁的節線不可再寫 border 簡寫（它會把 border-image 歸零），顏色改 --rule-c。
+   只有節的段首號進旁註欄，清單裡的步驟號留在自己那一步。計算工具的說明頁（有 .lp-faq）的線不伸出。 */
+@media (min-width:901px){
+  .page-body{padding-left:calc(var(--pad) + var(--rail)); --rule-out:var(--rail);
+    --rule-w:calc(9*var(--col) + 8*var(--gut))}
+  .specimens,.datasheet,.ct-sheet,.validation-page,.desk,.dispatch{--rule-w:100%}
+  .ct-sheet.page-body:has(.lp-faq){--rule-out:0px}
+  .page-body > section:not(.ar-next,.rp-band),.ar-head,.ar-body h2,.page-body .hdr,.audit,.ds-addr{
+    border-image:linear-gradient(90deg, var(--rule-c, var(--hair)) var(--rule-w), #0000 0) 1 / 1 / 0 0 0 var(--rule-out)}
+  .feat-close,.ap-close,.tr-close,.ds-close,.ds-addr,.ar-head,.ar-refs{--rule-c:var(--ink)}
+  .page-body section > .sig,.page-body .hdr > span,.ar-sec,.page-body .validation-number,.page-body p:is(.art-n,.cv-n,.lg-n){float:left; width:calc(var(--rail) - var(--gut)); margin-left:calc(-1*var(--rail))}
+  .stamp,.cv-meta{grid-template-columns:none; grid-auto-flow:column}
+  .split,.authority,.notyet,.fold-tools,.ap-close,.tr-close,.ladder .feat-close,.story .feat-close{max-width:calc(var(--rule-w) - var(--rail))}
+}
 
 /* 一種 h1 聲音。 */
 main h1{font-family:var(--zh-serif); font-weight:400; font-size:var(--h1-page); line-height:var(--lh-h1); letter-spacing:var(--ls-head); max-width:24em;
@@ -1809,18 +1780,16 @@ main h1{font-family:var(--zh-serif); font-weight:400; font-size:var(--h1-page); 
 main .eyebrow{font-family:var(--zh-text); text-transform:none; letter-spacing:0; font-size:var(--fs-note); color:var(--ink-faint)}
 
 /* 一種段首：重點色的拉丁襯線數字，其下是 h2；不加底色、不用方塊。
-   方法、信任、功能、路線頁是 h2 前的 .sig，安全頁與方法子頁是 h2 裡的 span，著作權頁是 .lg-n。 */
-.sig,.hdr > span,.lg-n{display:block; margin:0 0 .3rem; padding:0; background:none; font-family:var(--num); font-size:var(--fs-lead);
+   方法、信任、功能、路線頁是 h2 前的 .sig，安全頁與方法子頁是 h2 裡的 span，法律頁是 .art-n、.cv-n、.lg-n。 */
+.sig,.hdr > span,.art-n,.cv-n,.lg-n,.validation-number{display:block; margin:0 0 .3rem; padding:0; background:none; font-family:var(--num); font-size:var(--fs-lead);
   font-weight:400; font-style:normal; line-height:var(--lh-lead); letter-spacing:0; color:var(--ink); text-align:left}
 /* 功能頁的節名接在數字後面，黑體小字。 */
 .sig-k{margin-left:.7rem; font-family:var(--zh-text); font-size:var(--fs-note); color:var(--ink-faint)}
 
-.hero h1{font-size:var(--fs-display); max-width:22em}
-.hero .eyebrow{color:var(--plate-dim)}
 
 /* 首屏節奏：每頁本體的第一段上無框、下一條細線，頁首到 h1 的距離因此每頁相同。
    以結構選取（不列 class），新頁或改名的首屏不會漏掉；文章頁的首屏由 article.css 負責。 */
-.page-body:not(.article) > section:first-child{padding:0 0 var(--s4); margin:0; border:0; border-bottom:1px solid var(--hair)}
+.page-body:not(.article) > section:first-child{padding:0 0 var(--s4); margin:0; border-top:0; border-bottom:1px solid var(--hair)}
 
 .ds-hero .lede,.ds-hero .ds-note,.ds-hero p,.tr-hero .lede,.tr-hero .tr-sub,.tr-hero p,.ab-hero .lede,.ab-hero p,.validation-hero .lede,.validation-hero p{
   max-width:var(--text-measure)}
@@ -1835,8 +1804,7 @@ main .eyebrow{font-family:var(--zh-text); text-transform:none; letter-spacing:0;
 
 /* 方法頁首屏：一個 h1、一段 lede，再一段內文；「無預設」的論點由數字列裡的磚紅小字承擔。 */
 .ap-hero{display:block}
-/* 首屏下緣不畫線：緊接著的數字列自己有一條墨線收住。 */
-.page-body:not(.article) > section.ap-hero{border-bottom:0; padding-bottom:var(--s2)}
+.page-body:not(.article) > section.ap-hero{padding-bottom:var(--s2)}
 .apparatus .ap-hero .eyebrow{color:var(--ink-faint); margin:0}
 .apparatus .ap-q{max-width:var(--measure); text-wrap:pretty; margin-top:var(--s2); font-size:var(--fs-body); line-height:var(--lh-body); color:var(--ink-dim)}
 .rail{background:transparent; color:var(--ink-faint); border:0; border-top:1px solid var(--hair); border-bottom:1px solid var(--hair)}
@@ -1847,17 +1815,17 @@ main .eyebrow{font-family:var(--zh-text); text-transform:none; letter-spacing:0;
 
 /* 長得像卡片的區塊只給能點的元素（且一定有 hover）；只是分組的區塊用髮絲線，不鋪底色。 */
 /* ─── 數字列：首頁憑證、信任頁事實、驗證指標，同一個元件 ─── */
-.hero .creds,.validation-metrics{display:grid; grid-template-columns:repeat(auto-fit, minmax(10.5rem, 1fr));
+.validation-metrics{display:grid; grid-template-columns:repeat(auto-fit, minmax(10.5rem, 1fr));
   gap:0; list-style:none; padding:0; background:transparent; margin:var(--s3) 0 var(--s3); border:0; border-top:1px solid currentColor;
   border-bottom:1px solid var(--hair)}
-.hero .creds > *,.validation-metrics > *{padding:var(--s2) var(--s2) var(--s2) 0; margin:0;
+.validation-metrics > *{padding:var(--s2) var(--s2) var(--s2) 0; margin:0;
   border:0; background:transparent; color:inherit; min-width:0}
-.hero .creds > * + *,.validation-metrics > * + *{
+.validation-metrics > * + *{
   border-left:1px solid var(--hair-soft); padding-left:var(--s2)}
-.hero .creds b,.validation-metrics b{display:block; font-family:var(--num); font-weight:400;
+.validation-metrics b{display:block; font-family:var(--num); font-weight:400;
   font-size:var(--fs-h2); line-height:1.1; letter-spacing:0; color:inherit; font-variant-numeric:lining-nums tabular-nums}
 .validation-metrics a{display:inline-block; margin-top:.35rem; font-size:var(--fs-note); line-height:1.6}
-.hero .creds span,.validation-metrics span{display:block;
+.validation-metrics span{display:block;
   margin-top:.35rem; font-family:var(--zh-text); font-size:var(--fs-note); font-weight:400; letter-spacing:0; line-height:1.6;
   color:var(--ink-dim); text-transform:none; max-width:none}
 /* 方法頁的八組選擇：是本頁的索引，不是數字展示。每一格連到那一組的段落；沒有預設值的三格是真的墨底紙字，
@@ -1876,19 +1844,9 @@ main .eyebrow{font-family:var(--zh-text); text-transform:none; letter-spacing:0;
   .slabs{grid-template-columns:repeat(2, minmax(0, 1fr))}
 }
 @media (max-width:640px) {
-  .hero .creds > * + *,.validation-metrics > * + *{border-left:0; padding-left:0; border-top:1px solid var(--hair-soft)}
+  .validation-metrics > * + *{border-left:0; padding-left:0; border-top:1px solid var(--hair-soft)}
 }
 
-
-/* 首頁招牌在黑底上：數字列的線與標籤改用深底的同義色。 */
-.hero .creds{border-bottom-color:var(--plate-hair); margin-top:var(--s4)}
-.hero .creds > * + *{border-left-color:var(--plate-hair)}
-.hero .creds span{color:var(--plate-dim)}
-.hero .creds a{color:var(--plate-fg)}
-.hero .creds b{font-size:var(--fs-h2)}
-@media (max-width:640px){
-  .hero .creds > * + *{border-top-color:var(--plate-hair)}
-}
 
 /* ─── 首頁唯一的圖版〈三個環〉：只此一處，別的頁面不要沿用。 ─── */
 #moduli .moduli{position:relative; margin-top:var(--s4); border:1px solid var(--ink); border-top:2px solid var(--ink);
@@ -1906,24 +1864,19 @@ main .eyebrow{font-family:var(--zh-text); text-transform:none; letter-spacing:0;
   #moduli > .after{padding:calc(var(--s2) + 12px) var(--s2) var(--s2)}
 }
 
-/* ─── 事實框：上下兩條墨線，不加框 ─── */
+/* ─── 事實框：上下兩條墨線，不加框；整組往左移一格內距再裁掉，每一列的第一格因此都貼齊左緣，也沒有左線。 ─── */
 .stamp,.cv-meta{border:0; border-top:1px solid var(--ink); border-bottom:1px solid var(--ink)}
-.stamp > div,.cv-meta > div{border-right:1px solid var(--hair-soft); padding:var(--s2) var(--s2) var(--s2) 0}
-.stamp > div + div,.cv-meta > div + div{padding-left:var(--s2)}
-.stamp > div:last-child,.cv-meta > div:last-child{border-right:0}
+.stamp,.cv-meta{margin-left:calc(-1*var(--s2)); clip-path:inset(0 0 0 var(--s2))}
+.stamp > div,.cv-meta > div{border-right:0; border-left:1px solid var(--hair-soft); padding:var(--s2)}
 .stamp span,.cv-meta span{font-family:var(--zh-text); letter-spacing:0; font-size:var(--fs-small)}
 .stamp-note,.draft-flag,.cv-headnote{border-left:1px solid var(--hair)}
-/* 窄螢幕：條款頁的事實框排成兩欄，每列第一格貼齊左緣、第二格不畫右線；隱私頁的事實框一格一列，全部貼齊左緣。 */
-@media (max-width:48rem){
-  .cv-meta > div:nth-child(odd){padding-left:0}
-  .cv-meta > div:nth-child(even){border-right:0}
-  .stamp{grid-template-columns:1fr}
-  .stamp > div,.stamp > div + div{padding-left:0; border-right:0}
-}
+/* 窄螢幕：條款頁的事實框排成兩欄，隱私頁的一格一列。 */
+@media (max-width:640px){.stamp{grid-template-columns:1fr}}
 .st-head .lede,.st-head .stamp-note,.st-head .draft-flag,.st-head p{max-width:var(--text-measure)}
 
-/* 著作權頁首屏的事實框自己有一條墨線收尾，首屏不再畫第二條。 */
-.page-body:not(.article) > section.lg-head{border-bottom:0}
+/* 首屏下面緊接著自己有上線的區塊：首屏不再畫第二條。 */
+.page-body:not(.article) > section.lg-head,.page-body:not(.article) > section.ap-hero,.page-body:not(.article) > section.ds-head,
+.page-body:not(.article) > section.dk-head,.page-body:not(.article) > section.validation-hero,.page-body:not(.article) > section.rp-hero{border-bottom:0}
 
 /* 橫向捲動的表格：右緣在還能捲時淡出陰影（local 遮罩跟著內容走、scroll 陰影固定在框緣），不用 JS。 */
 .ar-scroll,.spec-scroll,.mansion-scroll,.validation-scroll,.table-wrap,.tl-book-wrap{--scroll-cover:var(--paper);
@@ -1933,7 +1886,7 @@ main .eyebrow{font-family:var(--zh-text); text-transform:none; letter-spacing:0;
 }
 /* 窄螢幕上的捲動表格：文字欄給一個最小寬度，寧可左右捲也不要被等寬欄擠成一字一行；
    表名（caption）跟著表格一起變寬會被裁掉，改成釘在框的左緣、寬度不超過畫面。 */
-@media (max-width:48rem){
+@media (max-width:640px){
   :is(.ar-scroll,.spec-scroll) :is(th,td):not(.n,.num,.mono){min-width:6.5em}
   :is(.ar-scroll,.spec-scroll) caption{position:sticky; left:0; max-width:calc(100vw - 3.5rem); box-sizing:border-box}
 }
@@ -1955,7 +1908,7 @@ figcaption,caption{text-wrap:pretty}
 /* ─── 手機：標了 stack-narrow 的表（列少、字長）每列疊成一塊，欄名取自表頭（建置時寫進每格的
    data-label）；表格與格子的角色在 HTML 上明寫，display:block 後報讀器仍當表格讀。
    ::before 的「/ ""」讓報讀器不重念欄名。第一格是這一塊的標題，不加欄名。 ─── */
-@media (max-width:40rem){
+@media (max-width:640px){
   .spec-scroll table.stack-narrow{min-width:0}
   /* 疊成一塊塊之後不再需要捲動框：框不裁切內容，也不畫右緣的捲動陰影。 */
   .spec-scroll:has(> table.stack-narrow){overflow:visible; background:none}
@@ -1992,7 +1945,7 @@ figcaption,caption{text-wrap:pretty}
 .rp-hero h1{font-family:var(--serif);letter-spacing:.02em}
 .rp-hero .lede{max-width:40rem}
 .rp-cta{display:inline-block;font:600 1.125rem/1 var(--sans);padding:1.05rem 1.6rem;border-radius:3px;text-decoration:none;white-space:nowrap}
-.rp-cta.rev{background:var(--accent-rev);color:#fff}
+.rp-cta.rev{background:var(--accent-rev);color:var(--plate)}
 @media (hover:hover){.rp-cta:hover{filter:brightness(1.08);text-decoration:underline}}
 .rp-cta-note{font-size:.875rem;margin-top:.7rem}
 .rp-band p{color:var(--plate-fg-2)}.rp-hero .rp-cta-note{color:var(--ink-2)}.rp-hero .rp-cta.rev{background:var(--accent);color:var(--on-accent)}.rp-hero .rp-facts{border-top-color:var(--hair);padding-left:0}.rp-hero .rp-facts li{margin:0;padding:0}.rp-band{padding:var(--s5) var(--s3)}
@@ -2007,7 +1960,7 @@ figcaption,caption{text-wrap:pretty}
 .rp-pillar .eg{font-size:.92rem;color:var(--ink-2);border-left:2px solid var(--rule);padding-left:.75rem}
 .rp-toc{columns:2 18rem;column-gap:var(--s4);padding-left:1.4rem;margin-top:var(--s2)}
 .rp-toc li{break-inside:avoid;margin:.35rem 0}
-.rp-cmp{width:100%;border-collapse:collapse;margin-top:var(--s3);font-size:.95rem}
+.rp-cmp{width:100%;border-collapse:collapse;font-size:.95rem}
 .rp-cmp th,.rp-cmp td{border-bottom:1px solid var(--rule);padding:.6rem .5rem;text-align:left;vertical-align:top}
 .rp-cmp thead th{font-family:var(--serif);border-bottom:2px solid var(--ink)}
 .rp-cmp td.us{background:var(--paper-2);font-weight:600}
@@ -2057,3 +2010,152 @@ figcaption,caption{text-wrap:pretty}
 .il-strip .il-k{color:var(--accent-rev);margin:0}
 .il-strip .il-go{color:var(--plate-fg);margin-left:auto}
 .rp-scroll{overflow-x:auto}
+/* 0.17.0 改版：首頁版面與字級取 B-bold-1，首屏只有文字；主要動作是墨底＋朱紅位移陰影；
+   計算頁表單是圖版框（墨色題頭、羅馬數字）；頁首紙面雙線收邊。12／8／4 欄。只用 tokens.css 的顏色。 */
+:root{--gut:1.5rem; --fs-mega:clamp(2.4rem, 1.3rem + 3.6vw, 4.5rem); --fs-sec:clamp(1.6rem, 1rem + 1.9vw, 2.5rem);
+  --lift:5px 5px 0 var(--accent)}
+
+/* ── 頁首：紙面，雙線收邊（不再用刻度尺） ── */
+header a:focus-visible{outline-color:var(--ink)}
+.brand{color:var(--ink)}
+.site-nav a[aria-current="page"]{color:var(--ink); box-shadow:inset 0 -2px 0 var(--ink)}
+
+/* ── 共通：主要動作＝墨底＋朱紅位移陰影 ── */
+.btn,#submit-button{background:var(--ink); color:var(--paper); border:0; box-shadow:var(--lift); transition:transform .12s, box-shadow .12s}
+@media (hover:hover){.btn:hover,#submit-button:hover{transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--accent)}}
+.btn:active,#submit-button:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--accent)}
+@media (prefers-reduced-motion:reduce){.btn,#submit-button{transition:none}}
+
+/* ── 首頁首屏：b1 的七欄字，右側留白 ── */
+.hero-b{position:relative; overflow:hidden; padding:var(--s5) 0 var(--s4); counter-reset:sec}
+.hb-grid{position:relative; display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); column-gap:var(--gut)}
+.hb-text{grid-column:1 / span 7; grid-row:1; position:relative; z-index:1}
+.hero-b .eyebrow{color:var(--ink-2)}
+.hero-b .eyebrow b{color:var(--ink); font-weight:500}
+.hero-b h1{font-family:var(--zh-serif); font-weight:400; font-size:var(--fs-mega); line-height:1.1; letter-spacing:.01em;
+  margin:var(--s2) 0 var(--s3); word-break:keep-all; overflow-wrap:anywhere}
+.hero-b .h1-sub{display:block; margin-top:var(--s3); font-size:var(--fs-h3); line-height:1.6; color:var(--ink-2); letter-spacing:0}
+.hero-b .h1-sub em{font-style:normal; color:var(--ink); border-bottom:1px solid var(--accent)}
+.hero-b .lede{max-width:30em; color:var(--ink-2); font-size:var(--fs-lead); line-height:1.9}
+.hero-act{display:flex; flex-wrap:wrap; align-items:center; gap:var(--s3); margin-top:var(--s4)}
+.hero-b .btn{font-size:var(--fs-lead); padding:.95rem 1.9rem}
+.hb-more{color:var(--ink); font-size:var(--fs-note)}
+/* 首頁範例盤＋時間尺（scripts/frontend/figures/_hero.py 畫、scripts/frontend/scripts/hero.js 移到今天）。靜態標記就是完成圖。
+   盤的字用盤的座標單位：盤寬最窄約 300px 時仍不小於 13px。 */
+.hw{margin:0; min-width:0}
+.hw-wheel{display:block; width:100%; height:auto; overflow:visible; font-family:var(--zh-serif)}
+.hw-wheel text{fill:var(--ink); font-size:52px}
+.hw-wheel .hw-house{fill:var(--ink-3); font-family:var(--num)}
+.hw-ring,.hw-div,.hw-axis,.hw-aspect,.hw-mark{fill:none; stroke:var(--ink); stroke-width:2.5}
+.hw-soft,.hw-aspect{stroke:var(--ink-3); stroke-width:2}
+.hw-hard{stroke-dasharray:12 9}
+.hw-axis{stroke-width:4}
+.hw-sector{fill:var(--accent); fill-opacity:.12; stroke:var(--accent); stroke-width:5}
+.hw-body circle{fill:var(--paper); stroke:var(--ink); stroke-width:2.5}
+.hw-body.is-lord circle{stroke:var(--accent); stroke-width:7}
+.hw-wheel .hw-body.is-lord text{fill:var(--accent)}
+.hw-ruler svg{display:block; width:100%; height:2rem; overflow:visible}
+.hw-ruler path{fill:none; stroke:var(--ink-3); stroke-width:1; vector-effect:non-scaling-stroke}
+.hw-ruler .hw-cursor path{stroke:var(--accent); stroke-width:3}
+.hw-time{padding:0 1.25rem}
+.hw-years{display:flex; justify-content:space-between; margin:0 -1.25rem; font-family:var(--num); font-size:var(--fs-small); color:var(--ink-3)}
+.hw-years span{width:2.5rem; text-align:center}
+.hw-read{margin-top:var(--s1); min-height:1.6em; font-size:var(--fs-note); line-height:1.6; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.hw-read b{color:var(--ink)}
+/* 掃動中字數會變：每一欄固定寬，整行不重排。 */
+.hw-when,.hw-age,.hw-signname,.hw-lordname{display:inline-block}
+.hw-when{width:2.6em; text-align:right}
+.hw-age{width:2.9em}
+.hw-signname,.hw-lordname{width:2.1em}
+.hw figcaption{margin-top:var(--s1); font-size:var(--fs-small); line-height:var(--lh-note); color:var(--ink-3)}
+.hw-wheel{max-width:30rem; margin:0 auto}
+.hw-time{max-width:28rem; margin-inline:auto}
+.hw-read,.hw figcaption{text-align:center}
+/* span 5：12 欄時排在標題右側；格線收成 8 欄時放不下，自己換到下一列。 */
+.hb-grid > .hw{grid-column:span 5; align-self:center}
+/* 開場只跑一次：盤約 1 秒畫完，時間尺再走 1.5 秒；沒有腳本、減少動態、列印都直接是完成圖。 */
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference){
+  .hw-ring,.hw-axis{stroke-dasharray:1 1; animation:hw-draw .55s cubic-bezier(.45,.05,.25,1) backwards}
+  .hw-d1{animation-delay:.08s} .hw-d2{animation-delay:.14s} .hw-d3{animation-delay:.2s} .hw-d4{animation-delay:.35s}
+  .hw-signs,.hw-labels,.hw-aspect,.hw-bodies{animation:hw-fade .3s ease-out backwards}
+  .hw-signs{animation-delay:.3s}
+  .hw-labels{animation-delay:.45s}
+  .hw-bodies{animation-delay:.55s}
+  .hw-aspect{animation-delay:.7s}
+  .hw-judge,.hw-time{animation:hw-fade .3s ease-out .8s backwards}
+}
+@keyframes hw-draw{from{stroke-dashoffset:1}}
+@keyframes hw-fade{from{opacity:0}}
+@media (max-width:900px){
+  .hb-grid > .hw{grid-column:1 / -1; margin-top:var(--s3)}
+}
+@media (max-width:640px){
+  .hw-read{min-height:3.2em}
+}
+@media print{.hw{display:none}}
+
+
+.hero-b .creds{grid-column:1 / span 8; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); column-gap:var(--gut);
+  list-style:none; padding:0; margin:var(--s5) 0 0; border-top:2px solid var(--ink); position:relative; z-index:1}
+.hero-b .creds li{padding:var(--s2) 0 0}
+.hero-b .creds b{display:block; font-family:var(--num); font-weight:400; font-size:var(--fs-h2); line-height:1.2}
+.hero-b .creds span{display:block; margin-top:.35rem; color:var(--ink-2); font-size:var(--fs-note); line-height:var(--lh-note)}
+.hero-b .depth{grid-column:1 / span 8; margin-top:var(--s3); padding-top:var(--s1); border-top:1px solid var(--rule);
+  font-size:var(--fs-small); color:var(--ink-3); letter-spacing:.08em; position:relative; z-index:1}
+
+/* ── 首頁各節：b1 十二欄與大節號 ── */
+.hm section{display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); column-gap:var(--gut); align-content:start;
+  counter-increment:sec; padding:var(--s6) 0; border-top:1px solid var(--ink)}
+.hm section > *{grid-column:4 / span 8; min-width:0}
+.hm section::before{content:counter(sec, decimal-leading-zero); grid-column:1 / span 3; grid-row:1 / span 3;
+  font-family:var(--num); font-size:clamp(3.5rem, 2rem + 5vw, 7rem); line-height:.9; color:var(--ink); letter-spacing:-.02em}
+.hm section > .eyebrow{color:var(--ink-2); letter-spacing:0}
+.hm section h2{line-height:1.3; margin-bottom:var(--s3)}
+.hm section p{font-size:1.0625rem; line-height:1.9; max-width:34em}
+.hm section > :is(.plate, .moduli, .rules, .sd, .mech, .formats){grid-column:1 / -1}
+.hm .intro{padding:var(--s6) 0; display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); column-gap:var(--gut)}
+.hm .intro h2{grid-column:1 / span 6; line-height:1.25}
+.hm .intro .lede{grid-column:7 / -1; align-self:end}
+.stance-quote{margin:0; padding:var(--s6) 0; border-top:1px solid var(--ink); text-align:center}
+.stance-quote p{font-family:var(--zh-serif); font-size:var(--fs-sec); line-height:1.4; margin:0; letter-spacing:.04em}
+.stance-quote .sq-by{font-family:var(--zh-text); font-size:var(--fs-note); margin-top:var(--s2)}
+
+/* ── 計算頁：b2 圖版框（墨色題頭、羅馬數字） ── */
+.calc-body{counter-reset:step}
+.compose h1{font-size:clamp(2rem, 1.2rem + 2.6vw, 3.4rem); line-height:1.15; letter-spacing:.01em}
+.compose .h1-sub{display:block; margin-top:var(--s2); padding-left:var(--s2); border-left:3px solid var(--ink); font-size:var(--fs-h3)}
+.compose > fieldset.mode-choice,#chart-form > fieldset{counter-increment:step; border:1px solid var(--ink); padding:var(--s3);
+  margin:var(--s4) 0 0; background:var(--paper)}
+.compose > fieldset.mode-choice > legend,#chart-form > fieldset > legend{float:left; margin:calc(-1 * var(--s3)) 0 var(--s3) calc(-1 * var(--s3));
+  width:calc(100% + 2 * var(--s3)); padding:.5rem var(--s3); background:var(--ink); color:var(--paper);
+  font-family:var(--zh-serif); font-size:var(--fs-h3)}
+.compose > fieldset.mode-choice > legend + *,#chart-form > fieldset > legend + *{clear:left}
+.compose > fieldset.mode-choice > legend::before,#chart-form > fieldset > legend::before{content:counter(step, upper-roman) "　";
+  font-family:var(--latin); letter-spacing:.06em}
+.mode-cards b{font-family:var(--zh-serif); font-size:var(--fs-h3); font-weight:400}
+#submit-button{font-size:var(--fs-h3); padding:1.05rem 2.4rem}
+
+/* ── 頁尾：雙線，大字名號 ── */
+footer .sitemap::before{content:"渾儀"; grid-column:1 / -1; font-family:var(--zh-serif); font-size:clamp(3rem, 2rem + 4vw, 6rem);
+  line-height:1; letter-spacing:.08em; color:var(--ink)}
+
+@media (max-width:1023px){
+  .hb-grid,.hm section,.hm .intro{grid-template-columns:repeat(8, minmax(0, 1fr))}
+  .hb-text{grid-column:1 / span 6}
+    .hero-b .creds,.hero-b .depth{grid-column:1 / -1}
+  .hm section > *{grid-column:3 / -1}
+  .hm section::before{grid-column:1 / span 2}
+  .hm .intro h2,.hm .intro .lede{grid-column:1 / -1}
+}
+@media (max-width:640px){
+  :root{--gut:1rem}
+  .hb-grid,.hm section,.hm .intro{grid-template-columns:repeat(4, minmax(0, 1fr))}
+  .hb-text,.hm section > *,.hm section::before{grid-column:1 / -1}
+    .hm section::before{grid-row:auto; font-size:3rem; margin-bottom:var(--s2)}
+  .hero-b .creds{grid-template-columns:1fr}
+  .hero-b .creds li + li{border-top:1px solid var(--rule); margin-top:var(--s2)}
+  .hero-b .btn{width:100%; text-align:center}
+  .compose > fieldset.mode-choice,#chart-form > fieldset{padding:var(--s2)}
+  .compose > fieldset.mode-choice > legend,#chart-form > fieldset > legend{margin:calc(-1 * var(--s2)) 0 var(--s2) calc(-1 * var(--s2));
+    width:calc(100% + 2 * var(--s2)); padding:.5rem var(--s2)}
+}

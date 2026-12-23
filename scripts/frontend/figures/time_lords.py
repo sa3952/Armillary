@@ -9,7 +9,7 @@ computation.
 """
 from __future__ import annotations
 
-from . import _fx, page_methods_time_lords
+from . import _fx, page_methods_time_lords, plates
 from ._common import SIGNS, backend_on_path, product_client, swiss
 from ._demo import DEMO
 
@@ -639,5 +639,5 @@ def build() -> tuple[dict[str, str], list[str]]:
         f"從命運點數第 {spirit_major['position_from_fortune']} 個星座",
         f"最短 {shortest:.1f} 日、最長 {longest:.1f} 日",
         f"圖 4 畫的是第 {WINDOW[0]} 到第 {WINDOW[1]} 年，框線預設在第 {YEAR_OF_LIFE} 年",]
-    blocks = {**_figures(_lifetime()), "year-periods": _table(rows), "year-months": months}
+    blocks = {**_figures(_lifetime()), "plate-time-lords": plates.plate("plate-time-lords", "圖版"), "year-periods": _table(rows), "year-months": months}
     return blocks, quoted

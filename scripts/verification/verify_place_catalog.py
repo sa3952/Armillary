@@ -16,9 +16,14 @@ must name its engine and cover every GeoNames row, and an outcome of
 checked zone.
 
 The container image ships this verifier and the catalogue but not the
-producer, so the entrypoint passes ``--installed-image``: the freshness binding
-was enforced in the repository, and the image still checks every recorded
-correction row by row.
+producer, so the image build runs it with ``--installed-image``: the freshness
+binding was enforced in the repository, and the build checks SQLite integrity
+and every recorded correction row by row, failing the build on any error.
+Those checks are a function of the catalogue bytes, the image's SQLite and
+this file, all fixed once the image is built; so at container start the
+entrypoint passes ``--identity-only`` and compares size and SHA-256 with the
+manifest pinned in the same read-only image, which proves the bytes are the
+ones the build checked.
 """
 
 from __future__ import annotations
@@ -396,7 +401,7 @@ def _check_timezone_check(metadata: dict, manifest: dict) -> str:
     raise SystemExit(f"unknown timezone/coordinate check outcome: {outcome!r}")
 
 
-def verify(*, installed_image: bool = False) -> None:
+def verify(*, installed_image: bool = False, identity_only: bool = False) -> None:
     manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
     catalog = manifest.get("catalog")
     if not isinstance(catalog, dict):
@@ -414,6 +419,10 @@ def verify(*, installed_image: bool = False) -> None:
     for suffix in ("-journal", "-wal", "-shm"):
         if Path(f"{catalog_path}{suffix}").exists():
             raise SystemExit(f"mutable SQLite sidecar exists: {catalog_path}{suffix}")
+    if identity_only:
+        print("PLACE CATALOG IDENTITY VERIFIED (size and SHA-256 match the manifest; "
+              "integrity and rows were checked when the image was built)")
+        return
     if not installed_image:
         _check_producer_freshness(manifest)
 
@@ -509,8 +518,15 @@ def main() -> None:
         action="store_true",
         help="the container image: no producer is shipped, so skip the producer freshness binding",
     )
+    parser.add_argument(
+        "--identity-only",
+        action="store_true",
+        help="container start: size, SHA-256 and sidecars only; the full check ran at image build",
+    )
     args = parser.parse_args()
-    verify(installed_image=args.installed_image)
+    if args.identity_only and not args.installed_image:
+        parser.error("--identity-only is for the built image; pass --installed-image too")
+    verify(installed_image=args.installed_image, identity_only=args.identity_only)
 
 
 if __name__ == "__main__":

@@ -149,8 +149,8 @@ def sprite() -> str:
     )
     return f'<svg class="fx-sprite" aria-hidden="true" focusable="false"><defs>{patterns}</defs></svg>'
 
-def glyph_file(keys: Iterable[str]) -> str:
-    """The shared glyph file: a `<symbol>` per key in chart-glyphs.js order, with the glyphs' copyright and licence."""
+def glyph_symbols(keys: Iterable[str]) -> str:
+    """A `<symbol>` per key, in chart-glyphs.js order."""
     outlines = glyphs()
     wanted = set(keys)
     unknown = sorted(wanted - set(outlines))
@@ -161,12 +161,17 @@ def glyph_file(keys: Iterable[str]) -> str:
         (x0, y0, x1, y1), d = outlines[key]
         symbols.append(f'<symbol id="fx-gl-{key}" viewBox="{f(x0)} {f(y0)} {f(x1 - x0)} {f(y1 - y0)}">'
                        f'<path d="{d}"/></symbol>')
+    return "".join(symbols)
+
+def glyph_file(keys: Iterable[str]) -> str:
+    """The shared glyph file: the named glyphs' symbols with the glyphs' copyright and licence."""
+    symbols = glyph_symbols(keys)
     licence = escape(
         "Planet and sign glyphs: outlines from chart-glyphs.js, a Modified Version of the "
         "Noto Sans Symbols, Noto Sans Symbols 2 and Noto Sans fonts, distributed under the same licence.\n"
         + _licence_text(), quote=False)
     return (f'<svg xmlns="http://www.w3.org/2000/svg"><metadata>{licence}</metadata>'
-            f'<defs>{"".join(symbols)}</defs></svg>\n')
+            f'<defs>{symbols}</defs></svg>\n')
 
 # --- the figure ----------------------------------------------------------------
 

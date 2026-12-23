@@ -1,0 +1,63 @@
+{
+ "description": "Patches applied to libswe/ of pyswisseph-2.10.3.2 (Swiss Ephemeris 2.10.03) before the image builds it, in this order, with patch -p1 --fuzz=0. Each is taken from github.com/aloistr/swisseph; SE_VERSION stays 2.10.03.",
+ "upstream": "https://github.com/aloistr/swisseph",
+ "base": "v2.10.03 (175e1fc), as bundled in pyswisseph-2.10.3.2",
+ "patches": [
+  {
+   "file": "0001-fixstar-cut-string-buffer.patch",
+   "sha256": "03b8cae4173edf985b04bc48951362d94ec50b47815d04e4d5cdf0212ac08cfd",
+   "upstream_commit": "e5025fbee2d99e490582edc545178664a06e6f19",
+   "taken": "full",
+   "class": "security",
+   "summary": "stack buffer in fixstar_cut_string() 20 bytes larger: a star record longer than the buffer overflowed it on the fixed-star load path"
+  },
+  {
+   "file": "0002-heliacal-xaz-array-size.patch",
+   "sha256": "4d1f4aaaacb1ab0515c7a5f82161dc583ac548c16eed0d2c18ff7936d4775a1a",
+   "upstream_commit": "94621aba9f3ff9c32cb721eac0380c30dbb153fe",
+   "taken": "full",
+   "class": "security",
+   "summary": "heliacal_ut_arc_vis(): xaz[] declared with 3 elements; swe_azalt() writes 3 (stack overflow; the service does not call the heliacal functions)"
+  },
+  {
+   "file": "0003-sol-eclipse-where-geopos.patch",
+   "sha256": "a95c716dea4b3e8c713e046a50cb90f7617359bde7ac38d6167e525b6fd6a71e",
+   "upstream_commit": "8c643319cc006b81594c577196da4cac9aaad664",
+   "taken": "full",
+   "class": "correctness",
+   "summary": "swe_sol_eclipse_where() without an eclipse clears geopos[0..1] only, not 0..9 (the documented array may hold 2)"
+  },
+  {
+   "file": "0004-fixstar-negative-parallax.patch",
+   "sha256": "e39ab2e96a2254918cc0bcb0e30a0ac3c55cd43ff652023969c1558b560fbd79",
+   "upstream_commit": "21bd0e76fe2dbdaf654c5cc213c585ec3224f3ff",
+   "taken": "full",
+   "class": "correctness",
+   "summary": "a negative parallax in a star record is used as its absolute value (no record of the bundled sefstars.txt has one)"
+  },
+  {
+   "file": "0005-last-segment-of-file.patch",
+   "sha256": "46fbfda7660cdadcf2bef8dc4f78123dc32367efa90cc560bd0613d4d7356ed1",
+   "upstream_commit": "43c9fe54fc1255a6a83dcb5f4364218ab4034e39",
+   "taken": "full",
+   "class": "correctness",
+   "summary": "get_new_segment(): a date equal to the end of a file uses the last segment instead of the index entry after it (garbage coefficients, read past the index)"
+  },
+  {
+   "file": "0006-fixstar-same-name-first-record.patch",
+   "sha256": "719a9dea623277bd6cf9b80a80c7d516b452c33e1aa5977b52708e77ea95bc3a",
+   "upstream_commit": "cef2a3d4621d812b190d24267b5963deea16c189",
+   "taken": "full",
+   "class": "correctness",
+   "summary": "swe_fixstar2(): among records with one name, the first of sefstars.txt, independent of the qsort()/bsearch() of the C library"
+  },
+  {
+   "file": "0007-read-const-free-segments.patch",
+   "sha256": "8679c8784fd59cd8671974e2b330dcd437a3820cabdfbdf8319a13bd75140af9",
+   "upstream_commit": "79d3553f5e7ecfaf4fab0862d5d7859421b8cd01",
+   "taken": "partial: read_const() hunk only",
+   "class": "memory-safety",
+   "summary": "read_const(): the segment of every body of a newly opened file is freed, so a segment of the previous file is not evaluated beyond it"
+  }
+ ]
+}

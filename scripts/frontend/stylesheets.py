@@ -171,7 +171,7 @@ def bundle_path(audience: str) -> str:
 
 SHEETS: tuple[tuple[str, frozenset[str] | None], ...] = ((DESIGN_SHEET, None), (PAGE, None),
     *((name, frozenset({CALCULATOR_AUDIENCE})) for name in CALCULATOR_PARTS),
-    (ARTICLE, frozenset({ARTICLE_AUDIENCE, FIGURES_AUDIENCE})), (FIGURES, frozenset({FIGURES_AUDIENCE})))
+    (ARTICLE, frozenset({ARTICLE_AUDIENCE, FIGURES_AUDIENCE, "methods"})), (FIGURES, frozenset({FIGURES_AUDIENCE, "methods"})))
 
 @lru_cache(maxsize=16)
 def _parsed(css: str) -> tuple[Item, ...]:

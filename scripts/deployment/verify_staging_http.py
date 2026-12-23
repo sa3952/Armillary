@@ -537,6 +537,7 @@ def verify(base_url: str, *, approved_hostname: str | None = None, noindex: bool
     cases["anonymous_entrypoint_200"] = status == 200
     cases["edge_noindex_as_rendered"] = status == 200 and _robots_noindex(headers) is noindex
     cases["hsts"] = hsts_is_sufficient(headers.get("Strict-Transport-Security", ""))
+    cases["x_frame_options_deny"] = headers.get("X-Frame-Options", "").strip().upper() == "DENY"
     cases["tls12_signs_with_sha256_or_stronger"] = tls12_signature_case(urlparse(base_url).hostname or "")
     cases["tls13_hybrid_post_quantum_key_exchange"] = tls13_hybrid_key_exchange_case(
         urlparse(base_url).hostname or "")

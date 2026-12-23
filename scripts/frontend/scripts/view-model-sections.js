@@ -492,6 +492,7 @@ const SECT_MEMBERSHIP_ZH = Object.freeze({
   diurnal: "白天一組", nocturnal: "夜晚一組", diurnal_as_morning_star: "白天一組（此刻是晨星）",
   nocturnal_as_evening_star: "夜晚一組（此刻是昏星）", undetermined_same_longitude_as_the_sun: "未定（與太陽同一黃經）",
 });
+const JOY_CONDITION_ZH = Object.freeze({ any_chart: "", night_chart_only: "（只在夜盤）" });
 const JOY_SOURCE_ZH = Object.freeze({
   paulus_introduction_24: "Paulus 第 24 章（轉引）", firmicus_mathesis_ii_19: "Firmicus 卷二第 19 章",
 });
@@ -660,7 +661,7 @@ function classicalClassificationsSection(response) {
       }, {
         title: "喜樂宮", columns: ["行星", "喜樂的宮", "出處", "本盤所在的宮", "是否在喜樂宮"],
         rows: planets.flatMap((row) => row.rows("joys").map((joy) => [
-          row("name"), `第 ${joy("place")} 宮${joy("condition", "string") === "night_chart_only" ? "（只在夜盤）" : ""}`,
+          row("name"), `第 ${joy("place")} 宮${presentClosedVocabulary(joy("condition", "string"), JOY_CONDITION_ZH, "喜樂條件")}`,
           presentClosedVocabulary(joy("source", "string"), JOY_SOURCE_ZH, "出處"), houseCell(row("house", "number?")),
           yesNoDash(joy("in_joy", "boolean?")),
         ])),
